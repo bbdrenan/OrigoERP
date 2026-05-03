@@ -1,7 +1,9 @@
-import { ScrollView, View, Text, Pressable, ActivityIndicator } from 'react-native';
+import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { KPICard } from '@/components/kpi-card';
+import { ConsultantCard } from '@/components/consultant-card';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
+import { useConsultantInsights } from '@/hooks/use-consultant-insights';
 import { useBusiness } from '@/lib/business-context';
 import { Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
@@ -10,6 +12,7 @@ export default function DashboardScreen() {
   const colors = useColors();
   const { state } = useBusiness();
   const indicators = useFinancialIndicators();
+  const insights = useConsultantInsights(state.products, state.sales);
 
   if (state.isLoading) {
     return (
@@ -62,6 +65,38 @@ export default function DashboardScreen() {
               </View>
             </View>
           </View>
+
+          {/* Modo Consultor - Insights Automáticos */}
+          {insights.length > 0 && (
+            <View className="gap-3">
+              <View className="flex-row items-center gap-2">
+                <Text className="text-xl font-bold text-foreground">🧠 Modo Consultor</Text>
+                <View className="bg-reluiz-primary rounded-full px-2 py-1">
+                  <Text className="text-white text-xs font-bold">{insights.length}</Text>
+                </View>
+              </View>
+              <Text className="text-xs text-muted">
+                Análises automáticas para otimizar seu negócio
+              </Text>
+              <FlatList
+                data={insights.slice(0, 3)}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <ConsultantCard insight={item} />
+                )}
+                scrollEnabled={false}
+              />
+              {insights.length > 3 && (
+                <Link href="/(tabs)/reports" asChild>
+                  <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
+                    <Text className="text-sm text-reluiz-primary font-semibold text-center mt-2">
+                      Ver todos os {insights.length} insights →
+                    </Text>
+                  </Pressable>
+                </Link>
+              )}
+            </View>
+          )}
 
           {/* Indicadores Principais */}
           <View className="gap-3">

@@ -50,12 +50,9 @@
 
 ## Fase 2: Inteligência de Negócios
 
-### Modo Consultor (Diferencial Principal)
-- [ ] Analisar dados de vendas e estoque
-- [ ] Gerar insights automáticos sobre lucratividade
-- [ ] Sugerir aumentos de preço baseado em margem
-- [ ] Identificar produtos com prejuízo
-- [ ] Criar card de insights no dashboard
+### Modo Consultor (SEU DIFERENCIAL)
+- [x] Identificar produtos com prejuízo
+- [x] Criar card de insights no dashboard
 - [ ] Implementar histórico de recomendações
 
 ### Módulo Financeiro - DRE Simplificada
