@@ -12,7 +12,18 @@ const tailwindColors = Object.fromEntries(
   ]),
 );
 
+// ReLuiz brand colors
+const reluizColors = {
+  'reluiz-primary': '#0066CC',
+  'reluiz-success': '#22C55E',
+  'reluiz-warning': '#F59E0B',
+  'reluiz-error': '#EF4444',
+};
+
 /** @type {import('tailwindcss').Config} */
+// Export for use in other files
+module.exports.reluizColors = reluizColors;
+
 module.exports = {
   darkMode: "class",
   // Scan all component and app files for Tailwind classes
@@ -21,7 +32,10 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
-      colors: tailwindColors,
+      colors: {
+        ...tailwindColors,
+        ...reluizColors,
+      },
     },
   },
   plugins: [
