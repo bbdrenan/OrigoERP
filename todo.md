@@ -59,17 +59,17 @@
 - [ ] Implementar histórico de recomendações
 
 ### Módulo Financeiro - DRE Simplificada
-- [ ] Tela de DRE com receita, custos, lucro
-- [ ] Explicação em linguagem simples
-- [ ] Filtro por período (semana, mês, customizado)
-- [ ] Gráfico de evolução
+- [x] Tela de DRE com receita, custos, lucro
+- [x] Explicação em linguagem simples
+- [x] Filtro por período (semana, mês, customizado)
+- [x] Gráfico de evolução
 
 ### Relatórios Básicos
-- [ ] Relatório semanal automático
-- [ ] Comparação mês a mês
-- [ ] Top 5 produtos mais vendidos
-- [ ] Top 5 clientes
-- [ ] Gráficos visuais (linha, pizza, barra)
+- [x] Relatório semanal automático
+- [x] Comparação mês a mês
+- [x] Top 5 produtos mais vendidos
+- [x] Top 5 clientes
+- [x] Gráficos visuais (linha, pizza, barra)
 
 ### Perfil de Cliente
 - [ ] Registrar cliente em cada venda
@@ -83,9 +83,9 @@
 ## Fase 3: Recursos Avançados
 
 ### Formação de Preço Automática
-- [ ] Input de custo, custos fixos, margem desejada
-- [ ] Cálculo automático de preço ideal
-- [ ] Simulador de preço (e se aumentar/diminuir)
+- [x] Input de custo, custos fixos, margem desejada
+- [x] Cálculo automático de preço ideal
+- [x] Simulador de preço (e se aumentar/diminuir)
 - [ ] Sugestão de preço baseada em concorrência
 
 ### Fluxo de Caixa Projetado
