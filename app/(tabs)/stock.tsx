@@ -1,0 +1,129 @@
+import { ScrollView, View, Text, Pressable, FlatList, ActivityIndicator } from 'react-native';
+import { ScreenContainer } from '@/components/screen-container';
+import { ProductCard } from '@/components/product-card';
+import { useBusiness } from '@/lib/business-context';
+import { Link } from 'expo-router';
+import { useColors } from '@/hooks/use-colors';
+import { useState } from 'react';
+
+export default function StockScreen() {
+  const colors = useColors();
+  const { state, dispatch } = useBusiness();
+  const [filterStatus, setFilterStatus] = useState<'all' | 'critical' | 'low' | 'ok'>('all');
+
+  if (state.isLoading) {
+    return (
+      <ScreenContainer className="items-center justify-center">
+        <ActivityIndicator size="large" color={colors.primary} />
+      </ScreenContainer>
+    );
+  }
+
+  const filteredProducts = state.products.filter((product) => {
+    if (filterStatus === 'all') return true;
+    if (filterStatus === 'critical') return product.currentStock <= 0;
+    if (filterStatus === 'low') return product.currentStock > 0 && product.currentStock <= product.minimumStock;
+    if (filterStatus === 'ok') return product.currentStock > product.minimumStock;
+    return true;
+  });
+
+  const handleDeleteProduct = (productId: string) => {
+    dispatch({ type: 'DELETE_PRODUCT', payload: productId });
+  };
+
+  return (
+    <ScreenContainer className="p-0">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
+          <View>
+            <Text className="text-white text-2xl font-bold">Estoque</Text>
+            <Text className="text-blue-100 text-sm mt-1">
+              {state.products.length} produtos
+            </Text>
+          </View>
+          <Link href="/(tabs)/stock/new" asChild>
+            <Pressable
+              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+              className="bg-white rounded-lg px-4 py-2"
+            >
+              <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
+            </Pressable>
+          </Link>
+        </View>
+
+        {/* Filtros */}
+        <View className="px-4 py-4 gap-3">
+          <Text className="text-sm font-semibold text-foreground">Filtrar por Status</Text>
+          <View className="flex-row gap-2">
+            {['all', 'critical', 'low', 'ok'].map((status) => (
+              <Pressable
+                key={status}
+                onPress={() => setFilterStatus(status as any)}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+              >
+                <View
+                  className={`px-4 py-2 rounded-full ${
+                    filterStatus === status
+                      ? 'bg-reluiz-primary'
+                      : 'bg-surface border border-border'
+                  }`}
+                >
+                  <Text
+                    className={`text-sm font-semibold ${
+                      filterStatus === status
+                        ? 'text-white'
+                        : 'text-foreground'
+                    }`}
+                  >
+                    {status === 'all' ? 'Todos' : status === 'critical' ? 'Crítico' : status === 'low' ? 'Baixo' : 'OK'}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* Lista de Produtos */}
+        <View className="flex-1 px-4 pb-4">
+          {filteredProducts.length > 0 ? (
+            <FlatList
+              data={filteredProducts}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <ProductCard
+                  product={item}
+                  onEdit={() => {
+                    // TODO: Implementar edição
+                  }}
+                  onDelete={() => handleDeleteProduct(item.id)}
+                />
+              )}
+              scrollEnabled={false}
+            />
+          ) : (
+            <View className="flex-1 items-center justify-center">
+              <Text className="text-lg font-semibold text-foreground mb-2">
+                Nenhum produto encontrado
+              </Text>
+              <Text className="text-sm text-muted mb-6">
+                Crie seu primeiro produto para começar
+              </Text>
+              <Link href="/(tabs)/stock/new" asChild>
+                <Pressable
+                  style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                  className="bg-reluiz-primary rounded-lg px-6 py-3"
+                >
+                  <Text className="text-white font-semibold">Criar Produto</Text>
+                </Pressable>
+              </Link>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </ScreenContainer>
+  );
+}
