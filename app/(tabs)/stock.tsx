@@ -58,11 +58,11 @@ export default function StockScreen() {
   };
 
   const handleEditProduct = (productId: string) => {
-    router.push(`/(tabs)/stock/edit?id=${productId}`);
+    router.push(`/(tabs)/stock-edit?id=${productId}`);
   };
 
   const handleViewHistory = (productId: string) => {
-    router.push(`/(tabs)/stock/history?id=${productId}`);
+    router.push(`/(tabs)/stock-history?id=${productId}`);
   };
 
   return (
@@ -80,7 +80,7 @@ export default function StockScreen() {
               {state.products.length} produtos
             </Text>
           </View>
-          <Link href="/(tabs)/stock/new" asChild>
+          <Link href="/(tabs)/stock-new" asChild>
             <Pressable
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               className="bg-white rounded-lg px-4 py-2"
@@ -155,7 +155,7 @@ export default function StockScreen() {
               <Text className="text-sm text-muted mb-6">
                 Crie seu primeiro produto para começar
               </Text>
-              <Link href="/(tabs)/stock/new" asChild>
+              <Link href="/(tabs)/stock-new" asChild>
                 <Pressable
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                   className="bg-reluiz-primary rounded-lg px-6 py-3"

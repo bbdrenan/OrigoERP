@@ -128,6 +128,24 @@ export default function TabLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="stock-new"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="stock-edit"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="stock-history"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
