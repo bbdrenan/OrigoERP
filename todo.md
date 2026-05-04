@@ -92,14 +92,14 @@
 - [ ] Gráfico de tendência
 
 ### Simulador de Crescimento
-- [ ] Input: volume de vendas esperado
-- [ ] Output: lucro projetado
-- [ ] Cenários múltiplos (otimista, realista, pessimista)
+- [x] Input: volume de vendas esperado
+- [x] Output: lucro projetado
+- [x] Cenários múltiplos (otimista, realista, pessimista)
 
 ### Controle de Metas
-- [ ] Definir meta de faturamento
-- [ ] Definir meta de lucro
-- [ ] Acompanhar progresso visual
+- [x] Definir meta de faturamento
+- [x] Definir meta de lucro
+- [x] Acompanhar progresso visual
 - [ ] Notificações de atingimento de metas
 
 ### Alertas Inteligentes
