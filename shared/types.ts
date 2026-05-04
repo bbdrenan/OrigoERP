@@ -36,6 +36,28 @@ export enum HealthStatus {
   CRITICAL = "critical",
 }
 
+export enum ExpenseCategory {
+  RENT = "rent",
+  UTILITIES = "utilities",
+  SALARIES = "salaries",
+  MARKETING = "marketing",
+  SUPPLIES = "supplies",
+  TRANSPORT = "transport",
+  INSURANCE = "insurance",
+  MAINTENANCE = "maintenance",
+  TAXES = "taxes",
+  OTHER = "other",
+}
+
+export enum ExpenseFrequency {
+  DAILY = "daily",
+  WEEKLY = "weekly",
+  MONTHLY = "monthly",
+  QUARTERLY = "quarterly",
+  ANNUAL = "annual",
+  ONE_TIME = "one_time",
+}
+
 // Tipos de Negócio
 export interface BusinessConfig {
   id: string;
@@ -110,6 +132,29 @@ export interface Customer {
   totalPurchases: number;
   averageTicket: number;
   lastPurchaseAt?: Date;
+  createdAt: Date;
+}
+
+// Despesas
+export interface Expense {
+  id: string;
+  name: string;
+  category: ExpenseCategory;
+  amount: number;
+  frequency: ExpenseFrequency;
+  description?: string;
+  isActive: boolean;
+  dueDay?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ExpenseRecord {
+  id: string;
+  expenseId: string;
+  amount: number;
+  paidAt: Date;
+  notes?: string;
   createdAt: Date;
 }
 

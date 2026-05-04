@@ -23,6 +23,7 @@ const MAPPING = {
   "chart.bar.fill": "bar-chart",
   "person.fill": "person",
   "banknote": "account-balance-wallet",
+  "creditcard": "credit-card",
   "ellipsis": "more-horiz",
   "plus": "add",
   "pencil": "edit",

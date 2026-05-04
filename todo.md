@@ -149,3 +149,11 @@
 - Modo Consultor é o diferencial principal
 - Todas as análises devem ser automáticas e baseadas em dados reais
 - Interface deve ser simples e intuitiva para usuários sem conhecimento financeiro
+
+### Custos e Despesas Fixas
+- [x] Tela de gerenciamento de despesas
+- [x] Adicionar/editar/deletar despesas
+- [x] Categorizar despesas (aluguel, salários, utilidades, etc)
+- [x] Calcular total mensal de despesas
+- [x] Integração com fluxo de caixa
+- [x] Cálculo de despesas mensalizadas por frequência

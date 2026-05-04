@@ -6,6 +6,7 @@ import {
   Sale,
   Customer,
   BusinessConfig,
+  Expense,
 } from '@/shared/types';
 
 export interface BusinessState {
@@ -13,6 +14,7 @@ export interface BusinessState {
   products: Product[];
   sales: Sale[];
   customers: Customer[];
+  expenses: Expense[];
   isLoading: boolean;
   error: string | null;
 }
@@ -22,6 +24,7 @@ const initialState: BusinessState = {
   products: [],
   sales: [],
   customers: [],
+  expenses: [],
   isLoading: true,
   error: null,
 };
@@ -36,6 +39,10 @@ export type BusinessAction =
   | { type: 'ADD_SALE'; payload: Sale }
   | { type: 'SET_CUSTOMERS'; payload: Customer[] }
   | { type: 'ADD_CUSTOMER'; payload: Customer }
+  | { type: 'SET_EXPENSES'; payload: Expense[] }
+  | { type: 'ADD_EXPENSE'; payload: Expense }
+  | { type: 'UPDATE_EXPENSE'; payload: Expense }
+  | { type: 'DELETE_EXPENSE'; payload: string }
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_ERROR'; payload: string | null }
   | { type: 'RESET' };
@@ -66,6 +73,20 @@ function businessReducer(state: BusinessState, action: BusinessAction): Business
       return { ...state, customers: action.payload };
     case 'ADD_CUSTOMER':
       return { ...state, customers: [...state.customers, action.payload] };
+    case 'SET_EXPENSES':
+      return { ...state, expenses: action.payload };
+    case 'ADD_EXPENSE':
+      return { ...state, expenses: [...state.expenses, action.payload] };
+    case 'UPDATE_EXPENSE':
+      return {
+        ...state,
+        expenses: state.expenses.map((e) => (e.id === action.payload.id ? action.payload : e)),
+      };
+    case 'DELETE_EXPENSE':
+      return {
+        ...state,
+        expenses: state.expenses.filter((e) => e.id !== action.payload),
+      };
     case 'SET_LOADING':
       return { ...state, isLoading: action.payload };
     case 'SET_ERROR':
@@ -93,17 +114,18 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     if (!state.isLoading && state.config) {
       saveData();
     }
-  }, [state.products, state.sales, state.customers, state.config]);
+  }, [state.products, state.sales, state.customers, state.expenses, state.config]);
 
   const loadData = async () => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
 
-      const [configData, productsData, salesData, customersData] = await Promise.all([
+      const [configData, productsData, salesData, customersData, expensesData] = await Promise.all([
         AsyncStorage.getItem('business_config'),
         AsyncStorage.getItem('products'),
         AsyncStorage.getItem('sales'),
         AsyncStorage.getItem('customers'),
+        AsyncStorage.getItem('expenses'),
       ]);
 
       if (configData) {
@@ -122,6 +144,10 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'SET_CUSTOMERS', payload: JSON.parse(customersData) });
       }
 
+      if (expensesData) {
+        dispatch({ type: 'SET_EXPENSES', payload: JSON.parse(expensesData) });
+      }
+
       dispatch({ type: 'SET_LOADING', payload: false });
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
@@ -137,6 +163,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         AsyncStorage.setItem('products', JSON.stringify(state.products)),
         AsyncStorage.setItem('sales', JSON.stringify(state.sales)),
         AsyncStorage.setItem('customers', JSON.stringify(state.customers)),
+        AsyncStorage.setItem('expenses', JSON.stringify(state.expenses)),
       ]);
     } catch (error) {
       console.error('Erro ao salvar dados:', error);
