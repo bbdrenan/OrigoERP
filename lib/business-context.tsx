@@ -7,6 +7,7 @@ import {
   Customer,
   BusinessConfig,
   Expense,
+  ProductChangeLog,
 } from '@/shared/types';
 
 export interface BusinessState {
@@ -15,6 +16,7 @@ export interface BusinessState {
   sales: Sale[];
   customers: Customer[];
   expenses: Expense[];
+  productChangeLogs: ProductChangeLog[];
   isLoading: boolean;
   error: string | null;
 }
@@ -25,6 +27,7 @@ const initialState: BusinessState = {
   sales: [],
   customers: [],
   expenses: [],
+  productChangeLogs: [],
   isLoading: true,
   error: null,
 };
@@ -44,6 +47,8 @@ export type BusinessAction =
   | { type: 'ADD_EXPENSE'; payload: Expense }
   | { type: 'UPDATE_EXPENSE'; payload: Expense }
   | { type: 'DELETE_EXPENSE'; payload: string }
+  | { type: 'ADD_PRODUCT_CHANGE_LOG'; payload: ProductChangeLog }
+  | { type: 'SET_PRODUCT_CHANGE_LOGS'; payload: ProductChangeLog[] }
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_ERROR'; payload: string | null }
   | { type: 'RESET' };
@@ -93,6 +98,13 @@ function businessReducer(state: BusinessState, action: BusinessAction): Business
         ...state,
         expenses: state.expenses.filter((e) => e.id !== action.payload),
       };
+    case 'ADD_PRODUCT_CHANGE_LOG':
+      return {
+        ...state,
+        productChangeLogs: [...state.productChangeLogs, action.payload],
+      };
+    case 'SET_PRODUCT_CHANGE_LOGS':
+      return { ...state, productChangeLogs: action.payload };
     case 'SET_LOADING':
       return { ...state, isLoading: action.payload };
     case 'SET_ERROR':

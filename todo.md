@@ -178,3 +178,9 @@
 - [x] Permitir editar nome, preço de venda, custo e estoque mínimo
 - [x] Botão de editar em cada produto
 - [x] Validações de campos
+
+### Histórico de Alterações de Produtos
+- [x] Criar tipo de dados para histórico de alterações
+- [x] Registrar alterações ao editar produtos
+- [x] Adicionar visualização de histórico na tela de Estoque
+- [x] Mostrar data, hora, campo alterado e valores antigo/novo

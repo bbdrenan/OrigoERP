@@ -86,6 +86,64 @@ export default function EditProductScreen() {
     };
 
     dispatch({ type: 'UPDATE_PRODUCT', payload: updatedProduct });
+
+    // Registrar alterações no histórico
+    if (product.name !== name.trim()) {
+      dispatch({
+        type: 'ADD_PRODUCT_CHANGE_LOG',
+        payload: {
+          id: `log_${Date.now()}_name`,
+          productId: id,
+          field: 'name',
+          oldValue: product.name,
+          newValue: name.trim(),
+          changedAt: new Date(),
+        },
+      });
+    }
+
+    if (product.salePrice !== parseFloat(salePrice)) {
+      dispatch({
+        type: 'ADD_PRODUCT_CHANGE_LOG',
+        payload: {
+          id: `log_${Date.now()}_salePrice`,
+          productId: id,
+          field: 'salePrice',
+          oldValue: product.salePrice,
+          newValue: parseFloat(salePrice),
+          changedAt: new Date(),
+        },
+      });
+    }
+
+    if (product.costPrice !== parseFloat(costPrice)) {
+      dispatch({
+        type: 'ADD_PRODUCT_CHANGE_LOG',
+        payload: {
+          id: `log_${Date.now()}_costPrice`,
+          productId: id,
+          field: 'costPrice',
+          oldValue: product.costPrice,
+          newValue: parseFloat(costPrice),
+          changedAt: new Date(),
+        },
+      });
+    }
+
+    if (product.minimumStock !== parseInt(minimumStock)) {
+      dispatch({
+        type: 'ADD_PRODUCT_CHANGE_LOG',
+        payload: {
+          id: `log_${Date.now()}_minimumStock`,
+          productId: id,
+          field: 'minimumStock',
+          oldValue: product.minimumStock,
+          newValue: parseInt(minimumStock),
+          changedAt: new Date(),
+        },
+      });
+    }
+
     Alert.alert('Sucesso', 'Produto atualizado com sucesso!');
     router.back();
   };

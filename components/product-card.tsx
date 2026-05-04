@@ -8,6 +8,7 @@ interface ProductCardProps {
   onPress?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  onHistory?: () => void;
 }
 
 function getStockStatus(product: Product): StockStatus {
@@ -36,6 +37,7 @@ export function ProductCard({
   onPress,
   onEdit,
   onDelete,
+  onHistory,
 }: ProductCardProps) {
   const status = getStockStatus(product);
   const margin = ((product.salePrice - product.costPrice) / product.salePrice) * 100;
@@ -94,6 +96,16 @@ export function ProductCard({
             >
               <Text className="text-white text-center text-sm font-semibold">
                 Editar
+              </Text>
+            </Pressable>
+          )}
+          {onHistory && (
+            <Pressable
+              onPress={onHistory}
+              className="flex-1 bg-blue-500 py-2 rounded"
+            >
+              <Text className="text-white text-center text-sm font-semibold">
+                Histórico
               </Text>
             </Pressable>
           )}

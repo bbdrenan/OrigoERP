@@ -37,6 +37,10 @@ export default function StockScreen() {
     router.push(`/(tabs)/stock/edit?id=${productId}`);
   };
 
+  const handleViewHistory = (productId: string) => {
+    router.push(`/(tabs)/stock/history?id=${productId}`);
+  };
+
   return (
     <ScreenContainer className="p-0">
       <ScrollView
@@ -104,6 +108,7 @@ export default function StockScreen() {
                 <ProductCard
                   product={item}
                   onEdit={() => handleEditProduct(item.id)}
+                  onHistory={() => handleViewHistory(item.id)}
                   onDelete={() => handleDeleteProduct(item.id)}
                 />
               )}

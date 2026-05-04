@@ -97,6 +97,15 @@ export interface StockMovement {
   createdAt: Date;
 }
 
+export interface ProductChangeLog {
+  id: string;
+  productId: string;
+  field: "name" | "salePrice" | "costPrice" | "minimumStock";
+  oldValue: string | number;
+  newValue: string | number;
+  changedAt: Date;
+}
+
 // Vendas & Clientes
 export interface Sale {
   id: string;
