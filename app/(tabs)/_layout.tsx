@@ -55,7 +55,16 @@ export default function TabLayout() {
         }}
       />
 
-      {/* Aba 4: Mais (Relatórios, Configurações) */}
+      {/* Aba 4: Relatórios */}
+      <Tabs.Screen
+        name="reports"
+        options={{
+          title: "Relatórios",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.bar.fill" color={color} />,
+        }}
+      />
+
+      {/* Aba 5: Mais */}
       <Tabs.Screen
         name="more"
         options={{

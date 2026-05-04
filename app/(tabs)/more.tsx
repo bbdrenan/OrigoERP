@@ -1,7 +1,8 @@
-import { ScrollView, View, Text, Pressable } from 'react-native';
+import { ScrollView, View, Text, Pressable, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
+import { BackButton } from '@/components/back-button';
 
 export default function MoreScreen() {
   const router = useRouter();
@@ -9,11 +10,11 @@ export default function MoreScreen() {
 
   const menuItems = [
     {
-      id: 'reports',
-      title: 'Relatórios & Insights',
-      description: 'Análises completas, insights e histórico de vendas',
-      icon: '📊',
-      onPress: () => router.push('/reports'),
+      id: 'settings',
+      title: 'Configurações',
+      description: 'Personalizar app, tema e preferências',
+      icon: '⚙️',
+      onPress: () => Alert.alert('Em breve', 'Seção de configurações em desenvolvimento'),
     },
   ];
 
@@ -23,11 +24,14 @@ export default function MoreScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-2xl font-bold">Mais</Text>
-          <Text className="text-blue-100 text-sm mt-1">
-            Recursos adicionais do ReLuiz Business
-          </Text>
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+          <BackButton fallbackRoute="/(tabs)" />
+          <View className="flex-1">
+            <Text className="text-white text-2xl font-bold">Mais</Text>
+            <Text className="text-blue-100 text-sm mt-1">
+              Recursos adicionais do ReLuiz Business
+            </Text>
+          </View>
         </View>
 
         <View className="flex-1 px-4 py-6 gap-3">

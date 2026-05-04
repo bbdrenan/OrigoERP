@@ -2,6 +2,7 @@ import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, Alert }
 import { ScreenContainer } from '@/components/screen-container';
 import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
+import { BackButton } from '@/components/back-button';
 import { useState } from 'react';
 
 type ReportType = 'sales' | 'products' | 'insights';
@@ -94,11 +95,14 @@ export default function ReportsScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-2xl font-bold">Relatórios</Text>
-          <Text className="text-blue-100 text-sm mt-1">
-            Análises e insights do seu negócio
-          </Text>
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+          <BackButton fallbackRoute="/(tabs)" />
+          <View className="flex-1">
+            <Text className="text-white text-2xl font-bold">Relatórios</Text>
+            <Text className="text-blue-100 text-sm mt-1">
+              Análises e insights do seu negócio
+            </Text>
+          </View>
         </View>
 
         <View className="flex-1 px-4 py-6 gap-6">
