@@ -137,7 +137,7 @@ export default function SalesScreen() {
       >
         {/* Header */}
         <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
-          <BackButton />
+          <BackButton fallbackRoute="/(tabs)/business" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Venda Rápida</Text>
           </View>

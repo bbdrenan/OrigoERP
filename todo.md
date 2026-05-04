@@ -171,3 +171,4 @@
 
 ### UX Improvements
 - [x] Adicionar botão de voltar nas telas de submenu
+- [x] Corrigir navegação do botão voltar para voltar para página anterior (não Dashboard)

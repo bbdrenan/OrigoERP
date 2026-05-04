@@ -5,15 +5,18 @@ import { useColors } from '@/hooks/use-colors';
 
 interface BackButtonProps {
   onPress?: () => void;
+  fallbackRoute?: string;
 }
 
-export function BackButton({ onPress }: BackButtonProps) {
+export function BackButton({ onPress, fallbackRoute }: BackButtonProps) {
   const router = useRouter();
   const colors = useColors();
 
   const handlePress = () => {
     if (onPress) {
       onPress();
+    } else if (fallbackRoute) {
+      router.push(fallbackRoute as any);
     } else {
       router.back();
     }

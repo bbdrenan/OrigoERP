@@ -40,7 +40,7 @@ export default function StockScreen() {
       >
         {/* Header */}
         <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
-          <BackButton />
+          <BackButton fallbackRoute="/(tabs)/business" />
           <View className="flex-1 ml-4">
             <Text className="text-white text-2xl font-bold">Estoque</Text>
             <Text className="text-blue-100 text-sm mt-1">
