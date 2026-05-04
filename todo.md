@@ -197,3 +197,9 @@
 - [x] Filtrar dados por período antes de exportar
 - [x] Aplicar filtro em Financeiro e Estoque
 - [x] Validar datas selecionadas
+
+### Melhorias no Relatório PDF
+- [x] Adicionar cabeçalho com resumo executivo
+- [x] Incluir total de vendas, despesas e lucro líquido
+- [x] Mostrar margens e indicadores principais
+- [x] Melhorar formatação e legibilidade
