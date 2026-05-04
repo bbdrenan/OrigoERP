@@ -1,6 +1,8 @@
 import { ScrollView, View, Text, TextInput, Pressable, Alert } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { ScreenContainer } from '@/components/screen-container';
 import { BackButton } from '@/components/back-button';
+import { SuccessMessage } from '@/components/success-message';
 import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -18,6 +20,7 @@ export default function EditProductScreen() {
   const [costPrice, setCostPrice] = useState('');
   const [minimumStock, setMinimumStock] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -144,128 +147,113 @@ export default function EditProductScreen() {
       });
     }
 
-    Alert.alert('Sucesso', 'Produto atualizado com sucesso!');
-    router.back();
+    // Feedback visual com haptic
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setShowSuccess(true);
+    
+    // Voltar após 1.5 segundos
+    setTimeout(() => {
+      router.back();
+    }, 1500);
   };
+
+  const margin = parseFloat(salePrice) > 0 && parseFloat(costPrice) >= 0 
+    ? (((parseFloat(salePrice) - parseFloat(costPrice)) / parseFloat(salePrice)) * 100)
+    : 0;
 
   return (
     <ScreenContainer className="p-0">
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
-          <BackButton fallbackRoute="/(tabs)/stock" />
-          <View className="flex-1">
-            <Text className="text-white text-2xl font-bold">Editar Produto</Text>
-            <Text className="text-blue-100 text-sm mt-1">
-              Atualize as informações do produto
-            </Text>
-          </View>
-        </View>
+      <SuccessMessage visible={showSuccess} message="Produto atualizado com sucesso!" />
+      
+      <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
+        <View className="px-4 py-4 gap-4">
+          <BackButton fallbackRoute="/(tabs)/business" />
+          
+          <Text className="text-2xl font-bold text-foreground">Editar Produto</Text>
 
-        <View className="flex-1 px-4 py-6 gap-6">
-          {/* Nome do Produto */}
+          {/* Nome */}
           <View className="gap-2">
             <Text className="text-sm font-semibold text-foreground">Nome do Produto *</Text>
             <TextInput
               placeholder="Ex: Camiseta Azul"
               value={name}
               onChangeText={setName}
-              className={`bg-surface border rounded-lg px-4 py-3 text-foreground ${
-                errors.name ? 'border-reluiz-error' : 'border-border'
-              }`}
+              maxLength={50}
+              className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
               placeholderTextColor="#999"
             />
-            {errors.name && (
-              <Text className="text-xs text-reluiz-error">{errors.name}</Text>
-            )}
+            {errors.name && <Text className="text-error text-sm">{errors.name}</Text>}
+          </View>
+
+          {/* Preço de Custo */}
+          <View className="gap-2">
+            <Text className="text-sm font-semibold text-foreground">Preço de Custo (R$) *</Text>
+            <TextInput
+              placeholder="0,00"
+              value={costPrice}
+              onChangeText={setCostPrice}
+              keyboardType="decimal-pad"
+              className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
+              placeholderTextColor="#999"
+            />
+            {errors.costPrice && <Text className="text-error text-sm">{errors.costPrice}</Text>}
           </View>
 
           {/* Preço de Venda */}
           <View className="gap-2">
             <Text className="text-sm font-semibold text-foreground">Preço de Venda (R$) *</Text>
             <TextInput
-              placeholder="0.00"
+              placeholder="0,00"
               value={salePrice}
               onChangeText={setSalePrice}
               keyboardType="decimal-pad"
-              className={`bg-surface border rounded-lg px-4 py-3 text-foreground ${
-                errors.salePrice ? 'border-reluiz-error' : 'border-border'
-              }`}
+              className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
               placeholderTextColor="#999"
             />
-            {errors.salePrice && (
-              <Text className="text-xs text-reluiz-error">{errors.salePrice}</Text>
-            )}
+            {errors.salePrice && <Text className="text-error text-sm">{errors.salePrice}</Text>}
           </View>
 
-          {/* Custo */}
-          <View className="gap-2">
-            <Text className="text-sm font-semibold text-foreground">Custo (R$) *</Text>
-            <TextInput
-              placeholder="0.00"
-              value={costPrice}
-              onChangeText={setCostPrice}
-              keyboardType="decimal-pad"
-              className={`bg-surface border rounded-lg px-4 py-3 text-foreground ${
-                errors.costPrice ? 'border-reluiz-error' : 'border-border'
-              }`}
-              placeholderTextColor="#999"
-            />
-            {errors.costPrice && (
-              <Text className="text-xs text-reluiz-error">{errors.costPrice}</Text>
-            )}
-            {salePrice && costPrice && (
-              <View className="mt-2 bg-green-50 rounded-lg p-3 border border-green-200">
-                <Text className="text-xs text-green-900">
-                  Margem: {(((parseFloat(salePrice) - parseFloat(costPrice)) / parseFloat(salePrice)) * 100).toFixed(1)}%
-                </Text>
-              </View>
-            )}
+          {/* Margem */}
+          <View className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+            <Text className="text-sm text-muted">Margem de Lucro</Text>
+            <Text className={`text-2xl font-bold ${margin > 0 ? 'text-success' : 'text-error'}`}>
+              {margin.toFixed(1)}%
+            </Text>
           </View>
 
           {/* Estoque Mínimo */}
           <View className="gap-2">
-            <Text className="text-sm font-semibold text-foreground">Estoque Mínimo (unidades) *</Text>
+            <Text className="text-sm font-semibold text-foreground">Estoque Mínimo *</Text>
             <TextInput
               placeholder="0"
               value={minimumStock}
               onChangeText={setMinimumStock}
               keyboardType="number-pad"
-              className={`bg-surface border rounded-lg px-4 py-3 text-foreground ${
-                errors.minimumStock ? 'border-reluiz-error' : 'border-border'
-              }`}
+              className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
               placeholderTextColor="#999"
             />
-            {errors.minimumStock && (
-              <Text className="text-xs text-reluiz-error">{errors.minimumStock}</Text>
-            )}
+            {errors.minimumStock && <Text className="text-error text-sm">{errors.minimumStock}</Text>}
           </View>
 
           {/* Botões */}
-          <View className="gap-3 mt-6">
-            <Pressable
-              onPress={handleSave}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-              className="bg-reluiz-success rounded-lg py-4"
-            >
-              <Text className="text-white font-bold text-center text-lg">
-                Salvar Alterações
-              </Text>
-            </Pressable>
-
+          <View className="flex-row gap-3 mt-6">
             <Pressable
               onPress={() => router.back()}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-              className="bg-surface border border-border rounded-lg py-4"
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+              className="flex-1 bg-surface border border-border rounded-lg py-3"
             >
-              <Text className="text-foreground font-semibold text-center text-lg">
-                Cancelar
-              </Text>
+              <Text className="text-center font-semibold text-foreground">Cancelar</Text>
+            </Pressable>
+            <Pressable
+              onPress={handleSave}
+              style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+              className="flex-1 bg-primary rounded-lg py-3"
+            >
+              <Text className="text-center font-semibold text-white">Salvar</Text>
             </Pressable>
           </View>
+
+          <View className="h-6" />
         </View>
       </ScrollView>
     </ScreenContainer>

@@ -6,6 +6,7 @@ import { StockAlertCard } from '@/components/stock-alert-card';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useConsultantInsights } from '@/hooks/use-consultant-insights';
 import { useBusiness } from '@/lib/business-context';
+import { formatCurrency } from '@/lib/validation';
 import { Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 
@@ -23,12 +24,7 @@ export default function DashboardScreen() {
     );
   }
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
-  };
+
 
   return (
     <ScreenContainer className="p-0">

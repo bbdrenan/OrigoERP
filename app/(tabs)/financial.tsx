@@ -5,6 +5,7 @@ import { useBusiness } from '@/lib/business-context';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useExportReports } from '@/hooks/use-export-reports';
 import { useColors } from '@/hooks/use-colors';
+import { formatCurrency } from '@/lib/validation';
 import { useState } from 'react';
 import { KPICard } from '@/components/kpi-card';
 import { DateRangeSelector } from '@/components/date-range-selector';
@@ -39,12 +40,7 @@ export default function FinancialScreen() {
     );
   }
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
-  };
+
 
   const getFilteredSales = () => {
     if (customStartDate && customEndDate) {

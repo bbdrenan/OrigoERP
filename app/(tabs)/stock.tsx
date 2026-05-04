@@ -2,6 +2,7 @@ import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, TextInp
 import { ScreenContainer } from '@/components/screen-container';
 import { ProductCard } from '@/components/product-card';
 import { BackButton } from '@/components/back-button';
+import { SearchBar } from '@/components/search-bar';
 import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
 import { useBusiness } from '@/lib/business-context';
 import { useExportReports } from '@/hooks/use-export-reports';
@@ -16,6 +17,7 @@ export default function StockScreen() {
   const { state, dispatch } = useBusiness();
   const { exportStockCSV, exportStockPDF } = useExportReports();
   const [filterStatus, setFilterStatus] = useState<'all' | 'critical' | 'low' | 'ok'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [productToDelete, setProductToDelete] = useState<{ id: string; name: string } | null>(null);
 
@@ -28,11 +30,18 @@ export default function StockScreen() {
   }
 
   const filteredProducts = state.products.filter((product) => {
-    if (filterStatus === 'all') return true;
-    if (filterStatus === 'critical') return product.currentStock <= 0;
-    if (filterStatus === 'low') return product.currentStock > 0 && product.currentStock <= product.minimumStock;
-    if (filterStatus === 'ok') return product.currentStock > product.minimumStock;
-    return true;
+    const matchesStatus = (
+      filterStatus === 'all' ||
+      (filterStatus === 'critical' && product.currentStock <= 0) ||
+      (filterStatus === 'low' && product.currentStock > 0 && product.currentStock <= product.minimumStock) ||
+      (filterStatus === 'ok' && product.currentStock > product.minimumStock)
+    );
+    
+    const matchesSearch = searchQuery === '' || 
+      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.sku?.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    return matchesStatus && matchesSearch;
   });
 
   const handleDeleteProduct = (productId: string, productName: string) => {
@@ -79,6 +88,15 @@ export default function StockScreen() {
               <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
             </Pressable>
           </Link>
+        </View>
+
+        {/* Busca */}
+        <View className="px-4 py-4">
+          <SearchBar
+            placeholder="Buscar por nome ou SKU..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
         </View>
 
         {/* Filtros */}

@@ -1,8 +1,10 @@
 import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, TextInput } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { BackButton } from '@/components/back-button';
+import { SearchBar } from '@/components/search-bar';
 import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
+import { formatCurrency } from '@/lib/validation';
 import { useState, useMemo } from 'react';
 import { Link } from 'expo-router';
 
@@ -20,12 +22,7 @@ export default function CustomersScreen() {
     );
   }
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
-  };
+
 
   // Calcular dados dos clientes a partir das vendas
   const customerStats = useMemo(() => {
@@ -123,12 +120,10 @@ export default function CustomersScreen() {
 
           {/* Busca e Filtros */}
           <View className="gap-3">
-            <TextInput
+            <SearchBar
               placeholder="Buscar cliente..."
               value={searchQuery}
               onChangeText={setSearchQuery}
-              className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-              placeholderTextColor="#999"
             />
 
             <View className="flex-row gap-2">
