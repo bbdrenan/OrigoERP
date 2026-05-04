@@ -1,12 +1,48 @@
-import { ScrollView, View, Text, Pressable, Alert } from 'react-native';
+import { ScrollView, View, Text, Pressable, Alert, Switch } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 import { BackButton } from '@/components/back-button';
+import { useThemeContext } from '@/lib/theme-provider';
+import { useCloudBackup } from '@/hooks/use-cloud-backup';
+import { useBusiness } from '@/lib/business-context';
+import { useState, useEffect } from 'react';
 
 export default function MoreScreen() {
   const router = useRouter();
   const colors = useColors();
+  const { colorScheme, setColorScheme } = useThemeContext();
+  const { state } = useBusiness();
+  const { createBackup, getLastBackupTime } = useCloudBackup();
+  const [isDarkMode, setIsDarkMode] = useState(colorScheme === 'dark');
+  const [lastBackupTime, setLastBackupTime] = useState<string>('Nunca');
+
+  useEffect(() => {
+    loadLastBackupTime();
+  }, []);
+
+  const loadLastBackupTime = async () => {
+    const lastBackup = await getLastBackupTime();
+    if (lastBackup) {
+      const formattedTime = lastBackup.toLocaleString('pt-BR');
+      setLastBackupTime(formattedTime);
+    }
+  };
+
+  const handleThemeToggle = (value: boolean) => {
+    setIsDarkMode(value);
+    setColorScheme(value ? 'dark' : 'light');
+  };
+
+  const handleBackupNow = async () => {
+    const success = await createBackup(state);
+    if (success) {
+      await loadLastBackupTime();
+      Alert.alert('Sucesso', 'Backup criado com sucesso!');
+    } else {
+      Alert.alert('Erro', 'Falha ao criar backup');
+    }
+  };
 
   const menuItems = [
     {
@@ -35,6 +71,37 @@ export default function MoreScreen() {
         </View>
 
         <View className="flex-1 px-4 py-6 gap-3">
+          {/* Dark Mode Toggle */}
+          <View className="bg-surface border border-border rounded-lg p-4 flex-row items-center justify-between">
+            <View className="flex-1">
+              <Text className="text-base font-semibold text-foreground">Modo Escuro</Text>
+              <Text className="text-sm text-muted mt-1">Alternar entre tema claro e escuro</Text>
+            </View>
+            <Switch
+              value={isDarkMode}
+              onValueChange={handleThemeToggle}
+              trackColor={{ false: '#ccc', true: colors.primary }}
+              thumbColor={isDarkMode ? colors.primary : '#f4f3f4'}
+            />
+          </View>
+
+          {/* Backup Automático */}
+          <View className="bg-surface border border-border rounded-lg p-4">
+            <View className="flex-row items-center justify-between mb-2">
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-foreground">Backup Automático</Text>
+                <Text className="text-xs text-muted mt-1">Último backup: {lastBackupTime}</Text>
+              </View>
+            </View>
+            <Pressable
+              onPress={handleBackupNow}
+              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+              className="bg-reluiz-primary rounded-lg py-2 mt-2"
+            >
+              <Text className="text-white font-semibold text-center">Fazer Backup Agora</Text>
+            </Pressable>
+          </View>
+
           {menuItems.map((item) => (
             <Pressable
               key={item.id}

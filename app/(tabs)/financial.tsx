@@ -4,6 +4,7 @@ import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useExportReports } from '@/hooks/use-export-reports';
+import { useWhatsAppShare } from '@/hooks/use-whatsapp-share';
 import { useColors } from '@/hooks/use-colors';
 import { formatCurrency } from '@/lib/validation';
 import { useState } from 'react';
@@ -18,6 +19,7 @@ export default function FinancialScreen() {
   const colors = useColors();
   const { state } = useBusiness();
   const indicators = useFinancialIndicators();
+  const { shareFinancialReport, openWhatsApp } = useWhatsAppShare();
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -350,6 +352,14 @@ export default function FinancialScreen() {
                 className="flex-1 bg-blue-600 rounded-lg py-3"
               >
                 <Text className="text-white font-semibold text-center">PDF</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => openWhatsApp(shareFinancialReport({ totalSales: periodRevenue, totalCost: periodCost, totalProfit: periodProfit, profitMargin: periodMargin, period: selectedPeriod === 'week' ? 'Última Semana' : selectedPeriod === 'month' ? 'Mês Atual' : 'Período Completo' }))}
+                disabled={isLoading}
+                style={({ pressed }) => [{ opacity: pressed || isLoading ? 0.6 : 1 }]}
+                className="flex-1 bg-green-600 rounded-lg py-3"
+              >
+                <Text className="text-white font-semibold text-center">WhatsApp</Text>
               </Pressable>
             </View>
           </View>
