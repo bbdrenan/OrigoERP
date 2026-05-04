@@ -1,16 +1,19 @@
-import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList } from 'react-native';
+import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, TextInput, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { ProductCard } from '@/components/product-card';
 import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
+import { useExportReports } from '@/hooks/use-export-reports';
 import { Link, useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
+import { StockStatus } from '@/shared/types';
 
 export default function StockScreen() {
   const colors = useColors();
   const router = useRouter();
   const { state, dispatch } = useBusiness();
+  const { exportStockCSV, exportStockPDF } = useExportReports();
   const [filterStatus, setFilterStatus] = useState<'all' | 'critical' | 'low' | 'ok'>('all');
 
   if (state.isLoading) {
@@ -130,6 +133,31 @@ export default function StockScreen() {
                   <Text className="text-white font-semibold">Criar Produto</Text>
                 </Pressable>
               </Link>
+            </View>
+          )}
+
+          {/* Botões de Exportação */}
+          {filteredProducts.length > 0 && (
+            <View className="gap-3 mt-6 pb-6">
+              <Text className="text-xl font-bold text-foreground">
+                Exportar Estoque
+              </Text>
+              <View className="flex-row gap-2">
+                <Pressable
+                  onPress={() => exportStockCSV()}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                  className="flex-1 bg-reluiz-primary rounded-lg py-3"
+                >
+                  <Text className="text-white font-semibold text-center">CSV</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => exportStockPDF()}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                  className="flex-1 bg-blue-600 rounded-lg py-3"
+                >
+                  <Text className="text-white font-semibold text-center">PDF</Text>
+                </Pressable>
+              </View>
             </View>
           )}
         </View>

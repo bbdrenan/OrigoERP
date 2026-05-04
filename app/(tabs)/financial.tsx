@@ -3,6 +3,7 @@ import { ScreenContainer } from '@/components/screen-container';
 import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
+import { useExportReports } from '@/hooks/use-export-reports';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
 import { KPICard } from '@/components/kpi-card';
@@ -13,6 +14,7 @@ export default function FinancialScreen() {
   const colors = useColors();
   const { state } = useBusiness();
   const indicators = useFinancialIndicators();
+  const { exportFinancialCSV, exportFinancialPDF } = useExportReports();
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('month');
 
   if (state.isLoading) {
@@ -301,6 +303,29 @@ export default function FinancialScreen() {
           </View>
 
           <View className="h-6" />
+
+          {/* Botões de Exportação */}
+          <View className="gap-3 pb-6">
+            <Text className="text-xl font-bold text-foreground">
+              Exportar Relatório
+            </Text>
+            <View className="flex-row gap-2">
+              <Pressable
+                onPress={() => exportFinancialCSV()}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className="flex-1 bg-reluiz-primary rounded-lg py-3"
+              >
+                <Text className="text-white font-semibold text-center">CSV</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => exportFinancialPDF()}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className="flex-1 bg-blue-600 rounded-lg py-3"
+              >
+                <Text className="text-white font-semibold text-center">PDF</Text>
+              </Pressable>
+            </View>
+          </View>
         </View>
       </ScrollView>
     </ScreenContainer>

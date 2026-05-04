@@ -184,3 +184,10 @@
 - [x] Registrar alterações ao editar produtos
 - [x] Adicionar visualização de histórico na tela de Estoque
 - [x] Mostrar data, hora, campo alterado e valores antigo/novo
+
+### Exportação de Relatórios
+- [x] Criar funcionalidade de exportação para PDF
+- [x] Criar funcionalidade de exportação para CSV
+- [x] Adicionar botões de exportação em Financeiro
+- [x] Adicionar botões de exportação em Estoque
+- [x] Gerar relatórios formatados com dados completos
