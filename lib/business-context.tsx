@@ -176,16 +176,23 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
 
   const saveData = async () => {
     try {
-      await Promise.all([
-        state.config && AsyncStorage.setItem('business_config', JSON.stringify(state.config)),
+      const savePromises = [
         AsyncStorage.setItem('products', JSON.stringify(state.products)),
         AsyncStorage.setItem('sales', JSON.stringify(state.sales)),
         AsyncStorage.setItem('customers', JSON.stringify(state.customers)),
         AsyncStorage.setItem('expenses', JSON.stringify(state.expenses)),
-      ]);
+      ];
+
+      if (state.config) {
+        savePromises.push(AsyncStorage.setItem('business_config', JSON.stringify(state.config)));
+      }
+
+      await Promise.all(savePromises);
     } catch (error) {
-      console.error('Erro ao salvar dados:', error);
-      dispatch({ type: 'SET_ERROR', payload: 'Erro ao salvar dados' });
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      console.error('Erro ao salvar dados:', errorMessage);
+      dispatch({ type: 'SET_ERROR', payload: `Erro ao salvar dados: ${errorMessage}` });
+      setTimeout(() => saveData(), 5000);
     }
   };
 

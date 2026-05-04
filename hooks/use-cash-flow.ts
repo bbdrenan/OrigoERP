@@ -42,13 +42,13 @@ export function useCashFlow(sales: Sale[], initialBalance: number = 0) {
       salesByDay[dateKey] = (salesByDay[dateKey] || 0) + sale.total;
     });
 
-    // Calcular médias
-    const daysWithSales = Object.keys(salesByDay).length || 1;
-    const totalInflow = Object.values(salesByDay).reduce((sum, val) => sum + val, 0);
-    const averageDailyInflow = totalInflow / 30;
+    // Calcular médias (evitar divisão por zero)
+    const daysWithSales = Math.max(1, Object.keys(salesByDay).length);
+    const totalInflow = Math.max(0, Object.values(salesByDay).reduce((sum, val) => sum + val, 0));
+    const averageDailyInflow = Math.max(0, totalInflow / 30);
     
-    // Estimar custos diários (assumir 40% da receita)
-    const averageDailyOutflow = averageDailyInflow * 0.4;
+    // Estimar custos diários (assumir 40% da receita, mínimo 0)
+    const averageDailyOutflow = Math.max(0, averageDailyInflow * 0.4);
 
     // Gerar projeção para os próximos 30 dias
     const projectionDays: CashFlowDay[] = [];
@@ -75,11 +75,11 @@ export function useCashFlow(sales: Sale[], initialBalance: number = 0) {
       const dayBalance = currentBalance + inflow - outflow;
       currentBalance = dayBalance;
 
-      // Determinar status
+      // Determinar status (evitar comparação com NaN)
       let status: 'critical' | 'warning' | 'good' = 'good';
-      if (dayBalance < 0) {
+      if (!isFinite(dayBalance) || dayBalance < 0) {
         status = 'critical';
-      } else if (dayBalance < averageDailyOutflow * 3) {
+      } else if (averageDailyOutflow > 0 && dayBalance < averageDailyOutflow * 3) {
         status = 'warning';
       }
 

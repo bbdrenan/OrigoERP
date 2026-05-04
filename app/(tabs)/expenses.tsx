@@ -399,11 +399,15 @@ export default function ExpensesScreen() {
             <ScrollView showsVerticalScrollIndicator={false}>
               {/* Nome */}
               <View className="gap-2 mb-4">
-                <Text className="text-sm font-semibold text-foreground">Nome da Despesa *</Text>
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-sm font-semibold text-foreground">Nome da Despesa *</Text>
+                  <Text className="text-xs text-muted">{(formData.name || '').length}/50</Text>
+                </View>
                 <TextInput
                   placeholder="Ex: Aluguel, Salário, etc"
                   value={formData.name || ''}
-                  onChangeText={(text) => setFormData({ ...formData, name: text })}
+                  onChangeText={(text) => setFormData({ ...formData, name: text.slice(0, 50) })}
+                  maxLength={50}
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
                   placeholderTextColor="#999"
                 />
@@ -497,18 +501,20 @@ export default function ExpensesScreen() {
                 </View>
               )}
 
-              {/* Descrição */}
+                            {/* Descrição */}
               <View className="gap-2 mb-4">
-                <Text className="text-sm font-semibold text-foreground">Descrição</Text>
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-sm font-semibold text-foreground">Descrição (opcional)</Text>
+                  <Text className="text-xs text-muted">{(formData.description || '').length}/200</Text>
+                </View>
                 <TextInput
-                  placeholder="Notas adicionais"
+                  placeholder="Ex: Aluguel do espaço comercial"
                   value={formData.description || ''}
-                  onChangeText={(text) => setFormData({ ...formData, description: text })}
-                  multiline
-                  numberOfLines={3}
+                  onChangeText={(text) => setFormData({ ...formData, description: text.slice(0, 200) })}
+                  maxLength={200}
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
                   placeholderTextColor="#999"
-                />
+                  multiline             />
               </View>
 
               {/* Botões */}

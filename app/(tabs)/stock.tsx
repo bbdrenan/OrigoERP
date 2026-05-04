@@ -2,6 +2,7 @@ import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, TextInp
 import { ScreenContainer } from '@/components/screen-container';
 import { ProductCard } from '@/components/product-card';
 import { BackButton } from '@/components/back-button';
+import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
 import { useBusiness } from '@/lib/business-context';
 import { useExportReports } from '@/hooks/use-export-reports';
 import { Link, useRouter } from 'expo-router';
@@ -15,6 +16,8 @@ export default function StockScreen() {
   const { state, dispatch } = useBusiness();
   const { exportStockCSV, exportStockPDF } = useExportReports();
   const [filterStatus, setFilterStatus] = useState<'all' | 'critical' | 'low' | 'ok'>('all');
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<{ id: string; name: string } | null>(null);
 
   if (state.isLoading) {
     return (
@@ -32,8 +35,17 @@ export default function StockScreen() {
     return true;
   });
 
-  const handleDeleteProduct = (productId: string) => {
-    dispatch({ type: 'DELETE_PRODUCT', payload: productId });
+  const handleDeleteProduct = (productId: string, productName: string) => {
+    setProductToDelete({ id: productId, name: productName });
+    setDeleteModalVisible(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (productToDelete) {
+      dispatch({ type: 'DELETE_PRODUCT', payload: productToDelete.id });
+      setDeleteModalVisible(false);
+      setProductToDelete(null);
+    }
   };
 
   const handleEditProduct = (productId: string) => {
@@ -112,7 +124,7 @@ export default function StockScreen() {
                   product={item}
                   onEdit={() => handleEditProduct(item.id)}
                   onHistory={() => handleViewHistory(item.id)}
-                  onDelete={() => handleDeleteProduct(item.id)}
+                  onDelete={() => handleDeleteProduct(item.id, item.name)}
                 />
               )}
               scrollEnabled={false}
@@ -162,6 +174,19 @@ export default function StockScreen() {
           )}
         </View>
       </ScrollView>
+
+      {/* Modal de Confirmação */}
+      <DeleteConfirmationModal
+        visible={deleteModalVisible}
+        title="Deletar Produto"
+        message="Tem certeza que deseja deletar este produto?"
+        itemName={productToDelete?.name || ''}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteModalVisible(false);
+          setProductToDelete(null);
+        }}
+      />
     </ScreenContainer>
   );
 }
