@@ -37,6 +37,7 @@ export type BusinessAction =
   | { type: 'DELETE_PRODUCT'; payload: string }
   | { type: 'SET_SALES'; payload: Sale[] }
   | { type: 'ADD_SALE'; payload: Sale }
+  | { type: 'DELETE_SALE'; payload: string }
   | { type: 'SET_CUSTOMERS'; payload: Customer[] }
   | { type: 'ADD_CUSTOMER'; payload: Customer }
   | { type: 'SET_EXPENSES'; payload: Expense[] }
@@ -69,6 +70,11 @@ function businessReducer(state: BusinessState, action: BusinessAction): Business
       return { ...state, sales: action.payload };
     case 'ADD_SALE':
       return { ...state, sales: [...state.sales, action.payload] };
+    case 'DELETE_SALE':
+      return {
+        ...state,
+        sales: state.sales.filter((s) => s.id !== action.payload),
+      };
     case 'SET_CUSTOMERS':
       return { ...state, customers: action.payload };
     case 'ADD_CUSTOMER':

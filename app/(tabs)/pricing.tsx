@@ -22,8 +22,7 @@ export default function PricingScreen() {
 
   const calculateIdealPrice = () => {
     if (!costPrice || !desiredMargin) {
-      Alert.alert('Erro', 'Preencha custo e margem desejada');
-      return;
+      return null;
     }
 
     const cost = parseFloat(costPrice);
@@ -42,10 +41,9 @@ export default function PricingScreen() {
     ? ((idealPrice - parseFloat(costPrice)) / idealPrice) * 100 
     : 0;
 
-  const handleSimulation = () => {
+  const simulation = (() => {
     if (!simulationPrice) {
-      Alert.alert('Erro', 'Digite um preço para simular');
-      return;
+      return null;
     }
 
     const simPrice = parseFloat(simulationPrice);
@@ -58,9 +56,7 @@ export default function PricingScreen() {
       profit: simProfit,
       margin: simMargin,
     };
-  };
-
-  const simulation = handleSimulation();
+  })();
 
   return (
     <ScreenContainer className="p-0">

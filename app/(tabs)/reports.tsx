@@ -1,4 +1,4 @@
-import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList } from 'react-native';
+import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
@@ -8,7 +8,7 @@ type ReportType = 'sales' | 'products' | 'insights';
 
 export default function ReportsScreen() {
   const colors = useColors();
-  const { state } = useBusiness();
+  const { state, dispatch } = useBusiness();
   const [selectedReport, setSelectedReport] = useState<ReportType>('sales');
 
   if (state.isLoading) {
@@ -28,6 +28,33 @@ export default function ReportsScreen() {
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('pt-BR').format(new Date(date));
+  };
+
+  const handleDeleteSale = (saleId: string) => {
+    const sale = state.sales.find((s) => s.id === saleId);
+    if (!sale) return;
+
+    // Devolver estoque dos produtos
+    sale.items.forEach((item) => {
+      const product = state.products.find((p) => p.id === item.productId);
+      if (product) {
+        dispatch({
+          type: 'UPDATE_PRODUCT',
+          payload: {
+            ...product,
+            currentStock: product.currentStock + item.quantity,
+          },
+        });
+      }
+    });
+
+    // Deletar venda
+    dispatch({
+      type: 'DELETE_SALE',
+      payload: saleId,
+    });
+
+    Alert.alert('Sucesso', 'Venda cancelada e estoque restaurado');
   };
 
   // Relatório de Vendas
@@ -180,6 +207,42 @@ export default function ReportsScreen() {
                     )}
                   </Text>
                 </View>
+              </View>
+
+              {/* Histórico de Vendas */}
+              <View className="gap-3 mt-6">
+                <Text className="text-lg font-bold text-foreground">Histórico de Vendas</Text>
+                {state.sales.length > 0 ? (
+                  <FlatList
+                    data={state.sales}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                      <View className="bg-surface border border-border rounded-lg p-3 mb-2">
+                        <View className="flex-row items-center justify-between mb-2">
+                          <View className="flex-1">
+                            <Text className="font-semibold text-foreground">
+                              {formatDate(item.createdAt)}
+                            </Text>
+                            <Text className="text-xs text-muted mt-1">
+                              {item.items.length} item(ns) • {formatCurrency(item.total)}
+                            </Text>
+                          </View>
+                          <Pressable
+                            onPress={() => handleDeleteSale(item.id)}
+                            className="bg-reluiz-error rounded px-3 py-2"
+                          >
+                            <Text className="text-white text-xs font-semibold">Cancelar</Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                    )}
+                    scrollEnabled={false}
+                  />
+                ) : (
+                  <View className="bg-surface border border-border rounded-lg p-4 items-center">
+                    <Text className="text-sm text-muted">Nenhuma venda registrada</Text>
+                  </View>
+                )}
               </View>
             </View>
           )}
