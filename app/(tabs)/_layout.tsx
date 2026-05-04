@@ -60,7 +60,7 @@ export default function TabLayout() {
         name="reports"
         options={{
           title: "Relatórios",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.bar.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.pie.fill" color={color} />,
         }}
       />
 
@@ -142,6 +142,48 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="stock-history"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="price-history"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="product-profitability"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="product-goals"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="monthly-comparison"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="alerts"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="accounts-receivable"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="accounts-payable"
         options={{
           href: null,
         }}

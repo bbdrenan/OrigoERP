@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,211 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// ============================================
+// EMPRESA E ACESSO
+// ============================================
+
+export const businesses = mysqlTable("businesses", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  cnpj: varchar("cnpj", { length: 18 }),
+  size: mysqlEnum("size", ["mei", "me", "epp"]).notNull(),
+  businessType: varchar("businessType", { length: 100 }),
+  currency: varchar("currency", { length: 3 }).default("BRL"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Business = typeof businesses.$inferSelect;
+export type InsertBusiness = typeof businesses.$inferInsert;
+
+export const businessUsers = mysqlTable("business_users", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  userId: int("userId").notNull(),
+  role: mysqlEnum("role", ["admin", "manager", "seller", "viewer"]).default("viewer").notNull(),
+  permissions: text("permissions"), // JSON array of permissions
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type BusinessUser = typeof businessUsers.$inferSelect;
+export type InsertBusinessUser = typeof businessUsers.$inferInsert;
+
+// ============================================
+// SINCRONIZAÇÃO E BACKUP
+// ============================================
+
+export const syncLog = mysqlTable("sync_log", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  userId: int("userId").notNull(),
+  deviceId: varchar("deviceId", { length: 100 }),
+  action: varchar("action", { length: 50 }).notNull(), // create, update, delete
+  entityType: varchar("entityType", { length: 50 }).notNull(), // product, sale, customer, etc
+  entityId: varchar("entityId", { length: 36 }).notNull(),
+  changes: text("changes"), // JSON with before/after values
+  status: mysqlEnum("status", ["pending", "synced", "failed"]).default("pending"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  syncedAt: timestamp("syncedAt"),
+});
+
+export type SyncLog = typeof syncLog.$inferSelect;
+export type InsertSyncLog = typeof syncLog.$inferInsert;
+
+export const backups = mysqlTable("backups", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  userId: int("userId").notNull(),
+  backupUrl: text("backupUrl"),
+  size: int("size"), // em bytes
+  status: mysqlEnum("status", ["pending", "completed", "failed"]).default("pending"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type Backup = typeof backups.$inferSelect;
+export type InsertBackup = typeof backups.$inferInsert;
+
+// ============================================
+// AUDITORIA
+// ============================================
+
+export const auditLog = mysqlTable("audit_log", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  userId: int("userId").notNull(),
+  action: varchar("action", { length: 100 }).notNull(),
+  entityType: varchar("entityType", { length: 50 }).notNull(),
+  entityId: varchar("entityId", { length: 36 }),
+  oldValue: text("oldValue"), // JSON
+  newValue: text("newValue"), // JSON
+  ipAddress: varchar("ipAddress", { length: 45 }),
+  userAgent: text("userAgent"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AuditLog = typeof auditLog.$inferSelect;
+export type InsertAuditLog = typeof auditLog.$inferInsert;
+
+// ============================================
+// CONTAS A PAGAR/RECEBER
+// ============================================
+
+export const accountsReceivable = mysqlTable("accounts_receivable", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  customerId: varchar("customerId", { length: 36 }),
+  saleId: varchar("saleId", { length: 36 }),
+  description: varchar("description", { length: 255 }).notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  dueDate: timestamp("dueDate").notNull(),
+  status: mysqlEnum("status", ["pending", "partial", "paid", "overdue", "cancelled"]).default("pending"),
+  paymentDate: timestamp("paymentDate"),
+  paidAmount: decimal("paidAmount", { precision: 10, scale: 2 }).default("0"),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AccountsReceivable = typeof accountsReceivable.$inferSelect;
+export type InsertAccountsReceivable = typeof accountsReceivable.$inferInsert;
+
+export const accountsPayable = mysqlTable("accounts_payable", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  supplierId: varchar("supplierId", { length: 36 }),
+  purchaseId: varchar("purchaseId", { length: 36 }),
+  description: varchar("description", { length: 255 }).notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  dueDate: timestamp("dueDate").notNull(),
+  status: mysqlEnum("status", ["pending", "partial", "paid", "overdue", "cancelled"]).default("pending"),
+  paymentDate: timestamp("paymentDate"),
+  paidAmount: decimal("paidAmount", { precision: 10, scale: 2 }).default("0"),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AccountsPayable = typeof accountsPayable.$inferSelect;
+export type InsertAccountsPayable = typeof accountsPayable.$inferInsert;
+
+// ============================================
+// FORNECEDORES
+// ============================================
+
+export const suppliers = mysqlTable("suppliers", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  cnpj: varchar("cnpj", { length: 18 }),
+  email: varchar("email", { length: 255 }),
+  phone: varchar("phone", { length: 20 }),
+  address: text("address"),
+  city: varchar("city", { length: 100 }),
+  state: varchar("state", { length: 2 }),
+  zipCode: varchar("zipCode", { length: 10 }),
+  paymentTerms: varchar("paymentTerms", { length: 100 }),
+  averageDeliveryDays: int("averageDeliveryDays"),
+  isActive: int("isActive").default(1),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Supplier = typeof suppliers.$inferSelect;
+export type InsertSupplier = typeof suppliers.$inferInsert;
+
+export const purchases = mysqlTable("purchases", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  supplierId: varchar("supplierId", { length: 36 }).notNull(),
+  totalAmount: decimal("totalAmount", { precision: 10, scale: 2 }).notNull(),
+  status: mysqlEnum("status", ["pending", "received", "cancelled"]).default("pending"),
+  expectedDelivery: timestamp("expectedDelivery"),
+  actualDelivery: timestamp("actualDelivery"),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Purchase = typeof purchases.$inferSelect;
+export type InsertPurchase = typeof purchases.$inferInsert;
+
+export const purchaseItems = mysqlTable("purchase_items", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  purchaseId: varchar("purchaseId", { length: 36 }).notNull(),
+  productId: varchar("productId", { length: 36 }).notNull(),
+  quantity: int("quantity").notNull(),
+  unitPrice: decimal("unitPrice", { precision: 10, scale: 2 }).notNull(),
+  totalPrice: decimal("totalPrice", { precision: 10, scale: 2 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PurchaseItem = typeof purchaseItems.$inferSelect;
+export type InsertPurchaseItem = typeof purchaseItems.$inferInsert;
+
+// ============================================
+// DOCUMENTOS FISCAIS
+// ============================================
+
+export const invoices = mysqlTable("invoices", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  saleId: varchar("saleId", { length: 36 }),
+  number: varchar("number", { length: 50 }).notNull(),
+  series: varchar("series", { length: 10 }),
+  type: mysqlEnum("type", ["nfe", "rps", "receipt"]).notNull(),
+  status: mysqlEnum("status", ["draft", "issued", "cancelled", "denied"]).default("draft"),
+  nfeKey: varchar("nfeKey", { length: 44 }),
+  customerId: varchar("customerId", { length: 36 }),
+  totalAmount: decimal("totalAmount", { precision: 10, scale: 2 }).notNull(),
+  issueDate: timestamp("issueDate"),
+  xmlUrl: text("xmlUrl"),
+  pdfUrl: text("pdfUrl"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Invoice = typeof invoices.$inferSelect;
+export type InsertInvoice = typeof invoices.$inferInsert;
