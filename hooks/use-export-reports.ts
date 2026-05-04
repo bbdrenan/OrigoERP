@@ -1,7 +1,7 @@
 import { useBusiness } from '@/lib/business-context';
 import { Alert } from 'react-native';
 
-export function useExportReports() {
+export function useExportReports(onLoadingChange?: (loading: boolean) => void, onSuccess?: (message: string) => void) {
   const { state } = useBusiness();
 
   const generateStockCSV = () => {
@@ -122,21 +122,26 @@ export function useExportReports() {
 
   const exportStockCSV = () => {
     try {
-      const csvContent = generateStockCSV();
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
+      onLoadingChange?.(true);
+      setTimeout(() => {
+        const csvContent = generateStockCSV();
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
 
-      link.setAttribute('href', url);
-      link.setAttribute('download', `estoque_${new Date().toISOString().split('T')[0]}.csv`);
-      link.style.visibility = 'hidden';
+        link.setAttribute('href', url);
+        link.setAttribute('download', `estoque_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-      Alert.alert('Sucesso', 'Relatório de Estoque exportado em CSV');
+        onLoadingChange?.(false);
+        onSuccess?.('Estoque exportado com sucesso!');
+      }, 500);
     } catch (error) {
+      onLoadingChange?.(false);
       Alert.alert('Erro', 'Não foi possível exportar o relatório CSV');
       console.error(error);
     }
@@ -144,21 +149,26 @@ export function useExportReports() {
 
   const exportFinancialCSV = () => {
     try {
-      const csvContent = generateFinancialCSV();
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
+      onLoadingChange?.(true);
+      setTimeout(() => {
+        const csvContent = generateFinancialCSV();
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
 
-      link.setAttribute('href', url);
-      link.setAttribute('download', `financeiro_${new Date().toISOString().split('T')[0]}.csv`);
-      link.style.visibility = 'hidden';
+        link.setAttribute('href', url);
+        link.setAttribute('download', `financeiro_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-      Alert.alert('Sucesso', 'Relatório Financeiro exportado em CSV');
+        onLoadingChange?.(false);
+        onSuccess?.('Financeiro exportado com sucesso!');
+      }, 500);
     } catch (error) {
+      onLoadingChange?.(false);
       Alert.alert('Erro', 'Não foi possível exportar o relatório CSV');
       console.error(error);
     }
@@ -166,44 +176,54 @@ export function useExportReports() {
 
   const exportStockPDF = () => {
     try {
-      const pdfContent = generateStockPDF();
-      const blob = new Blob([pdfContent], { type: 'text/plain;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
+      onLoadingChange?.(true);
+      setTimeout(() => {
+        const pdfContent = generateStockPDF();
+        const blob = new Blob([pdfContent], { type: 'text/plain;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
 
-      link.setAttribute('href', url);
-      link.setAttribute('download', `estoque_${new Date().toISOString().split('T')[0]}.txt`);
-      link.style.visibility = 'hidden';
+        link.setAttribute('href', url);
+        link.setAttribute('download', `estoque_${new Date().toISOString().split('T')[0]}.txt`);
+        link.style.visibility = 'hidden';
 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-      Alert.alert('Sucesso', 'Relatório de Estoque exportado');
+        onLoadingChange?.(false);
+        onSuccess?.('Estoque exportado com sucesso!');
+      }, 500);
     } catch (error) {
-      Alert.alert('Erro', 'Não foi possível exportar o relatório');
+      onLoadingChange?.(false);
+      Alert.alert('Erro', 'Não foi possível exportar o relatório PDF');
       console.error(error);
     }
   };
 
   const exportFinancialPDF = () => {
     try {
-      const pdfContent = generateFinancialPDF();
-      const blob = new Blob([pdfContent], { type: 'text/plain;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
+      onLoadingChange?.(true);
+      setTimeout(() => {
+        const pdfContent = generateFinancialPDF();
+        const blob = new Blob([pdfContent], { type: 'text/plain;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
 
-      link.setAttribute('href', url);
-      link.setAttribute('download', `financeiro_${new Date().toISOString().split('T')[0]}.txt`);
-      link.style.visibility = 'hidden';
+        link.setAttribute('href', url);
+        link.setAttribute('download', `financeiro_${new Date().toISOString().split('T')[0]}.txt`);
+        link.style.visibility = 'hidden';
 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-      Alert.alert('Sucesso', 'Relatório Financeiro exportado');
+        onLoadingChange?.(false);
+        onSuccess?.('Financeiro exportado com sucesso!');
+      }, 500);
     } catch (error) {
-      Alert.alert('Erro', 'Não foi possível exportar o relatório');
+      onLoadingChange?.(false);
+      Alert.alert('Erro', 'Não foi possível exportar o relatório PDF');
       console.error(error);
     }
   };

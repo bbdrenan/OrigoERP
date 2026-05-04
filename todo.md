@@ -203,3 +203,9 @@
 - [x] Incluir total de vendas, despesas e lucro líquido
 - [x] Mostrar margens e indicadores principais
 - [x] Melhorar formatação e legibilidade
+
+### Animações e Feedback Visual
+- [x] Adicionar spinner de carregamento durante exportação
+- [x] Mostrar mensagem de sucesso após exportar
+- [x] Adicionar feedback visual nos botões
+- [x] Melhorar UX com transições suaves

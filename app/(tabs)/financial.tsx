@@ -8,6 +8,8 @@ import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
 import { KPICard } from '@/components/kpi-card';
 import { DateRangeSelector } from '@/components/date-range-selector';
+import { LoadingOverlay } from '@/components/loading-overlay';
+import { SuccessMessage } from '@/components/success-message';
 
 type TimePeriod = 'week' | 'month' | 'all';
 
@@ -15,7 +17,16 @@ export default function FinancialScreen() {
   const colors = useColors();
   const { state } = useBusiness();
   const indicators = useFinancialIndicators();
-  const { exportFinancialCSV, exportFinancialPDF } = useExportReports();
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const { exportFinancialCSV, exportFinancialPDF } = useExportReports(
+    setIsLoading,
+    (message) => {
+      setSuccessMessage(message);
+      setShowSuccess(true);
+    }
+  );
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('month');
   const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
   const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
@@ -330,14 +341,16 @@ export default function FinancialScreen() {
             <View className="flex-row gap-2">
               <Pressable
                 onPress={() => exportFinancialCSV()}
-                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                disabled={isLoading}
+                style={({ pressed }) => [{ opacity: pressed || isLoading ? 0.6 : 1 }]}
                 className="flex-1 bg-reluiz-primary rounded-lg py-3"
               >
                 <Text className="text-white font-semibold text-center">CSV</Text>
               </Pressable>
               <Pressable
                 onPress={() => exportFinancialPDF()}
-                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                disabled={isLoading}
+                style={({ pressed }) => [{ opacity: pressed || isLoading ? 0.6 : 1 }]}
                 className="flex-1 bg-blue-600 rounded-lg py-3"
               >
                 <Text className="text-white font-semibold text-center">PDF</Text>
@@ -346,6 +359,13 @@ export default function FinancialScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <LoadingOverlay visible={isLoading} message="Gerando relatório..." />
+      <SuccessMessage
+        visible={showSuccess}
+        message={successMessage}
+        onHide={() => setShowSuccess(false)}
+      />
     </ScreenContainer>
   );
 }
