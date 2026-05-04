@@ -129,7 +129,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="reports"
+        name="expenses"
         options={{
           href: null,
         }}
