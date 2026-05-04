@@ -22,6 +22,7 @@ const MAPPING = {
   "cart.fill": "shopping-cart",
   "chart.bar.fill": "bar-chart",
   "person.fill": "person",
+  "banknote": "account-balance-wallet",
   "ellipsis": "more-horiz",
   "plus": "add",
   "pencil": "edit",

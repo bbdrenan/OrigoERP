@@ -71,6 +71,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="cashflow"
+        options={{
+          title: "Caixa",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="banknote" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="more"
         options={{
           title: "Mais",

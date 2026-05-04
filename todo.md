@@ -86,10 +86,10 @@
 - [ ] Sugestão de preço baseada em concorrência
 
 ### Fluxo de Caixa Projetado
-- [ ] Saldo atual de caixa
-- [ ] Previsão dos próximos dias/semanas
-- [ ] Aviso de possível falta de dinheiro
-- [ ] Gráfico de tendência
+- [x] Saldo atual de caixa
+- [x] Previsão dos próximos dias/semanas
+- [x] Aviso de possível falta de dinheiro
+- [x] Gráfico de tendência
 
 ### Simulador de Crescimento
 - [x] Input: volume de vendas esperado
