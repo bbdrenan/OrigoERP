@@ -157,3 +157,8 @@
 - [x] Calcular total mensal de despesas
 - [x] Integração com fluxo de caixa
 - [x] Cálculo de despesas mensalizadas por frequência
+
+### Bugs Corrigidos
+- [x] Deletar venda com devolução de estoque
+- [x] Remover alertas repetitivos do simulador de preço
+- [x] Separar Preço de Venda Mínimo e Margem de Lucro na formação de preço
