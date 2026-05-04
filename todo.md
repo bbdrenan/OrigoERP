@@ -172,3 +172,9 @@
 ### UX Improvements
 - [x] Adicionar botão de voltar nas telas de submenu
 - [x] Corrigir navegação do botão voltar para voltar para página anterior (não Dashboard)
+
+### Edição de Produtos
+- [x] Criar tela de edição de produto
+- [x] Permitir editar nome, preço de venda, custo e estoque mínimo
+- [x] Botão de editar em cada produto
+- [x] Validações de campos

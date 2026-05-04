@@ -3,12 +3,13 @@ import { ScreenContainer } from '@/components/screen-container';
 import { ProductCard } from '@/components/product-card';
 import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
 
 export default function StockScreen() {
   const colors = useColors();
+  const router = useRouter();
   const { state, dispatch } = useBusiness();
   const [filterStatus, setFilterStatus] = useState<'all' | 'critical' | 'low' | 'ok'>('all');
 
@@ -30,6 +31,10 @@ export default function StockScreen() {
 
   const handleDeleteProduct = (productId: string) => {
     dispatch({ type: 'DELETE_PRODUCT', payload: productId });
+  };
+
+  const handleEditProduct = (productId: string) => {
+    router.push(`/(tabs)/stock/edit?id=${productId}`);
   };
 
   return (
@@ -98,9 +103,7 @@ export default function StockScreen() {
               renderItem={({ item }) => (
                 <ProductCard
                   product={item}
-                  onEdit={() => {
-                    // TODO: Implementar edição
-                  }}
+                  onEdit={() => handleEditProduct(item.id)}
                   onDelete={() => handleDeleteProduct(item.id)}
                 />
               )}
