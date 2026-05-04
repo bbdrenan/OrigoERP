@@ -122,6 +122,24 @@ export default function TabLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="whatsapp-business"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="ai-reports"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="marketplace-integration"
+        options={{
+          href: null,
+        }}
+      />
       
       {/* Telas ocultas (acessadas via navegação interna) */}
       <Tabs.Screen
