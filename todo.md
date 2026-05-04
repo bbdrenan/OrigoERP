@@ -191,3 +191,9 @@
 - [x] Adicionar botões de exportação em Financeiro
 - [x] Adicionar botões de exportação em Estoque
 - [x] Gerar relatórios formatados com dados completos
+
+### Filtro de Período para Exportação
+- [x] Adicionar seletor de data inicial e final
+- [x] Filtrar dados por período antes de exportar
+- [x] Aplicar filtro em Financeiro e Estoque
+- [x] Validar datas selecionadas

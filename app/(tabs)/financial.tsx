@@ -7,6 +7,7 @@ import { useExportReports } from '@/hooks/use-export-reports';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
 import { KPICard } from '@/components/kpi-card';
+import { DateRangeSelector } from '@/components/date-range-selector';
 
 type TimePeriod = 'week' | 'month' | 'all';
 
@@ -16,6 +17,8 @@ export default function FinancialScreen() {
   const indicators = useFinancialIndicators();
   const { exportFinancialCSV, exportFinancialPDF } = useExportReports();
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('month');
+  const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+  const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
 
   if (state.isLoading) {
     return (
@@ -33,6 +36,13 @@ export default function FinancialScreen() {
   };
 
   const getFilteredSales = () => {
+    if (customStartDate && customEndDate) {
+      return state.sales.filter((sale) => {
+        const saleDate = new Date(sale.createdAt);
+        return saleDate >= customStartDate && saleDate <= new Date(customEndDate.getTime() + 86400000);
+      });
+    }
+
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const startOfWeek = new Date(startOfDay);
@@ -70,8 +80,16 @@ export default function FinancialScreen() {
         </View>
 
         <View className="flex-1 px-4 py-6 gap-6">
+          <DateRangeSelector
+            label="Período Personalizado"
+            onDateRangeChange={(start, end) => {
+              setCustomStartDate(start);
+              setCustomEndDate(end);
+            }}
+          />
+
           <View className="gap-3">
-            <Text className="text-sm font-semibold text-foreground">Período</Text>
+            <Text className="text-sm font-semibold text-foreground">Períodos Rápidos</Text>
             <View className="flex-row gap-2">
               {(['week', 'month', 'all'] as const).map((period) => (
                 <Pressable
