@@ -19,14 +19,14 @@ export function useFinancialIndicators(): FinancialIndicators & { status: Record
       totalProfit += sale.totalProfit;
     });
 
-    // Calcular margem de lucro
-    const profitMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+    // Calcular margem de lucro (evitar NaN)
+    const profitMargin = totalRevenue > 0 ? Math.max(0, (totalProfit / totalRevenue) * 100) : 0;
 
-    // Calcular ticket médio
-    const averageTicket = sales.length > 0 ? totalRevenue / sales.length : 0;
+    // Calcular ticket médio (evitar divisão por zero)
+    const averageTicket = sales.length > 0 ? Math.max(0, totalRevenue / sales.length) : 0;
 
     // Calcular ponto de equilíbrio (custo total / número de vendas)
-    const breakEvenPoint = sales.length > 0 ? totalCost / sales.length : 0;
+    const breakEvenPoint = sales.length > 0 ? Math.max(0, totalCost / sales.length) : 0;
 
     // Calcular giro de estoque (dias)
     let totalStockValue = 0;
