@@ -162,3 +162,9 @@
 - [x] Deletar venda com devolução de estoque
 - [x] Remover alertas repetitivos do simulador de preço
 - [x] Separar Preço de Venda Mínimo e Margem de Lucro na formação de preço
+
+### Otimização de Navegação
+- [x] Reduzir de 12 abas para 4 abas principais
+- [x] Criar submenu para aba "Negócio" (Estoque, Vendas, Clientes)
+- [x] Criar submenu para aba "Financeiro" (DRE, Fluxo de Caixa, Despesas, Formação de Preço, Metas)
+- [x] Reorganizar aba "Mais" com Relatórios e Configurações

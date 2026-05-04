@@ -24,6 +24,8 @@ const MAPPING = {
   "person.fill": "person",
   "banknote": "account-balance-wallet",
   "creditcard": "credit-card",
+  "briefcase.fill": "business",
+  "tag.fill": "local-offer",
   "ellipsis": "more-horiz",
   "plus": "add",
   "pencil": "edit",

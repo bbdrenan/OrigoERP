@@ -9,27 +9,12 @@ export default function MoreScreen() {
 
   const menuItems = [
     {
-      id: 'financial',
-      title: 'Financeiro',
-      description: 'DRE, indicadores e análise financeira',
-      icon: '📊',
-      onPress: () => router.push('/financial'),
-    },
-    {
-      id: 'pricing',
-      title: 'Formação de Preço',
-      description: 'Calcule o preço ideal para seus produtos',
-      icon: '💰',
-      onPress: () => router.push('/pricing'),
-    },
-    {
       id: 'reports',
-      title: 'Relatórios',
-      description: 'Análises, insights e comparativos',
-      icon: '📈',
+      title: 'Relatórios & Insights',
+      description: 'Análises completas, insights e histórico de vendas',
+      icon: '📊',
       onPress: () => router.push('/reports'),
     },
-
   ];
 
   return (
@@ -68,7 +53,7 @@ export default function MoreScreen() {
           ))}
 
           {/* Seção de Informações */}
-          <View className="mt-6 gap-4">
+          <View className="mt-8 gap-4">
             <Text className="text-lg font-bold text-foreground">
               Sobre o ReLuiz Business
             </Text>
@@ -95,11 +80,12 @@ export default function MoreScreen() {
                     Recursos Principais
                   </Text>
                   <Text className="text-sm text-foreground mt-1">
-                    • Controle completo de estoque{'\n'}
-                    • Venda rápida com cálculo automático{'\n'}
-                    • Indicadores financeiros em tempo real{'\n'}
-                    • Formação de preço inteligente{'\n'}
-                    • Relatórios e insights automáticos
+                    • 📦 Controle de estoque inteligente{' \n'}
+                    • 🛒 Venda rápida com cálculo automático{' \n'}
+                    • 📊 Indicadores financeiros em tempo real{' \n'}
+                    • 💰 Formação de preço com margem de lucro{' \n'}
+                    • 🎯 Modo Consultor com recomendações{' \n'}
+                    • 📈 Relatórios e insights automáticos
                   </Text>
                 </View>
               </View>

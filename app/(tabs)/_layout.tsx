@@ -28,6 +28,7 @@ export default function TabLayout() {
         },
       }}
     >
+      {/* Aba 1: Dashboard */}
       <Tabs.Screen
         name="index"
         options={{
@@ -35,55 +36,26 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
         }}
       />
+
+      {/* Aba 2: Negócio (Estoque, Vendas, Clientes) */}
       <Tabs.Screen
-        name="stock"
+        name="business"
         options={{
-          title: "Estoque",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="box.fill" color={color} />,
+          title: "Negócio",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="briefcase.fill" color={color} />,
         }}
       />
+
+      {/* Aba 3: Financeiro (DRE, Fluxo de Caixa, Despesas, Preço, Metas) */}
       <Tabs.Screen
-        name="sales"
-        options={{
-          title: "Vendas",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="cart.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="financial"
+        name="finance"
         options={{
           title: "Financeiro",
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.bar.fill" color={color} />,
         }}
       />
-      <Tabs.Screen
-        name="customers"
-        options={{
-          title: "Clientes",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="goals"
-        options={{
-          title: "Metas",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.bar.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="cashflow"
-        options={{
-          title: "Caixa",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="banknote" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="expenses"
-        options={{
-          title: "Despesas",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="creditcard" color={color} />,
-        }}
-      />
+
+      {/* Aba 4: Mais (Relatórios, Configurações) */}
       <Tabs.Screen
         name="more"
         options={{
@@ -91,8 +63,64 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="ellipsis" color={color} />,
         }}
       />
+
+      {/* Telas ocultas (acessadas via navegação interna) */}
+      <Tabs.Screen
+        name="stock"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="sales"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="customers"
+        options={{
+          href: null,
+        }}
+      />
       <Tabs.Screen
         name="customer-detail"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="financial"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="pricing"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="goals"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="cashflow"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="expenses"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="reports"
         options={{
           href: null,
         }}
