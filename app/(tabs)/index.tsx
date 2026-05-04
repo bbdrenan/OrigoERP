@@ -2,6 +2,7 @@ import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList } from '
 import { ScreenContainer } from '@/components/screen-container';
 import { KPICard } from '@/components/kpi-card';
 import { ConsultantCard } from '@/components/consultant-card';
+import { StockAlertCard } from '@/components/stock-alert-card';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useConsultantInsights } from '@/hooks/use-consultant-insights';
 import { useBusiness } from '@/lib/business-context';
@@ -45,6 +46,9 @@ export default function DashboardScreen() {
 
         {/* Conteúdo Principal */}
         <View className="flex-1 px-4 py-6 gap-6">
+          {/* Alerta de Estoque Crítico */}
+          <StockAlertCard />
+
           {/* Resumo Rápido */}
           <View className="gap-3">
             <Text className="text-xl font-bold text-foreground">Resumo Rápido</Text>

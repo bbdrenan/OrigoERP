@@ -209,3 +209,9 @@
 - [x] Mostrar mensagem de sucesso após exportar
 - [x] Adicionar feedback visual nos botões
 - [x] Melhorar UX com transições suaves
+
+### Alertas Visuais de Estoque
+- [x] Criar card de alerta para estoque crítico
+- [x] Exibir no Dashboard produtos com estoque abaixo do mínimo
+- [x] Mostrar quantidade de produtos em alerta
+- [x] Link rápido para ir ao Estoque
