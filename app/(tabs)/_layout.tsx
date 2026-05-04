@@ -69,10 +69,42 @@ export default function TabLayout() {
         name="more"
         options={{
           title: "Mais",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="ellipsis" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="chevron.right" color={color} />,
         }}
       />
-
+      
+      {/* Telas Ocultas */}
+      <Tabs.Screen
+        name="sync-backup"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="user-permissions"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="audit-log"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="help-support"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="nfe-management"
+        options={{
+          href: null,
+        }}
+      />
+      
       {/* Telas ocultas (acessadas via navegação interna) */}
       <Tabs.Screen
         name="stock"
