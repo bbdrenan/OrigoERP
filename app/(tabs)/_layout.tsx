@@ -104,6 +104,24 @@ export default function TabLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="open-banking"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="offline-mode"
+        options={{
+          href: null,
+        }}
+      />
       
       {/* Telas ocultas (acessadas via navegação interna) */}
       <Tabs.Screen
