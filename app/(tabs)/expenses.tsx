@@ -79,6 +79,39 @@ export default function ExpensesScreen() {
       }, 0);
   }, [expenses]);
 
+  // Calcular custos fixos (categorias: aluguel, salários, seguros, manutenção, impostos)
+  const fixedCostCategories = [ExpenseCategory.RENT, ExpenseCategory.SALARIES, ExpenseCategory.INSURANCE, ExpenseCategory.MAINTENANCE, ExpenseCategory.TAXES];
+  const fixedCosts = useMemo(() => {
+    return expenses
+      .filter((e: Expense) => e.isActive && fixedCostCategories.includes(e.category))
+      .reduce((sum: number, expense: Expense) => {
+        let monthlyAmount = expense.amount;
+        switch (expense.frequency) {
+          case ExpenseFrequency.DAILY:
+            monthlyAmount = expense.amount * 30;
+            break;
+          case ExpenseFrequency.WEEKLY:
+            monthlyAmount = expense.amount * 4.33;
+            break;
+          case ExpenseFrequency.QUARTERLY:
+            monthlyAmount = expense.amount / 3;
+            break;
+          case ExpenseFrequency.ANNUAL:
+            monthlyAmount = expense.amount / 12;
+            break;
+          case ExpenseFrequency.ONE_TIME:
+            monthlyAmount = 0;
+            break;
+        }
+        return sum + monthlyAmount;
+      }, 0);
+  }, [expenses]);
+
+  // Calcular custos variáveis
+  const variableCosts = useMemo(() => {
+    return monthlyExpenses - fixedCosts;
+  }, [monthlyExpenses, fixedCosts]);
+
   // Agrupar por categoria
   const expensesByCategory = useMemo(() => {
     const grouped: Record<ExpenseCategory, Expense[]> = {
@@ -237,6 +270,39 @@ export default function ExpensesScreen() {
                 </Text>
               </View>
             </View>
+          </View>
+
+          {/* Card Destacado de Custos Fixos */}
+          <View className="bg-red-50 border-2 border-red-300 rounded-lg p-4 gap-3">
+            <View className="flex-row items-center gap-2 mb-2">
+              <Text className="text-2xl">📌</Text>
+              <Text className="text-base font-bold text-red-700">Custos Fixos Mensais</Text>
+            </View>
+            <Text className="text-3xl font-bold text-red-600">
+              {formatCurrency(fixedCosts)}
+            </Text>
+            <Text className="text-xs text-red-600 mt-1">
+              Aluguel, Salários, Seguros, Manutenção, Impostos
+            </Text>
+            <View className="mt-2 pt-2 border-t border-red-200">
+              <Text className="text-xs text-red-600">
+                💡 Use este valor no Ponto de Equilíbrio e Formação de Preço
+              </Text>
+            </View>
+          </View>
+
+          {/* Custos Variáveis */}
+          <View className="bg-yellow-50 border border-yellow-300 rounded-lg p-4 gap-2">
+            <View className="flex-row items-center gap-2">
+              <Text className="text-2xl">📊</Text>
+              <Text className="text-base font-bold text-yellow-700">Custos Variáveis Mensais</Text>
+            </View>
+            <Text className="text-2xl font-bold text-yellow-600">
+              {formatCurrency(variableCosts)}
+            </Text>
+            <Text className="text-xs text-yellow-600">
+              Marketing, Suprimentos, Transporte, etc
+            </Text>
           </View>
 
           {/* Botão Adicionar */}
