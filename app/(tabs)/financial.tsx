@@ -1,5 +1,6 @@
 import { ScrollView, View, Text, Pressable, ActivityIndicator } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
+import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useColors } from '@/hooks/use-colors';
@@ -56,11 +57,14 @@ export default function FinancialScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-2xl font-bold">Financeiro</Text>
-          <Text className="text-blue-100 text-sm mt-1">
-            Análise completa do seu negócio
-          </Text>
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+          <BackButton />
+          <View className="flex-1">
+            <Text className="text-white text-2xl font-bold">Financeiro</Text>
+            <Text className="text-blue-100 text-sm mt-1">
+              Análise completa do seu negócio
+            </Text>
+          </View>
         </View>
 
         <View className="flex-1 px-4 py-6 gap-6">

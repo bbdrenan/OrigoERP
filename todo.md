@@ -168,3 +168,6 @@
 - [x] Criar submenu para aba "Negócio" (Estoque, Vendas, Clientes)
 - [x] Criar submenu para aba "Financeiro" (DRE, Fluxo de Caixa, Despesas, Formação de Preço, Metas)
 - [x] Reorganizar aba "Mais" com Relatórios e Configurações
+
+### UX Improvements
+- [x] Adicionar botão de voltar nas telas de submenu

@@ -1,5 +1,6 @@
 import { ScrollView, View, Text, TextInput, Pressable, FlatList, Alert, ActivityIndicator } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
+import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
@@ -135,8 +136,11 @@ export default function SalesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-2xl font-bold">Venda Rápida</Text>
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+          <BackButton />
+          <View className="flex-1">
+            <Text className="text-white text-2xl font-bold">Venda Rápida</Text>
+          </View>
         </View>
 
         <View className="flex-1 px-4 py-4 gap-4">

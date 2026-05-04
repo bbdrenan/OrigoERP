@@ -1,6 +1,7 @@
 import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/screen-container';
+import { BackButton } from '@/components/back-button';
 import { useColors } from '@/hooks/use-colors';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
@@ -58,11 +59,14 @@ export default function FinanceScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-2xl font-bold">Financeiro</Text>
-          <Text className="text-blue-100 text-sm mt-1">
-            Controle completo de finanças
-          </Text>
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+          <BackButton />
+          <View className="flex-1">
+            <Text className="text-white text-2xl font-bold">Financeiro</Text>
+            <Text className="text-blue-100 text-sm mt-1">
+              Controle completo de finanças
+            </Text>
+          </View>
         </View>
 
         {/* Menu de Opções */}

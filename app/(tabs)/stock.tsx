@@ -1,6 +1,7 @@
-import { ScrollView, View, Text, Pressable, FlatList, ActivityIndicator } from 'react-native';
+import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { ProductCard } from '@/components/product-card';
+import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
 import { Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
@@ -39,7 +40,8 @@ export default function StockScreen() {
       >
         {/* Header */}
         <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
-          <View>
+          <BackButton />
+          <View className="flex-1 ml-4">
             <Text className="text-white text-2xl font-bold">Estoque</Text>
             <Text className="text-blue-100 text-sm mt-1">
               {state.products.length} produtos
