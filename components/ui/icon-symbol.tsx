@@ -21,6 +21,7 @@ const MAPPING = {
   "box.fill": "inventory-2",
   "cart.fill": "shopping-cart",
   "chart.bar.fill": "bar-chart",
+  "person.fill": "person",
   "ellipsis": "more-horiz",
   "plus": "add",
   "pencil": "edit",

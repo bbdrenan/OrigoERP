@@ -69,11 +69,11 @@
 - [x] Gráficos visuais (linha, pizza, barra)
 
 ### Perfil de Cliente
-- [ ] Registrar cliente em cada venda
-- [ ] Tela de clientes com ranking
-- [ ] Frequência de compra por cliente
-- [ ] Ticket médio por cliente
-- [ ] Histórico de compras
+- [x] Registrar cliente em cada venda
+- [x] Tela de clientes com ranking
+- [x] Frequência de compra por cliente
+- [x] Ticket médio por cliente
+- [x] Histórico de compras
 
 ---
 

@@ -57,10 +57,23 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="customers"
+        options={{
+          title: "Clientes",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.fill" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="more"
         options={{
           title: "Mais",
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="ellipsis" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="customer-detail"
+        options={{
+          href: null,
         }}
       />
     </Tabs>
