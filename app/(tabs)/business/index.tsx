@@ -8,19 +8,10 @@ export default function BusinessScreen() {
   const colors = useColors();
   const router = useRouter();
 
-  const businessOptions = [
-    {
-      id: 'dre',
-      title: 'DRE',
-      description: 'Demonstração de Resultado do Exercício',
-      icon: 'chart.bar.fill',
-      color: '#3B82F6',
-      action: () => router.push('/(tabs)/business/dre'),
-    },
-    {
+  const businessOptions = [{
       id: 'pricing',
       title: 'Simulador de Preço',
-      description: 'Custo → Markup → Preço → Margem',
+      description: 'Custo → Preço de Vendas → Preço Final → Desconto',
       icon: 'tag.fill',
       color: '#F59E0B',
       action: () => router.push('/(tabs)/business/pricing'),
@@ -53,7 +44,7 @@ export default function BusinessScreen() {
         <View className="bg-reluiz-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Negócios</Text>
           <Text className="text-blue-100 text-sm mt-1">
-            DRE, Custo, Despesa Fixa e Simulação de Preço
+Simulador de Preço, Meta e Custo Fixo
           </Text>
         </View>
 
@@ -91,7 +82,7 @@ export default function BusinessScreen() {
               💡 Dica
             </Text>
             <Text className="text-xs text-foreground leading-relaxed">
-              Use a DRE para acompanhar seu desempenho, Simulador de Preço para calcular preços, Simulador de Meta para projetar crescimento, e Custo Fixo para gerenciar despesas.
+Use o Simulador de Preço para calcular preços com margem, Simulador de Meta para projetar crescimento, e Custo Fixo para gerenciar despesas fixas. A DRE está disponível na aba Financeiro.
             </Text>
           </View>
         </View>

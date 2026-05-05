@@ -8,7 +8,7 @@ export default function BusinessLayout() {
       }}
     >
       <Stack.Screen name="index" />
-      <Stack.Screen name="dre" />
+
       <Stack.Screen name="pricing" />
       <Stack.Screen name="goals" />
       <Stack.Screen name="expenses" />
