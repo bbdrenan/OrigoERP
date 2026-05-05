@@ -7,7 +7,8 @@ import { useState } from 'react';
 export default function PricingScreen() {
   const colors = useColors();
   const [costPrice, setCostPrice] = useState('');
-  const [priceMarkupPercent, setPriceMarkupPercent] = useState('30');
+  const [pricePercentage, setPricePercentage] = useState('30');
+  const [marginPercentage, setMarginPercentage] = useState('20');
   const [discountPercent, setDiscountPercent] = useState('');
 
   const formatCurrency = (value: number) => {
@@ -17,44 +18,66 @@ export default function PricingScreen() {
     }).format(value);
   };
 
-  // Passo 1: Custo + Porcentagem = Preço de Vendas
+  // Passo 1: Preço de Vendas = Custo / (100% - Porcentagem Desejada)
   const calculateSalesPrice = () => {
-    if (!costPrice || !priceMarkupPercent) return null;
+    if (!costPrice || !pricePercentage) return null;
     const cost = parseFloat(costPrice);
-    const markup = parseFloat(priceMarkupPercent);
-    return cost + (cost * (markup / 100));
+    const percentage = parseFloat(pricePercentage);
+    
+    // Validar se porcentagem é válida (não pode ser 100% ou mais)
+    if (percentage >= 100) return null;
+    
+    return cost / ((100 - percentage) / 100);
   };
 
-  // Passo 2: Margem de Lucro (calculada sobre o Preço de Vendas)
-  const calculateProfitMargin = () => {
+  // Passo 2: Preço Final = Preço de Vendas / (100% - Margem de Lucro Desejada)
+  const calculateFinalPrice = () => {
     const salesPrice = calculateSalesPrice();
-    if (!salesPrice || !costPrice) return null;
-    const cost = parseFloat(costPrice);
-    const profit = salesPrice - cost;
-    return (profit / salesPrice) * 100;
+    if (!salesPrice || !marginPercentage) return null;
+    const margin = parseFloat(marginPercentage);
+    
+    // Validar se margem é válida (não pode ser 100% ou mais)
+    if (margin >= 100) return null;
+    
+    return salesPrice / ((100 - margin) / 100);
+  };
+
+  // Calcular lucro por unidade (Preço Final - Custo)
+  const calculateProfit = () => {
+    const finalPrice = calculateFinalPrice();
+    if (!finalPrice || !costPrice) return null;
+    return finalPrice - parseFloat(costPrice);
+  };
+
+  // Calcular margem real (Lucro / Preço Final)
+  const calculateRealMargin = () => {
+    const finalPrice = calculateFinalPrice();
+    const profit = calculateProfit();
+    if (!finalPrice || !profit) return null;
+    return (profit / finalPrice) * 100;
   };
 
   // Simulador de Desconto
   const calculateDiscountImpact = () => {
-    const salesPrice = calculateSalesPrice();
-    if (!salesPrice || !costPrice || !discountPercent) return null;
+    const finalPrice = calculateFinalPrice();
+    if (!finalPrice || !costPrice || !discountPercent) return null;
 
     const cost = parseFloat(costPrice);
     const discount = parseFloat(discountPercent);
     
-    // Validar desconto máximo (100% do preço de vendas)
+    // Validar desconto máximo (100% do preço final)
     if (discount > 100) return null;
 
-    const discountAmount = salesPrice * (discount / 100);
-    const finalPrice = salesPrice - discountAmount;
-    const profit = finalPrice - cost;
-    const profitMargin = finalPrice > 0 ? (profit / finalPrice) * 100 : 0;
-    const hasProfit = finalPrice > cost;
+    const discountAmount = finalPrice * (discount / 100);
+    const priceAfterDiscount = finalPrice - discountAmount;
+    const profit = priceAfterDiscount - cost;
+    const profitMargin = priceAfterDiscount > 0 ? (profit / priceAfterDiscount) * 100 : 0;
+    const hasProfit = priceAfterDiscount > cost;
 
     return {
-      originalPrice: salesPrice,
+      originalPrice: finalPrice,
       discountAmount,
-      finalPrice,
+      priceAfterDiscount,
       profit,
       profitMargin,
       hasProfit,
@@ -63,10 +86,13 @@ export default function PricingScreen() {
   };
 
   const salesPrice = calculateSalesPrice();
-  const profitMargin = calculateProfitMargin();
+  const finalPrice = calculateFinalPrice();
+  const profit = calculateProfit();
+  const realMargin = calculateRealMargin();
   const discountImpact = calculateDiscountImpact();
 
-  const priceMarkupOptions = [10, 15, 20, 25, 30, 40, 50, 75, 100];
+  const pricePercentageOptions = [10, 15, 20, 25, 30, 35, 40, 50];
+  const marginPercentageOptions = [10, 15, 20, 25, 30, 35, 40];
   const discountOptions = [5, 10, 15, 20, 25, 30];
 
   return (
@@ -80,7 +106,7 @@ export default function PricingScreen() {
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Simulador de Preço</Text>
             <Text className="text-blue-100 text-sm mt-1">
-              Custo → Preço de Vendas → Margem → Desconto
+              Custo → Preço de Vendas → Preço Final → Desconto
             </Text>
           </View>
         </View>
@@ -112,15 +138,15 @@ export default function PricingScreen() {
                 2️⃣ Preço de Vendas
               </Text>
               <Text className="text-sm text-muted">
-                Qual porcentagem você quer adicionar ao custo?
+                Fórmula: Preço de Vendas = Custo / (100% - Porcentagem)
               </Text>
 
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-foreground">Porcentagem (%)</Text>
+                <Text className="text-sm font-semibold text-foreground">Porcentagem Desejada (%)</Text>
                 <TextInput
                   placeholder="30"
-                  value={priceMarkupPercent}
-                  onChangeText={setPriceMarkupPercent}
+                  value={pricePercentage}
+                  onChangeText={setPricePercentage}
                   keyboardType="decimal-pad"
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
                   placeholderTextColor="#999"
@@ -130,25 +156,25 @@ export default function PricingScreen() {
               <View className="gap-2">
                 <Text className="text-xs text-muted">Porcentagens Comuns:</Text>
                 <View className="flex-row flex-wrap gap-2">
-                  {priceMarkupOptions.map((markup) => (
+                  {pricePercentageOptions.map((percentage) => (
                     <Pressable
-                      key={markup}
-                      onPress={() => setPriceMarkupPercent(markup.toString())}
+                      key={percentage}
+                      onPress={() => setPricePercentage(percentage.toString())}
                       style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                       className={`px-3 py-2 rounded-lg border ${
-                        priceMarkupPercent === markup.toString()
+                        pricePercentage === percentage.toString()
                           ? 'bg-reluiz-primary border-reluiz-primary'
                           : 'bg-surface border-border'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          priceMarkupPercent === markup.toString()
+                          pricePercentage === percentage.toString()
                             ? 'text-white'
                             : 'text-foreground'
                         }`}
                       >
-                        +{markup}%
+                        {percentage}%
                       </Text>
                     </Pressable>
                   ))}
@@ -166,7 +192,7 @@ export default function PricingScreen() {
                       </Text>
                     </View>
                     <View className="items-end">
-                      <Text className="text-xs text-muted mb-1">Lucro por Unidade</Text>
+                      <Text className="text-xs text-muted mb-1">Lucro (sem margem)</Text>
                       <Text className="text-lg font-bold text-reluiz-success">
                         {formatCurrency(salesPrice - parseFloat(costPrice))}
                       </Text>
@@ -177,29 +203,79 @@ export default function PricingScreen() {
             </View>
           )}
 
-          {/* Seção 3: Margem de Lucro */}
+          {/* Seção 3: Preço Final com Margem de Lucro */}
           {salesPrice && (
             <View className="gap-4">
               <Text className="text-lg font-bold text-foreground">
-                3️⃣ Margem de Lucro
+                3️⃣ Preço Final (com Margem de Lucro)
               </Text>
               <Text className="text-sm text-muted">
-                Calculada sobre o Preço de Vendas
+                Fórmula: Preço Final = Preço de Vendas / (100% - Margem)
               </Text>
 
-              {profitMargin && (
+              <View className="gap-2">
+                <Text className="text-sm font-semibold text-foreground">Margem de Lucro Desejada (%)</Text>
+                <TextInput
+                  placeholder="20"
+                  value={marginPercentage}
+                  onChangeText={setMarginPercentage}
+                  keyboardType="decimal-pad"
+                  className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
+                  placeholderTextColor="#999"
+                />
+              </View>
+
+              <View className="gap-2">
+                <Text className="text-xs text-muted">Margens Comuns:</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {marginPercentageOptions.map((margin) => (
+                    <Pressable
+                      key={margin}
+                      onPress={() => setMarginPercentage(margin.toString())}
+                      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                      className={`px-3 py-2 rounded-lg border ${
+                        marginPercentage === margin.toString()
+                          ? 'bg-reluiz-primary border-reluiz-primary'
+                          : 'bg-surface border-border'
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs font-semibold ${
+                          marginPercentage === margin.toString()
+                            ? 'text-white'
+                            : 'text-foreground'
+                        }`}
+                      >
+                        {margin}%
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              {/* Resultado do Preço Final */}
+              {finalPrice && profit !== null && realMargin !== null && (
                 <View className="bg-green-50 rounded-lg p-4 border border-green-300 gap-3">
-                  <View className="flex-row justify-between items-center">
+                  <View className="flex-row justify-between items-center mb-3">
                     <View>
-                      <Text className="text-xs text-muted mb-1">Margem de Lucro</Text>
-                      <Text className={`text-2xl font-bold ${profitMargin >= 20 ? 'text-reluiz-success' : 'text-yellow-600'}`}>
-                        {profitMargin.toFixed(2)}%
+                      <Text className="text-xs text-muted mb-1">Preço Final</Text>
+                      <Text className="text-2xl font-bold text-reluiz-success">
+                        {formatCurrency(finalPrice)}
                       </Text>
                     </View>
                     <View className="items-end">
-                      <Text className="text-xs text-muted mb-1">Preço de Vendas Base</Text>
-                      <Text className="text-lg font-bold text-foreground">
-                        {formatCurrency(salesPrice)}
+                      <Text className="text-xs text-muted mb-1">Lucro por Unidade</Text>
+                      <Text className="text-lg font-bold text-reluiz-primary">
+                        {formatCurrency(profit)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View className="border-t border-green-300 pt-3">
+                    <View className="flex-row justify-between">
+                      <Text className="text-sm text-foreground">Margem Real:</Text>
+                      <Text className={`font-bold ${realMargin >= 20 ? 'text-reluiz-success' : 'text-yellow-600'}`}>
+                        {realMargin.toFixed(2)}%
                       </Text>
                     </View>
                   </View>
@@ -209,13 +285,13 @@ export default function PricingScreen() {
           )}
 
           {/* Seção 4: Simulador de Desconto */}
-          {salesPrice && (
+          {finalPrice && (
             <View className="gap-4">
               <Text className="text-lg font-bold text-foreground">
                 4️⃣ Simulador de Desconto
               </Text>
               <Text className="text-sm text-muted">
-                Veja o impacto de descontos no seu preço
+                Veja o impacto de descontos no seu preço final
               </Text>
 
               <View className="gap-2">
@@ -280,9 +356,9 @@ export default function PricingScreen() {
 
                   <View className="border-t border-gray-300 pt-3 mt-2">
                     <View className="flex-row justify-between mb-3">
-                      <Text className="text-sm font-semibold text-foreground">Preço Final:</Text>
+                      <Text className="text-sm font-semibold text-foreground">Preço com Desconto:</Text>
                       <Text className="font-bold text-lg text-foreground">
-                        {formatCurrency(discountImpact.finalPrice)}
+                        {formatCurrency(discountImpact.priceAfterDiscount)}
                       </Text>
                     </View>
 
