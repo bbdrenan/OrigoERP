@@ -2,17 +2,21 @@ import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, TextInp
 import { ScreenContainer } from '@/components/screen-container';
 import { BackButton } from '@/components/back-button';
 import { SearchBar } from '@/components/search-bar';
+import { CustomerFormModal } from '@/components/customer-form-modal';
 import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
 import { formatCurrency } from '@/lib/validation';
 import { useState, useMemo } from 'react';
 import { Link } from 'expo-router';
+import { Customer } from '@/shared/types';
 
 export default function CustomersScreen() {
   const colors = useColors();
-  const { state } = useBusiness();
+  const { state, dispatch } = useBusiness();
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'spent' | 'frequency' | 'recent'>('spent');
+  const [formModalVisible, setFormModalVisible] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
 
   if (state.isLoading) {
     return (
@@ -82,20 +86,50 @@ export default function CustomersScreen() {
     return filtered;
   }, [customerStats, searchQuery, sortBy]);
 
+  const handleAddCustomer = () => {
+    setEditingCustomer(null);
+    setFormModalVisible(true);
+  };
+
+  const handleSubmitCustomer = (customerData: Omit<Customer, 'id' | 'createdAt' | 'totalSpent' | 'totalPurchases' | 'averageTicket'>) => {
+    dispatch({
+      type: 'ADD_CUSTOMER',
+      payload: {
+        ...customerData,
+        id: `cust-${Date.now()}`,
+        createdAt: new Date(),
+        totalSpent: 0,
+        totalPurchases: 0,
+        averageTicket: 0,
+      } as Customer,
+    });
+    setFormModalVisible(false);
+    setEditingCustomer(null);
+  };
+
   return (
     <ScreenContainer className="p-0">
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
-          <BackButton fallbackRoute="/(tabs)/business" />
-          <View className="flex-1">
-            <Text className="text-white text-2xl font-bold">Clientes</Text>
-            <Text className="text-blue-100 text-sm mt-1">
-              Análise de clientes e histórico de compras
-            </Text>
+        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
+          <View className="flex-row items-center gap-4 flex-1">
+            <BackButton fallbackRoute="/(tabs)" />
+            <View className="flex-1">
+              <Text className="text-white text-2xl font-bold">Clientes</Text>
+              <Text className="text-blue-100 text-sm mt-1">
+                Análise de clientes e histórico de compras
+              </Text>
+            </View>
           </View>
+          <Pressable
+            onPress={handleAddCustomer}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+            className="bg-white rounded-lg px-4 py-2"
+          >
+            <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
+          </Pressable>
         </View>
 
         <View className="flex-1 px-4 py-6 gap-6">
@@ -245,6 +279,18 @@ export default function CustomersScreen() {
           <View className="h-6" />
         </View>
       </ScrollView>
+
+      {/* Modal de Formulário */}
+      <CustomerFormModal
+        visible={formModalVisible}
+        onClose={() => {
+          setFormModalVisible(false);
+          setEditingCustomer(null);
+        }}
+        onSubmit={handleSubmitCustomer}
+        initialCustomer={editingCustomer || undefined}
+        isEditing={!!editingCustomer}
+      />
     </ScreenContainer>
   );
 }
