@@ -87,7 +87,7 @@ export default function DashboardScreen() {
                 scrollEnabled={false}
               />
               {insights.length > 3 && (
-                <Link href="/(tabs)/reports" asChild>
+                <Link href="/(tabs)/more" asChild>
                   <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
                     <Text className="text-sm text-reluiz-primary font-semibold text-center mt-2">
                       Ver todos os {insights.length} insights →

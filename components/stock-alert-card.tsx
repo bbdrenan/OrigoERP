@@ -65,7 +65,7 @@ export function StockAlertCard() {
 
       {/* Botão de Ação */}
       <Pressable
-        onPress={() => router.push('/(tabs)/business')}
+        onPress={() => router.push('/(tabs)/stock')}
         style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
         className="bg-red-600 rounded-lg py-3 flex-row items-center justify-center gap-2"
       >

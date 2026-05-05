@@ -37,43 +37,50 @@ export default function TabLayout() {
         }}
       />
 
-      {/* Aba 2: Negócio (Estoque, Vendas, Clientes) */}
+      {/* Aba 2: Vendas */}
       <Tabs.Screen
-        name="business"
+        name="sales"
         options={{
-          title: "Negócio",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="briefcase.fill" color={color} />,
-        }}
-      />
-
-      {/* Aba 3: Financeiro (DRE, Fluxo de Caixa, Despesas, Preço, Metas) */}
-      <Tabs.Screen
-        name="finance"
-        options={{
-          title: "Financeiro",
+          title: "Vendas",
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.bar.fill" color={color} />,
         }}
       />
 
-      {/* Aba 4: Relatórios */}
+      {/* Aba 3: Estoque */}
       <Tabs.Screen
-        name="reports"
+        name="stock"
         options={{
-          title: "Relatórios",
+          title: "Estoque",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="cube.fill" color={color} />,
+        }}
+      />
+
+      {/* Aba 4: Clientes */}
+      <Tabs.Screen
+        name="customers"
+        options={{
+          title: "Clientes",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.fill" color={color} />,
+        }}
+      />
+
+      {/* Aba 5: Financeiro */}
+      <Tabs.Screen
+        name="financial"
+        options={{
+          title: "Financeiro",
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="chart.pie.fill" color={color} />,
         }}
       />
 
-      {/* Aba 5: Mais */}
+      {/* Aba 6: Mais */}
       <Tabs.Screen
         name="more"
         options={{
           title: "Mais",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="chevron.right" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="ellipsis.circle.fill" color={color} />,
         }}
       />
-      
-
     </Tabs>
   );
 }
