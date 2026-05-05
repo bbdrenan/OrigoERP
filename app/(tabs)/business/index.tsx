@@ -10,28 +10,36 @@ export default function BusinessScreen() {
 
   const businessOptions = [
     {
+      id: 'dre',
+      title: 'DRE',
+      description: 'Demonstração de Resultado do Exercício',
+      icon: 'chart.bar.fill',
+      color: '#3B82F6',
+      action: () => router.push('/(tabs)/business/dre'),
+    },
+    {
       id: 'pricing',
-      title: 'Formação de Preço',
+      title: 'Simulador de Preço',
       description: 'Custo → Markup → Preço → Margem',
       icon: 'tag.fill',
       color: '#F59E0B',
-      action: () => router.push('/(tabs)/financial'),
+      action: () => router.push('/(tabs)/business/pricing'),
     },
     {
       id: 'goals',
-      title: 'Metas & Simulador',
+      title: 'Simulador de Meta',
       description: 'Planeje seu crescimento e projete lucros',
       icon: 'target',
       color: '#10B981',
-      action: () => router.push('/(tabs)/financial'),
+      action: () => router.push('/(tabs)/business/goals'),
     },
     {
       id: 'expenses',
-      title: 'Despesas Fixas',
-      description: 'Gerencie custos e despesas',
+      title: 'Custo Fixo',
+      description: 'Gerencie custos e despesas fixas',
       icon: 'creditcard.fill',
       color: '#EF4444',
-      action: () => router.push('/(tabs)/financial'),
+      action: () => router.push('/(tabs)/business/expenses'),
     },
   ];
 
@@ -83,7 +91,7 @@ export default function BusinessScreen() {
               💡 Dica
             </Text>
             <Text className="text-xs text-foreground leading-relaxed">
-              Use a Formação de Preço para calcular preços com markup e margem, Metas para projetar crescimento, e Despesas Fixas para gerenciar custos.
+              Use a DRE para acompanhar seu desempenho, Simulador de Preço para calcular preços, Simulador de Meta para projetar crescimento, e Custo Fixo para gerenciar despesas.
             </Text>
           </View>
         </View>
