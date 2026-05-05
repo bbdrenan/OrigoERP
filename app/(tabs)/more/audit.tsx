@@ -1,15 +1,51 @@
-import { ScrollView, View, Text } from 'react-native';
+import { ScrollView, View, Text, Pressable, FlatList, TextInput } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { BackButton } from '@/components/back-button';
+import { useMovementHistory } from '@/hooks/use-movement-history';
+import { useColors } from '@/hooks/use-colors';
+import { useState, useEffect } from 'react';
+import { AuditAction } from '@/shared/audit-types';
+
+const ACTION_LABELS: Record<AuditAction, string> = {
+  [AuditAction.CREATE]: '➕ Criado',
+  [AuditAction.UPDATE]: '✏️ Atualizado',
+  [AuditAction.DELETE]: '🗑️ Deletado',
+  [AuditAction.SALE]: '💰 Venda',
+  [AuditAction.STOCK_IN]: '📥 Entrada Estoque',
+  [AuditAction.STOCK_OUT]: '📤 Saída Estoque',
+  [AuditAction.PAYMENT]: '💳 Pagamento',
+};
 
 export default function AuditScreen() {
-  const auditLogs = [
-    { id: 1, action: 'Login', user: 'Você', time: '10:30', date: '05/05/2026' },
-    { id: 2, action: 'Criou venda', user: 'Você', time: '10:15', date: '05/05/2026' },
-    { id: 3, action: 'Editou cliente', user: 'Você', time: '09:45', date: '05/05/2026' },
-    { id: 4, action: 'Backup criado', user: 'Sistema', time: '08:00', date: '05/05/2026' },
-    { id: 5, action: 'Login', user: 'Você', time: '07:30', date: '04/05/2026' },
-  ];
+  const colors = useColors();
+  const { auditLogs, loadHistory, getAuditHistory } = useMovementHistory();
+  const [searchText, setSearchText] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState<AuditAction | 'ALL'>('ALL');
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
+
+  const filteredLogs = getAuditHistory().filter((log) => {
+    const matchesSearch =
+      log.description.toLowerCase().includes(searchText.toLowerCase()) ||
+      log.entityName.toLowerCase().includes(searchText.toLowerCase());
+
+    const matchesFilter = selectedFilter === 'ALL' || log.action === selectedFilter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  const formatDate = (date: Date) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   return (
     <ScreenContainer className="p-0">
@@ -17,59 +53,152 @@ export default function AuditScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* Header */}
         <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)/more" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Auditoria</Text>
             <Text className="text-blue-100 text-sm mt-1">
-              Histórico de alterações e ações
+              Histórico de todas as operações
             </Text>
           </View>
         </View>
 
-        <View className="flex-1 px-4 py-6 gap-4">
-          <View className="bg-blue-50 rounded-lg p-4 border border-blue-200 gap-2">
-            <Text className="text-sm font-semibold text-foreground">
-              📋 Registro de Auditoria
-            </Text>
-            <Text className="text-xs text-foreground">
-              Todas as ações são registradas para garantir segurança e rastreabilidade.
-            </Text>
+        <View className="flex-1 px-4 py-4 gap-4">
+          {/* Busca */}
+          <View className="gap-2">
+            <Text className="text-sm font-semibold text-foreground">Buscar</Text>
+            <TextInput
+              placeholder="Buscar por descrição ou entidade"
+              value={searchText}
+              onChangeText={setSearchText}
+              className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
+              placeholderTextColor="#999"
+            />
           </View>
 
-          <Text className="text-lg font-bold text-foreground mt-2">
-            Ações Recentes
-          </Text>
+          {/* Filtros */}
+          <View className="gap-2">
+            <Text className="text-sm font-semibold text-foreground">Filtrar por Ação</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="gap-2">
+              <Pressable
+                onPress={() => setSelectedFilter('ALL')}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className={`rounded-full px-4 py-2 ${
+                  selectedFilter === 'ALL'
+                    ? 'bg-reluiz-primary'
+                    : 'bg-surface border border-border'
+                }`}
+              >
+                <Text
+                  className={
+                    selectedFilter === 'ALL'
+                      ? 'text-white font-semibold text-sm'
+                      : 'text-foreground font-semibold text-sm'
+                  }
+                >
+                  Todas
+                </Text>
+              </Pressable>
 
-          {auditLogs.map((log) => (
-            <View
-              key={log.id}
-              className="bg-surface border border-border rounded-lg p-4 flex-row items-start gap-3"
-            >
-              <View className="w-10 h-10 rounded-full bg-reluiz-primary items-center justify-center">
-                <Text className="text-white font-bold text-sm">
-                  {log.action[0]}
-                </Text>
-              </View>
-              <View className="flex-1">
-                <Text className="text-base font-semibold text-foreground">
-                  {log.action}
-                </Text>
-                <Text className="text-xs text-muted mt-1">
-                  Por: {log.user} • {log.time} em {log.date}
-                </Text>
-              </View>
+              {Object.entries(ACTION_LABELS).map(([action, label]) => (
+                <Pressable
+                  key={action}
+                  onPress={() => setSelectedFilter(action as AuditAction)}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                  className={`rounded-full px-4 py-2 ${
+                    selectedFilter === action
+                      ? 'bg-reluiz-primary'
+                      : 'bg-surface border border-border'
+                  }`}
+                >
+                  <Text
+                    className={
+                      selectedFilter === action
+                        ? 'text-white font-semibold text-sm'
+                        : 'text-foreground font-semibold text-sm'
+                    }
+                  >
+                    {label.split(' ')[0]}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* Lista de Auditoria */}
+          {filteredLogs.length > 0 ? (
+            <View className="gap-2">
+              <Text className="text-sm font-semibold text-foreground">
+                {filteredLogs.length} registr{filteredLogs.length === 1 ? 'o' : 'os'}
+              </Text>
+              <FlatList
+                data={filteredLogs}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <View className="bg-surface border border-border rounded-lg p-4 mb-2">
+                    <View className="flex-row items-start justify-between mb-2">
+                      <View className="flex-1">
+                        <Text className="font-semibold text-foreground">
+                          {ACTION_LABELS[item.action]}
+                        </Text>
+                        <Text className="text-xs text-muted mt-1">
+                          {item.entityName}
+                        </Text>
+                      </View>
+                      <View className="bg-blue-50 rounded px-2 py-1">
+                        <Text className="text-xs font-semibold text-reluiz-primary">
+                          {item.entity}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text className="text-sm text-foreground mb-2">
+                      {item.description}
+                    </Text>
+
+                    {item.changes && Object.keys(item.changes).length > 0 && (
+                      <View className="bg-background rounded p-2 mb-2">
+                        <Text className="text-xs font-semibold text-muted mb-1">Alterações:</Text>
+                        {Object.entries(item.changes).map(([key, value]) => (
+                          <Text key={key} className="text-xs text-muted">
+                            • {key}: {String(value)}
+                          </Text>
+                        ))}
+                      </View>
+                    )}
+
+                    <Text className="text-xs text-muted">
+                      {formatDate(item.createdAt)}
+                    </Text>
+                  </View>
+                )}
+                scrollEnabled={false}
+              />
             </View>
-          ))}
+          ) : (
+            <View className="flex-1 items-center justify-center mt-8">
+              <Text className="text-lg font-semibold text-foreground mb-2">
+                Nenhum registro encontrado
+              </Text>
+              <Text className="text-sm text-muted">
+                {auditLogs.length === 0
+                  ? 'Nenhuma operação registrada ainda'
+                  : 'Tente ajustar os filtros de busca'}
+              </Text>
+            </View>
+          )}
 
-          <View className="bg-green-50 rounded-lg p-4 border border-green-200 mt-4">
-            <Text className="text-sm font-semibold text-foreground mb-2">
-              ✓ Segurança
-            </Text>
-            <Text className="text-xs text-foreground leading-relaxed">
-              Todos os dados são criptografados e protegidos. O histórico de auditoria é mantido por 90 dias.
-            </Text>
-          </View>
+          {auditLogs.length > 0 && (
+            <View className="bg-blue-50 rounded-lg p-4 border border-blue-200 mt-4">
+              <Text className="text-xs font-semibold text-reluiz-primary mb-1">
+                💡 Dica
+              </Text>
+              <Text className="text-xs text-foreground">
+                O histórico de auditoria registra todas as operações do seu negócio. Use para rastrear mudanças, investigar discrepâncias e manter conformidade.
+              </Text>
+            </View>
+          )}
 
           <View className="h-6" />
         </View>

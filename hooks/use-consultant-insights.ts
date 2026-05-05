@@ -240,6 +240,55 @@ export function useConsultantInsights(
       }
     }
 
+    // 11. Análise de Desconto
+    if (sales.length > 0) {
+      const totalDiscount = sales.reduce((sum, s) => sum + (s.discount || 0), 0);
+      const avgDiscountPercent = (totalDiscount / sales.reduce((sum, s) => sum + s.subtotal, 0)) * 100;
+
+      if (avgDiscountPercent > 15) {
+        insights.push({
+          id: 'high-discount',
+          type: 'warning',
+          title: '💸 Descontos Muito Altos',
+          description: `Você está dando ${avgDiscountPercent.toFixed(1)}% de desconto em média. Isso reduz sua margem de lucro.`,
+          action: 'Revisar política de desconto',
+          actionValue: 'Reduzir para ~10%',
+          icon: '⚡',
+          priority: 'high',
+        });
+      }
+    }
+
+    // 12. Tendência de Vendas
+    if (sales.length > 10) {
+      const recentSales = sales.slice(-5);
+      const olderSales = sales.slice(-10, -5);
+      const recentAvg = recentSales.reduce((sum, s) => sum + s.total, 0) / recentSales.length;
+      const olderAvg = olderSales.reduce((sum, s) => sum + s.total, 0) / olderSales.length;
+      const trend = ((recentAvg - olderAvg) / olderAvg) * 100;
+
+      if (trend > 10) {
+        insights.push({
+          id: 'positive-trend',
+          type: 'success',
+          title: '📈 Vendas em Crescimento',
+          description: `Suas vendas cresceram ${trend.toFixed(1)}% nos últimos períodos. Mantenha o ritmo!`,
+          icon: '🚀',
+          priority: 'low',
+        });
+      } else if (trend < -10) {
+        insights.push({
+          id: 'negative-trend',
+          type: 'warning',
+          title: '📉 Vendas em Queda',
+          description: `Suas vendas caíram ${Math.abs(trend).toFixed(1)}%. Revise sua estratégia de marketing.`,
+          action: 'Investigar causas',
+          icon: '⚠️',
+          priority: 'high',
+        });
+      }
+    }
+
     // Ordenar por prioridade
     return insights.sort((a, b) => {
       const priorityOrder = { high: 0, medium: 1, low: 2 };
