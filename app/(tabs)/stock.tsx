@@ -1,19 +1,18 @@
-import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, TextInput, Alert } from 'react-native';
+import { ScrollView, View, Text, Pressable, ActivityIndicator, FlatList, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { ProductCard } from '@/components/product-card';
 import { BackButton } from '@/components/back-button';
 import { SearchBar } from '@/components/search-bar';
 import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
+import { ProductFormModal } from '@/components/product-form-modal';
 import { useBusiness } from '@/lib/business-context';
 import { useExportReports } from '@/hooks/use-export-reports';
-import { Link, useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
-import { StockStatus, StockType } from '@/shared/types';
+import { StockType, Product } from '@/shared/types';
 
 export default function StockScreen() {
   const colors = useColors();
-  const router = useRouter();
   const { state, dispatch } = useBusiness();
   const { exportStockCSV, exportStockPDF } = useExportReports();
   const [filterStatus, setFilterStatus] = useState<'all' | 'critical' | 'low' | 'ok'>('all');
@@ -21,6 +20,8 @@ export default function StockScreen() {
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [productToDelete, setProductToDelete] = useState<{ id: string; name: string } | null>(null);
   const [activeTab, setActiveTab] = useState<'products' | 'inputs'>('products');
+  const [formModalVisible, setFormModalVisible] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   if (state.isLoading) {
     return (
@@ -62,11 +63,46 @@ export default function StockScreen() {
   };
 
   const handleEditProduct = (productId: string) => {
-    Alert.alert('Editar Produto', 'Funcionalidade de edição em desenvolvimento');
+    const product = state.products.find((p) => p.id === productId);
+    if (product) {
+      setEditingProduct(product);
+      setFormModalVisible(true);
+    }
   };
 
   const handleViewHistory = (productId: string) => {
     Alert.alert('Histórico', 'Funcionalidade de histórico em desenvolvimento');
+  };
+
+  const handleAddProduct = () => {
+    setEditingProduct(null);
+    setFormModalVisible(true);
+  };
+
+  const handleSubmitProduct = (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
+    if (editingProduct) {
+      dispatch({
+        type: 'UPDATE_PRODUCT',
+        payload: {
+          ...productData,
+          id: editingProduct.id,
+          createdAt: editingProduct.createdAt,
+          updatedAt: new Date(),
+        } as Product,
+      });
+    } else {
+      dispatch({
+        type: 'ADD_PRODUCT',
+        payload: {
+          ...productData,
+          id: `prod-${Date.now()}`,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as Product,
+      });
+    }
+    setFormModalVisible(false);
+    setEditingProduct(null);
   };
 
   return (
@@ -77,7 +113,7 @@ export default function StockScreen() {
       >
         {/* Header */}
         <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
-          <BackButton fallbackRoute="/(tabs)/business" />
+          <BackButton fallbackRoute="/(tabs)" />
           <View className="flex-1 ml-4">
             <Text className="text-white text-2xl font-bold">Estoque</Text>
             <Text className="text-blue-100 text-sm mt-1">
@@ -85,7 +121,7 @@ export default function StockScreen() {
             </Text>
           </View>
           <Pressable
-            onPress={() => Alert.alert('Novo Produto', 'Funcionalidade em desenvolvimento')}
+            onPress={handleAddProduct}
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             className="bg-white rounded-lg px-4 py-2"
           >
@@ -132,10 +168,10 @@ export default function StockScreen() {
         <View className="px-4 py-4 gap-3">
           <Text className="text-sm font-semibold text-foreground">Filtrar por Status</Text>
           <View className="flex-row gap-2">
-            {['all', 'critical', 'low', 'ok'].map((status) => (
+            {(['all', 'critical', 'low', 'ok'] as const).map((status) => (
               <Pressable
                 key={status}
-                onPress={() => setFilterStatus(status as any)}
+                onPress={() => setFilterStatus(status)}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               >
                 <View
@@ -185,7 +221,7 @@ export default function StockScreen() {
                 Crie seu primeiro produto para começar
               </Text>
               <Pressable
-                onPress={() => Alert.alert('Novo Produto', 'Funcionalidade em desenvolvimento')}
+                onPress={handleAddProduct}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                 className="bg-reluiz-primary rounded-lg px-6 py-3"
               >
@@ -225,13 +261,22 @@ export default function StockScreen() {
       <DeleteConfirmationModal
         visible={deleteModalVisible}
         title="Deletar Produto"
-        message="Tem certeza que deseja deletar este produto?"
+        message={`Tem certeza que deseja deletar "${productToDelete?.name}"?`}
         itemName={productToDelete?.name || ''}
         onConfirm={handleConfirmDelete}
-        onCancel={() => {
-          setDeleteModalVisible(false);
-          setProductToDelete(null);
+        onCancel={() => setDeleteModalVisible(false)}
+      />
+
+      {/* Modal de Formulário */}
+      <ProductFormModal
+        visible={formModalVisible}
+        onClose={() => {
+          setFormModalVisible(false);
+          setEditingProduct(null);
         }}
+        onSubmit={handleSubmitProduct}
+        initialProduct={editingProduct || undefined}
+        isEditing={!!editingProduct}
       />
     </ScreenContainer>
   );
