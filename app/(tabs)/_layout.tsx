@@ -73,7 +73,16 @@ export default function TabLayout() {
         }}
       />
 
-      {/* Aba 6: Mais */}
+      {/* Aba 6: Negócios (DRE, Custo, Despesa Fixa, Simulação de Preço) */}
+      <Tabs.Screen
+        name="business"
+        options={{
+          title: "Negócios",
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="briefcase.fill" color={color} />,
+        }}
+      />
+
+      {/* Aba 7: Mais */}
       <Tabs.Screen
         name="more"
         options={{
