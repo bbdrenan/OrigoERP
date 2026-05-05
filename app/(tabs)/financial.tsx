@@ -68,9 +68,23 @@ export default function FinancialScreen() {
 
   const filteredSales = getFilteredSales();
   const periodRevenue = filteredSales.reduce((sum, sale) => sum + sale.total, 0);
-  const periodCost = filteredSales.reduce((sum, sale) => sum + sale.totalCost, 0);
+  const periodVariableCost = filteredSales.reduce((sum, sale) => sum + sale.totalCost, 0);
   const periodProfit = filteredSales.reduce((sum, sale) => sum + sale.totalProfit, 0);
   const periodMargin = periodRevenue > 0 ? (periodProfit / periodRevenue) * 100 : 0;
+
+  // Calcular custos fixos para o período
+  const getFilteredExpenses = () => {
+    if (customStartDate && customEndDate) {
+      return state.expenses.filter((expense) => expense.isActive);
+    }
+    return state.expenses.filter((expense) => expense.isActive);
+  };
+
+  const filteredExpenses = getFilteredExpenses();
+  const periodFixedCost = filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const totalCost = periodVariableCost + periodFixedCost;
+  const grossProfit = periodRevenue - periodVariableCost;
+  const netProfit = grossProfit - periodFixedCost;
 
   return (
     <ScreenContainer className="p-0">
@@ -157,7 +171,7 @@ export default function FinancialScreen() {
                   </Text>
                 </View>
                 <Text className="text-lg font-semibold text-reluiz-error">
-                  -{formatCurrency(periodCost)}
+                  -{formatCurrency(periodVariableCost)}
                 </Text>
               </View>
 
@@ -165,11 +179,23 @@ export default function FinancialScreen() {
                 <View>
                   <Text className="text-sm font-semibold text-foreground">Lucro Bruto</Text>
                   <Text className="text-xs text-muted mt-1">
-                    Receita - Custos
+                    Receita - Custos Variáveis
                   </Text>
                 </View>
                 <Text className="text-lg font-bold text-reluiz-primary">
-                  {formatCurrency(periodRevenue - periodCost)}
+                  {formatCurrency(grossProfit)}
+                </Text>
+              </View>
+
+              <View className="flex-row justify-between items-center pb-3 border-b border-border">
+                <View>
+                  <Text className="text-sm text-muted">Custos Fixos</Text>
+                  <Text className="text-xs text-muted mt-1">
+                    Aluguel, salários, utilidades
+                  </Text>
+                </View>
+                <Text className="text-lg font-semibold text-reluiz-error">
+                  -{formatCurrency(periodFixedCost)}
                 </Text>
               </View>
 
@@ -177,11 +203,11 @@ export default function FinancialScreen() {
                 <View>
                   <Text className="text-sm font-bold text-foreground">Lucro Líquido</Text>
                   <Text className="text-xs text-muted mt-1">
-                    Resultado final
+                    Lucro Bruto - Custos Fixos
                   </Text>
                 </View>
-                <Text className="text-2xl font-bold text-reluiz-success">
-                  {formatCurrency(periodProfit)}
+                <Text className={`text-2xl font-bold ${netProfit >= 0 ? 'text-reluiz-success' : 'text-reluiz-error'}`}>
+                  {formatCurrency(netProfit)}
                 </Text>
               </View>
             </View>
@@ -229,7 +255,7 @@ export default function FinancialScreen() {
               title="Custo Médio"
               value={formatCurrency(
                 filteredSales.length > 0
-                  ? periodCost / filteredSales.length
+                  ? periodVariableCost / filteredSales.length
                   : 0
               )}
               status={indicators.status.breakEvenPoint}
@@ -354,7 +380,7 @@ export default function FinancialScreen() {
                 <Text className="text-white font-semibold text-center">PDF</Text>
               </Pressable>
               <Pressable
-                onPress={() => openWhatsApp(shareFinancialReport({ totalSales: periodRevenue, totalCost: periodCost, totalProfit: periodProfit, profitMargin: periodMargin, period: selectedPeriod === 'week' ? 'Última Semana' : selectedPeriod === 'month' ? 'Mês Atual' : 'Período Completo' }))}
+                onPress={() => openWhatsApp(shareFinancialReport({ totalSales: periodRevenue, totalCost: totalCost, totalProfit: netProfit, profitMargin: (netProfit / periodRevenue) * 100, period: selectedPeriod === 'week' ? 'Última Semana' : selectedPeriod === 'month' ? 'Mês Atual' : 'Período Completo' }))}
                 disabled={isLoading}
                 style={({ pressed }) => [{ opacity: pressed || isLoading ? 0.6 : 1 }]}
                 className="flex-1 bg-green-600 rounded-lg py-3"
