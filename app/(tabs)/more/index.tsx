@@ -46,6 +46,14 @@ export default function MoreScreen() {
 
   const moreOptions = [
     {
+      id: 'settings',
+      title: 'Configurações',
+      description: 'Personalize seu ReLuiz Business',
+      icon: 'gear',
+      color: '#6366F1',
+      route: '/(tabs)/more/settings',
+    },
+    {
       id: 'reports',
       title: 'Relatórios',
       description: 'Visualize relatórios de vendas, estoque e financeiro',
