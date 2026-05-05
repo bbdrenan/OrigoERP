@@ -23,6 +23,12 @@ export enum ProductCategory {
   MATERIAL = "material",
 }
 
+export enum StockType {
+  PRODUCT = "product",
+  RAW_MATERIAL = "raw_material",
+  INPUT = "input",
+}
+
 export enum StockStatus {
   CRITICAL = "critical",
   LOW = "low",
@@ -76,6 +82,7 @@ export interface Product {
   name: string;
   sku: string;
   category: ProductCategory;
+  stockType: StockType; // Novo: Produto ou Insumo/Matéria Prima
   description?: string;
   costPrice: number;
   salePrice: number;

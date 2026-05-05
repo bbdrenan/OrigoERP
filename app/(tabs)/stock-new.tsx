@@ -4,7 +4,7 @@ import { BackButton } from '@/components/back-button';
 import { useBusiness } from '@/lib/business-context';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Product, ProductCategory } from '@/shared/types';
+import { Product, ProductCategory, StockType } from '@/shared/types';
 import { validateProductForm, formatCurrency } from '@/lib/validation';
 import { useColors } from '@/hooks/use-colors';
 import * as Haptics from 'expo-haptics';
@@ -22,6 +22,7 @@ export default function NewProductScreen() {
     minimumStock: '',
     maximumStock: '',
     currentStock: '',
+    stockType: StockType.PRODUCT,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -76,6 +77,7 @@ export default function NewProductScreen() {
         maximumStock: parseInt(formData.maximumStock) || 999,
         currentStock: parseInt(formData.currentStock) || 0,
         category: ProductCategory.PRODUCT,
+        stockType: formData.stockType,
         isActive: true,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -247,6 +249,47 @@ export default function NewProductScreen() {
               placeholderTextColor="#999"
               editable={!isLoading}
             />
+          </View>
+
+          {/* Tipo de Estoque */}
+          <View className="gap-2">
+            <Text className="text-sm font-semibold text-foreground">Tipo de Estoque *</Text>
+            <View className="flex-row gap-2">
+              <Pressable
+                onPress={() => setFormData({ ...formData, stockType: StockType.PRODUCT })}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className={`flex-1 border rounded-lg py-3 items-center ${
+                  formData.stockType === StockType.PRODUCT
+                    ? 'bg-primary border-primary'
+                    : 'bg-surface border-border'
+                }`}
+              >
+                <Text
+                  className={`font-semibold ${
+                    formData.stockType === StockType.PRODUCT ? 'text-white' : 'text-foreground'
+                  }`}
+                >
+                  📦 Produto
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setFormData({ ...formData, stockType: StockType.RAW_MATERIAL })}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className={`flex-1 border rounded-lg py-3 items-center ${
+                  formData.stockType === StockType.RAW_MATERIAL
+                    ? 'bg-primary border-primary'
+                    : 'bg-surface border-border'
+                }`}
+              >
+                <Text
+                  className={`font-semibold ${
+                    formData.stockType === StockType.RAW_MATERIAL ? 'text-white' : 'text-foreground'
+                  }`}
+                >
+                  🧪 Insumo
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
           {/* Botões */}

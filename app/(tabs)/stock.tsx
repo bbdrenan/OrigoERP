@@ -9,7 +9,7 @@ import { useExportReports } from '@/hooks/use-export-reports';
 import { Link, useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 import { useState } from 'react';
-import { StockStatus } from '@/shared/types';
+import { StockStatus, StockType } from '@/shared/types';
 
 export default function StockScreen() {
   const colors = useColors();
@@ -20,6 +20,7 @@ export default function StockScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [productToDelete, setProductToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [activeTab, setActiveTab] = useState<'products' | 'inputs'>('products');
 
   if (state.isLoading) {
     return (
@@ -29,7 +30,10 @@ export default function StockScreen() {
     );
   }
 
-  const filteredProducts = state.products.filter((product) => {
+  const allProducts = state.products.filter((product) => product.stockType === StockType.PRODUCT);
+  const allInputs = state.products.filter((product) => product.stockType === StockType.RAW_MATERIAL);
+
+  const filteredProducts = (activeTab === 'products' ? allProducts : allInputs).filter((product) => {
     const matchesStatus = (
       filterStatus === 'all' ||
       (filterStatus === 'critical' && product.currentStock <= 0) ||
@@ -77,7 +81,7 @@ export default function StockScreen() {
           <View className="flex-1 ml-4">
             <Text className="text-white text-2xl font-bold">Estoque</Text>
             <Text className="text-blue-100 text-sm mt-1">
-              {state.products.length} produtos
+              {allProducts.length} produtos • {allInputs.length} insumos
             </Text>
           </View>
           <Link href="/(tabs)/stock-new" asChild>
@@ -88,6 +92,32 @@ export default function StockScreen() {
               <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
             </Pressable>
           </Link>
+        </View>
+
+        {/* Abas */}
+        <View className="px-4 py-4 flex-row gap-2 bg-surface rounded-lg mx-4 my-2">
+          <Pressable
+            onPress={() => setActiveTab('products')}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+            className={`flex-1 py-2 rounded-lg items-center ${
+              activeTab === 'products' ? 'bg-reluiz-primary' : ''
+            }`}
+          >
+            <Text className={`font-semibold ${activeTab === 'products' ? 'text-white' : 'text-foreground'}`}>
+              📦 Produtos ({allProducts.length})
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setActiveTab('inputs')}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+            className={`flex-1 py-2 rounded-lg items-center ${
+              activeTab === 'inputs' ? 'bg-reluiz-primary' : ''
+            }`}
+          >
+            <Text className={`font-semibold ${activeTab === 'inputs' ? 'text-white' : 'text-foreground'}`}>
+              🧪 Insumos ({allInputs.length})
+            </Text>
+          </Pressable>
         </View>
 
         {/* Busca */}
