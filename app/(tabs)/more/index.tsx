@@ -1,12 +1,12 @@
-import { ScrollView, View, Text, Pressable, Alert, Switch } from 'react-native';
+import { ScrollView, View, Text, Pressable, Switch, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
-import { BackButton } from '@/components/back-button';
 import { useThemeContext } from '@/lib/theme-provider';
 import { useCloudBackup } from '@/hooks/use-cloud-backup';
 import { useBusiness } from '@/lib/business-context';
 import { useState, useEffect } from 'react';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function MoreScreen() {
   const router = useRouter();
@@ -44,13 +44,54 @@ export default function MoreScreen() {
     }
   };
 
-  const menuItems = [
+  const moreOptions = [
     {
-      id: 'settings',
-      title: 'Configurações',
-      description: 'Personalizar app, tema e preferências',
-      icon: '⚙️',
-      onPress: () => Alert.alert('Em breve', 'Seção de configurações em desenvolvimento'),
+      id: 'reports',
+      title: 'Relatórios',
+      description: 'Visualize relatórios de vendas, estoque e financeiro',
+      icon: 'chart.bar.fill',
+      color: '#3B82F6',
+      route: '/(tabs)/more/reports',
+    },
+    {
+      id: 'sync',
+      title: 'Sincronização',
+      description: 'Sincronize dados com a nuvem',
+      icon: 'arrow.2.squarepath',
+      color: '#10B981',
+      route: '/(tabs)/more/sync',
+    },
+    {
+      id: 'permissions',
+      title: 'Permissões',
+      description: 'Gerencie permissões de usuários',
+      icon: 'lock.fill',
+      color: '#F59E0B',
+      route: '/(tabs)/more/permissions',
+    },
+    {
+      id: 'audit',
+      title: 'Auditoria',
+      description: 'Histórico de alterações e ações',
+      icon: 'list.bullet.clipboard.fill',
+      color: '#EF4444',
+      route: '/(tabs)/more/audit',
+    },
+    {
+      id: 'nfe',
+      title: 'NF-e',
+      description: 'Emissão de Notas Fiscais Eletrônicas',
+      icon: 'doc.fill',
+      color: '#8B5CF6',
+      route: '/(tabs)/more/nfe',
+    },
+    {
+      id: 'help',
+      title: 'Ajuda',
+      description: 'Tutoriais, FAQ e suporte',
+      icon: 'questionmark.circle.fill',
+      color: '#06B6D4',
+      route: '/(tabs)/more/help',
     },
   ];
 
@@ -60,17 +101,14 @@ export default function MoreScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
-          <BackButton fallbackRoute="/(tabs)" />
-          <View className="flex-1">
-            <Text className="text-white text-2xl font-bold">Mais</Text>
-            <Text className="text-blue-100 text-sm mt-1">
-              Recursos adicionais do ReLuiz Business
-            </Text>
-          </View>
+        <View className="bg-reluiz-primary px-6 py-6">
+          <Text className="text-white text-2xl font-bold">Mais</Text>
+          <Text className="text-blue-100 text-sm mt-1">
+            Recursos adicionais do ReLuiz Business
+          </Text>
         </View>
 
-        <View className="flex-1 px-4 py-6 gap-3">
+        <View className="flex-1 px-4 py-6 gap-4">
           {/* Dark Mode Toggle */}
           <View className="bg-surface border border-border rounded-lg p-4 flex-row items-center justify-between">
             <View className="flex-1">
@@ -102,29 +140,38 @@ export default function MoreScreen() {
             </Pressable>
           </View>
 
-          {menuItems.map((item) => (
-            <Pressable
-              key={item.id}
-              onPress={item.onPress}
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-            >
-              <View className="bg-surface border border-border rounded-lg p-4 flex-row items-center gap-4">
-                <Text className="text-3xl">{item.icon}</Text>
-                <View className="flex-1">
-                  <Text className="text-base font-semibold text-foreground">
-                    {item.title}
-                  </Text>
-                  <Text className="text-sm text-muted mt-1">
-                    {item.description}
-                  </Text>
+          {/* Menu de Opções */}
+          <View className="mt-2 gap-3">
+            <Text className="text-lg font-bold text-foreground">Recursos</Text>
+            {moreOptions.map((option) => (
+              <Pressable
+                key={option.id}
+                onPress={() => router.push(option.route as any)}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+              >
+                <View className="bg-surface border border-border rounded-2xl p-4 flex-row items-center gap-4">
+                  <View
+                    className="w-12 h-12 rounded-lg items-center justify-center"
+                    style={{ backgroundColor: option.color + '20' }}
+                  >
+                    <IconSymbol size={24} name={option.icon as any} color={option.color} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-base font-semibold text-foreground">
+                      {option.title}
+                    </Text>
+                    <Text className="text-xs text-muted mt-1">
+                      {option.description}
+                    </Text>
+                  </View>
+                  <Text className="text-2xl text-muted">›</Text>
                 </View>
-                <Text className="text-2xl text-muted">›</Text>
-              </View>
-            </Pressable>
-          ))}
+              </Pressable>
+            ))}
+          </View>
 
           {/* Seção de Informações */}
-          <View className="mt-8 gap-4">
+          <View className="mt-6 gap-4">
             <Text className="text-lg font-bold text-foreground">
               Sobre o ReLuiz Business
             </Text>
@@ -148,29 +195,10 @@ export default function MoreScreen() {
                 <Text className="text-2xl">✨</Text>
                 <View className="flex-1">
                   <Text className="font-semibold text-foreground">
-                    Recursos Principais
+                    Versão 1.0.0
                   </Text>
                   <Text className="text-sm text-foreground mt-1">
-                    • 📦 Controle de estoque inteligente{' \n'}
-                    • 🛒 Venda rápida com cálculo automático{' \n'}
-                    • 📊 Indicadores financeiros em tempo real{' \n'}
-                    • 💰 Formação de preço com margem de lucro{' \n'}
-                    • 🎯 Modo Consultor com recomendações{' \n'}
-                    • 📈 Relatórios e insights automáticos
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View className="bg-purple-50 rounded-lg p-4 border border-purple-200 gap-3">
-              <View className="flex-row items-start gap-3">
-                <Text className="text-2xl">💡</Text>
-                <View className="flex-1">
-                  <Text className="font-semibold text-foreground">
-                    Modo Consultor
-                  </Text>
-                  <Text className="text-sm text-foreground mt-1">
-                    O app analisa seus dados e oferece recomendações personalizadas para otimizar seu negócio.
+                    Desenvolvido com ❤️ para empreendedores
                   </Text>
                 </View>
               </View>
