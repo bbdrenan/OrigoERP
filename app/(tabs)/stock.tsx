@@ -62,11 +62,11 @@ export default function StockScreen() {
   };
 
   const handleEditProduct = (productId: string) => {
-    router.push(`/(tabs)/stock-edit?id=${productId}`);
+    Alert.alert('Editar Produto', 'Funcionalidade de edição em desenvolvimento');
   };
 
   const handleViewHistory = (productId: string) => {
-    router.push(`/(tabs)/stock-history?id=${productId}`);
+    Alert.alert('Histórico', 'Funcionalidade de histórico em desenvolvimento');
   };
 
   return (
@@ -84,14 +84,13 @@ export default function StockScreen() {
               {allProducts.length} produtos • {allInputs.length} insumos
             </Text>
           </View>
-          <Link href="/(tabs)/stock-new" asChild>
-            <Pressable
-              style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-              className="bg-white rounded-lg px-4 py-2"
-            >
-              <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
-            </Pressable>
-          </Link>
+          <Pressable
+            onPress={() => Alert.alert('Novo Produto', 'Funcionalidade em desenvolvimento')}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+            className="bg-white rounded-lg px-4 py-2"
+          >
+            <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
+          </Pressable>
         </View>
 
         {/* Abas */}
@@ -185,14 +184,13 @@ export default function StockScreen() {
               <Text className="text-sm text-muted mb-6">
                 Crie seu primeiro produto para começar
               </Text>
-              <Link href="/(tabs)/stock-new" asChild>
-                <Pressable
-                  style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                  className="bg-reluiz-primary rounded-lg px-6 py-3"
-                >
-                  <Text className="text-white font-semibold">Criar Produto</Text>
-                </Pressable>
-              </Link>
+              <Pressable
+                onPress={() => Alert.alert('Novo Produto', 'Funcionalidade em desenvolvimento')}
+                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                className="bg-reluiz-primary rounded-lg px-6 py-3"
+              >
+                <Text className="text-white font-semibold">Criar Produto</Text>
+              </Pressable>
             </View>
           )}
 
