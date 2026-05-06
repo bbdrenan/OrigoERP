@@ -89,4 +89,89 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserByResetToken(token: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  // TODO: Implementar busca por resetToken quando adicionado ao schema
+  return undefined;
+}
+
+export async function createUser(data: Partial<InsertUser>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const user: InsertUser = {
+    openId: data.openId || `user_${Date.now()}`,
+    name: data.name || null,
+    email: data.email || null,
+    loginMethod: data.loginMethod || "email",
+    role: "user",
+    lastSignedIn: new Date(),
+  };
+
+  await db.insert(users).values(user);
+  const result = await getUserByOpenId(user.openId);
+  return result || { id: 0, ...user }
+}
+
+export async function updateUser(id: number, data: Partial<InsertUser>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set(data).where(eq(users.id, id));
+  return getUserById(id);
+}
+
+export async function getUserBusinesses(userId: number) {
+  // TODO: Implementar quando tabela de businesses estiver pronta
+  return [];
+}
+
+export async function createBusiness(data: any) {
+  // TODO: Implementar quando tabela de businesses estiver pronta
+  return { success: true };
+}
+
+export async function getBusinessById(businessId: string, userId: number) {
+  // TODO: Implementar quando tabela de businesses estiver pronta
+  return null;
+}
+
+export async function deleteBusiness(businessId: string, userId: number) {
+  // TODO: Implementar quando tabela de businesses estiver pronta
+  return { success: true };
+}
+
+export async function getSyncHistory(businessId: string, userId: number, limit: number, offset: number) {
+  // TODO: Implementar quando tabela de sync_log estiver pronta
+  return [];
+}
+
+export async function getBusinessBackups(businessId: string, userId: number) {
+  // TODO: Implementar quando tabela de backups estiver pronta
+  return [];
+}
+
+export async function updateBusiness(businessId: string, userId: number, data: any) {
+  // TODO: Implementar quando tabela de businesses estiver pronta
+  return { success: true };
+}
+
 // TODO: add feature queries here as your schema grows.
