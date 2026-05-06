@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
-import { Platform } from "react-native";
+import { Platform, View, ActivityIndicator } from "react-native";
 import "@/lib/_core/nativewind-pressable";
 import { ThemeProvider } from "@/lib/theme-provider";
 import {
@@ -20,7 +20,7 @@ import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
 import { BusinessProvider } from "@/lib/business-context";
 import { OnboardingProvider, useOnboarding } from "@/lib/onboarding-context";
-import { AuthProvider } from "@/lib/auth-context";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -130,11 +130,23 @@ function RootLayoutContent() {
 
 function RootLayoutInner() {
   const { hasCompletedOnboarding } = useOnboarding();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  // Se ainda está carregando, mostrar tela de carregamento
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background">
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <>
       <Stack screenOptions={{ headerShown: false }}>
-        {!hasCompletedOnboarding ? (
+        {!isAuthenticated ? (
+          <Stack.Screen name="auth/login" />
+        ) : !hasCompletedOnboarding ? (
           <Stack.Screen name="onboarding" />
         ) : (
           <>

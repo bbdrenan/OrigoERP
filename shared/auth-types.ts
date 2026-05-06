@@ -52,8 +52,7 @@ export interface AuthState {
   error: string | null;
 }
 
-export interface AuthContextType {
-  state: AuthState;
+export interface AuthContextType extends AuthState {
   login: (credentials: AuthCredentials) => Promise<void>;
   register: (credentials: AuthCredentials & { name: string }) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;

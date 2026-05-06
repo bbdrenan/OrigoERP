@@ -1,17 +1,25 @@
 import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
+import { useAuth } from '@/lib/auth-context';
 
 export default function LoginScreen() {
   const colors = useColors();
   const router = useRouter();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  // Limpar erro quando usuário começa a digitar
+  useEffect(() => {
+    setError('');
+  }, [email, password]);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -19,19 +27,45 @@ export default function LoginScreen() {
       return;
     }
 
-    setIsLoading(true);
+    if (!email.includes('@')) {
+      setError('Email inválido');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Senha deve ter no mínimo 6 caracteres');
+      return;
+    }
+
+    setIsSubmitting(true);
     setError('');
 
     try {
-      // TODO: Integrar com API de autenticação
-      // Por enquanto, permite acesso direto
-      router.replace('/(tabs)');
-    } catch (err) {
-      setError('Erro ao fazer login');
+      await login({
+        email: email.toLowerCase().trim(),
+        password,
+      });
+      // Se chegou aqui, login foi bem-sucedido
+      // O AuthContext vai redirecionar automaticamente
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao fazer login. Verifique suas credenciais.');
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
+
+  const handleForgotPassword = () => {
+    // TODO: Implementar recuperação de senha
+    setError('Funcionalidade em desenvolvimento');
+  };
+
+  const handleRegister = () => {
+    // TODO: Implementar registro
+    setError('Funcionalidade em desenvolvimento');
+  };
+
+  const displayError = error || authError;
+  const isLoading_ = isSubmitting;
 
   return (
     <ScrollView
@@ -42,14 +76,14 @@ export default function LoginScreen() {
       <View className="flex-1 px-6 py-8 justify-center">
         {/* Logo/Header */}
         <View className="items-center mb-8">
-          <Text className="text-4xl font-bold text-reluiz-primary mb-2">ReLuiz</Text>
+          <Text className="text-4xl font-bold text-primary mb-2">ReLuiz</Text>
           <Text className="text-lg text-muted">Seu Negócio na Palma da Mão</Text>
         </View>
 
         {/* Error Message */}
-        {error && (
-          <View className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <Text className="text-sm text-red-700 font-semibold">⚠️ {error}</Text>
+        {displayError && (
+          <View className="bg-error/10 border border-error rounded-lg p-4 mb-6">
+            <Text className="text-sm text-error font-semibold">⚠️ {displayError}</Text>
           </View>
         )}
 
@@ -60,11 +94,12 @@ export default function LoginScreen() {
             placeholder="seu@email.com"
             value={email}
             onChangeText={setEmail}
-            editable={!isLoading}
+            editable={!isLoading_}
             keyboardType="email-address"
             autoCapitalize="none"
+            autoComplete="email"
             className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.muted}
           />
         </View>
 
@@ -76,16 +111,17 @@ export default function LoginScreen() {
               placeholder="••••••••"
               value={password}
               onChangeText={setPassword}
-              editable={!isLoading}
+              editable={!isLoading_}
               secureTextEntry={!showPassword}
+              autoComplete="password"
               className="flex-1 text-foreground"
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.muted}
             />
             <Pressable
               onPress={() => setShowPassword(!showPassword)}
               style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
-              <Text className="text-reluiz-primary font-semibold text-sm">
+              <Text className="text-primary font-semibold text-sm">
                 {showPassword ? 'Ocultar' : 'Mostrar'}
               </Text>
             </Pressable>
@@ -95,14 +131,14 @@ export default function LoginScreen() {
         {/* Login Button */}
         <Pressable
           onPress={handleLogin}
-          disabled={isLoading}
+          disabled={isLoading_}
           style={({ pressed }) => [
-            { opacity: pressed ? 0.8 : 1 },
-            isLoading && { opacity: 0.6 },
+            { opacity: pressed && !isLoading_ ? 0.8 : 1 },
+            isLoading_ && { opacity: 0.6 },
           ]}
-          className="bg-reluiz-primary rounded-lg py-4 flex-row items-center justify-center mb-4"
+          className="bg-primary rounded-lg py-4 flex-row items-center justify-center mb-4"
         >
-          {isLoading ? (
+          {isLoading_ ? (
             <ActivityIndicator color="white" size="small" />
           ) : (
             <Text className="text-white font-bold text-lg">Entrar</Text>
@@ -111,11 +147,12 @@ export default function LoginScreen() {
 
         {/* Forgot Password Link */}
         <Pressable
-          disabled={isLoading}
+          onPress={handleForgotPassword}
+          disabled={isLoading_}
           style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
           className="items-center mb-8"
         >
-          <Text className="text-reluiz-primary font-semibold text-sm">
+          <Text className="text-primary font-semibold text-sm">
             Esqueceu a senha?
           </Text>
         </Pressable>
@@ -131,10 +168,10 @@ export default function LoginScreen() {
         <View className="gap-3 mb-8">
           {/* Google Button */}
           <Pressable
-            disabled={isLoading}
+            disabled={isLoading_}
             style={({ pressed }) => [
-              { opacity: pressed ? 0.8 : 1 },
-              isLoading && { opacity: 0.6 },
+              { opacity: pressed && !isLoading_ ? 0.8 : 1 },
+              isLoading_ && { opacity: 0.6 },
             ]}
             className="border border-border rounded-lg py-3 flex-row items-center justify-center"
           >
@@ -144,10 +181,10 @@ export default function LoginScreen() {
 
           {/* Apple Button */}
           <Pressable
-            disabled={isLoading}
+            disabled={isLoading_}
             style={({ pressed }) => [
-              { opacity: pressed ? 0.8 : 1 },
-              isLoading && { opacity: 0.6 },
+              { opacity: pressed && !isLoading_ ? 0.8 : 1 },
+              isLoading_ && { opacity: 0.6 },
             ]}
             className="border border-border rounded-lg py-3 flex-row items-center justify-center"
           >
@@ -159,8 +196,8 @@ export default function LoginScreen() {
         {/* Register Link */}
         <View className="flex-row items-center justify-center">
           <Text className="text-muted text-sm">Não tem conta? </Text>
-          <Pressable disabled={isLoading} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
-            <Text className="text-reluiz-primary font-bold text-sm">Criar agora</Text>
+          <Pressable onPress={handleRegister} disabled={isLoading_} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
+            <Text className="text-primary font-bold text-sm">Criar agora</Text>
           </Pressable>
         </View>
       </View>

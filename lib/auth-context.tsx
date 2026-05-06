@@ -310,7 +310,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value: AuthContextType = {
-    state,
+    ...state,
     login,
     register,
     loginWithGoogle,
