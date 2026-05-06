@@ -1,13 +1,16 @@
 import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'expo-router';
+import { useRouter, Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
 import { useAuth } from '@/lib/auth-context';
+import { useGoogleAuth, useAppleAuth } from '@/hooks/use-oauth';
 
 export default function LoginScreen() {
   const colors = useColors();
   const router = useRouter();
   const { login } = useAuth();
+  const { login: googleLogin, isLoading: googleLoading, error: googleError } = useGoogleAuth();
+  const { login: appleLogin, isLoading: appleLoading, error: appleError } = useAppleAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -54,18 +57,26 @@ export default function LoginScreen() {
     }
   };
 
-  const handleForgotPassword = () => {
-    // TODO: Implementar recuperação de senha
-    setError('Funcionalidade em desenvolvimento');
+
+
+  const displayError = error || authError || googleError || appleError;
+  const isLoading_ = isSubmitting || googleLoading || appleLoading;
+
+  const handleGoogleLogin = async () => {
+    try {
+      await googleLogin();
+    } catch (err) {
+      // Erro já está em googleError
+    }
   };
 
-  const handleRegister = () => {
-    // TODO: Implementar registro
-    setError('Funcionalidade em desenvolvimento');
+  const handleAppleLogin = async () => {
+    try {
+      await appleLogin();
+    } catch (err) {
+      // Erro já está em appleError
+    }
   };
-
-  const displayError = error || authError;
-  const isLoading_ = isSubmitting;
 
   return (
     <ScrollView
@@ -146,16 +157,17 @@ export default function LoginScreen() {
         </Pressable>
 
         {/* Forgot Password Link */}
-        <Pressable
-          onPress={handleForgotPassword}
-          disabled={isLoading_}
-          style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-          className="items-center mb-8"
-        >
-          <Text className="text-primary font-semibold text-sm">
-            Esqueceu a senha?
-          </Text>
-        </Pressable>
+        <Link href="/auth/forgot-password" asChild>
+          <Pressable
+            disabled={isLoading_}
+            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+            className="items-center mb-8"
+          >
+            <Text className="text-primary font-semibold text-sm">
+              Esqueceu a senha?
+            </Text>
+          </Pressable>
+        </Link>
 
         {/* Divider */}
         <View className="flex-row items-center mb-6">
@@ -168,6 +180,7 @@ export default function LoginScreen() {
         <View className="gap-3 mb-8">
           {/* Google Button */}
           <Pressable
+            onPress={handleGoogleLogin}
             disabled={isLoading_}
             style={({ pressed }) => [
               { opacity: pressed && !isLoading_ ? 0.8 : 1 },
@@ -175,12 +188,19 @@ export default function LoginScreen() {
             ]}
             className="border border-border rounded-lg py-3 flex-row items-center justify-center"
           >
-            <Text className="text-2xl mr-3">🔍</Text>
-            <Text className="text-foreground font-semibold">Entrar com Google</Text>
+            {googleLoading ? (
+              <ActivityIndicator color={colors.foreground} size="small" />
+            ) : (
+              <>
+                <Text className="text-2xl mr-3">🔍</Text>
+                <Text className="text-foreground font-semibold">Entrar com Google</Text>
+              </>
+            )}
           </Pressable>
 
           {/* Apple Button */}
           <Pressable
+            onPress={handleAppleLogin}
             disabled={isLoading_}
             style={({ pressed }) => [
               { opacity: pressed && !isLoading_ ? 0.8 : 1 },
@@ -188,17 +208,25 @@ export default function LoginScreen() {
             ]}
             className="border border-border rounded-lg py-3 flex-row items-center justify-center"
           >
-            <Text className="text-2xl mr-3">🍎</Text>
-            <Text className="text-foreground font-semibold">Entrar com Apple</Text>
+            {appleLoading ? (
+              <ActivityIndicator color={colors.foreground} size="small" />
+            ) : (
+              <>
+                <Text className="text-2xl mr-3">🍎</Text>
+                <Text className="text-foreground font-semibold">Entrar com Apple</Text>
+              </>
+            )}
           </Pressable>
         </View>
 
         {/* Register Link */}
         <View className="flex-row items-center justify-center">
           <Text className="text-muted text-sm">Não tem conta? </Text>
-          <Pressable onPress={handleRegister} disabled={isLoading_} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
-            <Text className="text-primary font-bold text-sm">Criar agora</Text>
-          </Pressable>
+          <Link href="/auth/register" asChild>
+            <Pressable disabled={isLoading_} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
+              <Text className="text-primary font-bold text-sm">Criar agora</Text>
+            </Pressable>
+          </Link>
         </View>
       </View>
     </ScrollView>

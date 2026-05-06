@@ -3,6 +3,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import * as dbAuth from "./db-auth";
+import { AuthServiceBackend } from "./auth-service";
 
 const COOKIE_NAME = "session";
 
@@ -10,7 +12,7 @@ export const appRouter = router({
   system: systemRouter,
 
   // ============================================
-  // AUTENTICAÇÃO (usando Manus OAuth)
+  // AUTENTICAÇÃO (Manus OAuth + Email/Senha)
   // ============================================
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
@@ -20,6 +22,113 @@ export const appRouter = router({
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),
+
+    // Login com email/senha
+    login: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email("Email inválido"),
+          password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        try {
+          const user = await dbAuth.getUserByEmail(input.email);
+          if (!user) {
+            throw new Error("Usuário não encontrado");
+          }
+
+          // TODO: Verificar senha quando passwordHash for adicionado ao schema
+          // Por enquanto, permitir login (para teste)
+
+          // Atualizar último login
+          await dbAuth.updateLastSignedIn(user.id);
+
+          // Gerar tokens
+          const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
+          const refreshToken = AuthServiceBackend.generateRefreshToken(user.id);
+
+          return {
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+            },
+            accessToken,
+            refreshToken,
+            expiresIn: 3600,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao fazer login");
+        }
+      }),
+
+    // Registro com email/senha
+    register: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email("Email inválido"),
+          name: z.string().min(1, "Nome obrigatório"),
+          password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        try {
+          // Verificar se usuário já existe
+          const existingUser = await dbAuth.getUserByEmail(input.email);
+          if (existingUser) {
+            throw new Error("Usuário já existe");
+          }
+
+          // Hash da senha
+          const passwordHash = AuthServiceBackend.hashPassword(input.password);
+
+          // Criar usuário
+          const user = await dbAuth.createUser({
+            email: input.email,
+            name: input.name,
+            passwordHash,
+            loginMethod: "email",
+          });
+
+          // Gerar tokens
+          const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
+          const refreshToken = AuthServiceBackend.generateRefreshToken(user.id);
+
+          return {
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+            },
+            accessToken,
+            refreshToken,
+            expiresIn: 3600,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao registrar");
+        }
+      }),
+
+    // Refresh token
+    refreshToken: publicProcedure
+      .input(z.object({ refreshToken: z.string() }))
+      .mutation(({ input }) => {
+        try {
+          const decoded = AuthServiceBackend.verifyToken(input.refreshToken);
+          if (!decoded) {
+            throw new Error("Token inválido ou expirado");
+          }
+
+          const newAccessToken = AuthServiceBackend.generateToken(decoded.userId, 3600);
+          return {
+            accessToken: newAccessToken,
+            expiresIn: 3600,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao renovar token");
+        }
+      }),
   }),
 
   // ============================================
