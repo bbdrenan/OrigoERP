@@ -5,7 +5,6 @@ import { useColors } from '@/hooks/use-colors';
 import { useState, useMemo } from 'react';
 import { ExpenseCategory, ExpenseFrequency, Expense } from '@/shared/types';
 
-
 const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   [ExpenseCategory.RENT]: 'Aluguel',
   [ExpenseCategory.UTILITIES]: 'Utilidades',
@@ -28,6 +27,16 @@ const FREQUENCY_LABELS: Record<ExpenseFrequency, string> = {
   [ExpenseFrequency.ONE_TIME]: 'Única',
 };
 
+// Categorias de custos fixos apenas
+const FIXED_COST_CATEGORIES = [
+  ExpenseCategory.RENT,
+  ExpenseCategory.SALARIES,
+  ExpenseCategory.INSURANCE,
+  ExpenseCategory.MAINTENANCE,
+  ExpenseCategory.TAXES,
+  ExpenseCategory.UTILITIES,
+];
+
 export default function ExpensesScreen() {
   const colors = useColors();
   const { state, dispatch } = useBusiness();
@@ -35,7 +44,7 @@ export default function ExpensesScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<Expense>>({
     name: '',
-    category: ExpenseCategory.OTHER,
+    category: ExpenseCategory.RENT,
     amount: 0,
     frequency: ExpenseFrequency.MONTHLY,
     description: '',
@@ -43,7 +52,10 @@ export default function ExpensesScreen() {
     dueDay: 1,
   });
 
-  const expenses = state.expenses || [];
+  // Filtrar apenas despesas de custos fixos
+  const expenses = (state.expenses || []).filter((e: Expense) =>
+    FIXED_COST_CATEGORIES.includes(e.category)
+  );
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -52,8 +64,8 @@ export default function ExpensesScreen() {
     }).format(value);
   };
 
-  // Calcular despesas mensais
-  const monthlyExpenses = useMemo(() => {
+  // Calcular custos fixos mensais
+  const fixedCostMonthly = useMemo(() => {
     return expenses
       .filter((e: Expense) => e.isActive)
       .reduce((sum: number, expense: Expense) => {
@@ -79,60 +91,19 @@ export default function ExpensesScreen() {
       }, 0);
   }, [expenses]);
 
-  // Calcular custos fixos (categorias: aluguel, salários, seguros, manutenção, impostos)
-  const fixedCostCategories = [ExpenseCategory.RENT, ExpenseCategory.SALARIES, ExpenseCategory.INSURANCE, ExpenseCategory.MAINTENANCE, ExpenseCategory.TAXES];
-  const fixedCosts = useMemo(() => {
-    return expenses
-      .filter((e: Expense) => e.isActive && fixedCostCategories.includes(e.category))
-      .reduce((sum: number, expense: Expense) => {
-        let monthlyAmount = expense.amount;
-        switch (expense.frequency) {
-          case ExpenseFrequency.DAILY:
-            monthlyAmount = expense.amount * 30;
-            break;
-          case ExpenseFrequency.WEEKLY:
-            monthlyAmount = expense.amount * 4.33;
-            break;
-          case ExpenseFrequency.QUARTERLY:
-            monthlyAmount = expense.amount / 3;
-            break;
-          case ExpenseFrequency.ANNUAL:
-            monthlyAmount = expense.amount / 12;
-            break;
-          case ExpenseFrequency.ONE_TIME:
-            monthlyAmount = 0;
-            break;
-        }
-        return sum + monthlyAmount;
-      }, 0);
-  }, [expenses]);
-
-  // Calcular custos variáveis
-  const variableCosts = useMemo(() => {
-    return monthlyExpenses - fixedCosts;
-  }, [monthlyExpenses, fixedCosts]);
-
   // Agrupar por categoria
   const expensesByCategory = useMemo(() => {
-    const grouped: Record<ExpenseCategory, Expense[]> = {
-      [ExpenseCategory.RENT]: [],
-      [ExpenseCategory.UTILITIES]: [],
-      [ExpenseCategory.SALARIES]: [],
-      [ExpenseCategory.MARKETING]: [],
-      [ExpenseCategory.SUPPLIES]: [],
-      [ExpenseCategory.TRANSPORT]: [],
-      [ExpenseCategory.INSURANCE]: [],
-      [ExpenseCategory.MAINTENANCE]: [],
-      [ExpenseCategory.TAXES]: [],
-      [ExpenseCategory.OTHER]: [],
-    };
+    const grouped: Record<string, Expense[]> = {};
 
     expenses.forEach((expense: Expense) => {
-                  grouped[expense.category as ExpenseCategory].push(expense);
+      const category = expense.category;
+      if (!grouped[category]) {
+        grouped[category] = [];
+      }
+      grouped[category].push(expense);
     });
 
     return Object.entries(grouped)
-      .filter(([_, items]: [string, Expense[]]) => items.length > 0)
       .map(([category, items]: [string, Expense[]]) => ({
         category: category as ExpenseCategory,
         items,
@@ -149,7 +120,7 @@ export default function ExpensesScreen() {
     const newExpense: Expense = {
       id: editingId || `exp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       name: formData.name || '',
-      category: formData.category || ExpenseCategory.OTHER,
+      category: formData.category || ExpenseCategory.RENT,
       amount: formData.amount || 0,
       frequency: formData.frequency || ExpenseFrequency.MONTHLY,
       description: formData.description,
@@ -173,7 +144,7 @@ export default function ExpensesScreen() {
 
     setFormData({
       name: '',
-      category: ExpenseCategory.OTHER,
+      category: ExpenseCategory.RENT,
       amount: 0,
       frequency: ExpenseFrequency.MONTHLY,
       description: '',
@@ -222,67 +193,24 @@ export default function ExpensesScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-2xl font-bold">Despesas & Custos</Text>
+          <Text className="text-white text-2xl font-bold">Custos Fixos Mensais</Text>
           <Text className="text-blue-100 text-sm mt-1">
-            Gerencie seus custos fixos e variáveis
+            Gerencie seus custos fixos: aluguel, salários, utilidades, seguros, manutenção e impostos
           </Text>
         </View>
 
         <View className="flex-1 px-4 py-6 gap-6">
-          {/* Resumo Mensal */}
-          <View className="gap-3">
-            <Text className="text-lg font-bold text-foreground">Resumo Mensal</Text>
-
-            <View className="bg-surface border border-border rounded-lg p-4 gap-3">
-              <View className="flex-row justify-between items-center pb-3 border-b border-border">
-                <View>
-                  <Text className="text-sm text-muted">Total de Despesas</Text>
-                  <Text className="text-xs text-muted mt-1">custos fixos mensalizados</Text>
-                </View>
-                <Text className="text-2xl font-bold text-red-500">
-                  {formatCurrency(monthlyExpenses)}
-                </Text>
-              </View>
-
-              <View className="flex-row justify-between items-center pb-3 border-b border-border">
-                <View>
-                  <Text className="text-sm text-muted">Número de Despesas</Text>
-                  <Text className="text-xs text-muted mt-1">ativas</Text>
-                </View>
-                <Text className="text-2xl font-bold text-foreground">
-                  {expenses.filter((e: Expense) => e.isActive).length}
-                </Text>
-              </View>
-
-              <View className="flex-row justify-between items-center">
-                <View>
-                  <Text className="text-sm text-muted">Maior Despesa</Text>
-                  <Text className="text-xs text-muted mt-1">
-                    {expenses.length > 0
-                        ? CATEGORY_LABELS[expenses.reduce((max: Expense, e: Expense) => (e.amount > max.amount ? e : max), expenses[0] as Expense).category]
-                      : 'N/A'}
-                  </Text>
-                </View>
-                <Text className="text-2xl font-bold text-reluiz-primary">
-                  {expenses.length > 0
-                    ? formatCurrency(Math.max(...expenses.map((e: Expense) => e.amount)))
-                    : 'R$ 0,00'}
-                </Text>
-              </View>
-            </View>
-          </View>
-
           {/* Card Destacado de Custos Fixos */}
           <View className="bg-red-50 border-2 border-red-300 rounded-lg p-4 gap-3">
             <View className="flex-row items-center gap-2 mb-2">
               <Text className="text-2xl">📌</Text>
-              <Text className="text-base font-bold text-red-700">Custos Fixos Mensais</Text>
+              <Text className="text-base font-bold text-red-700">Total de Custos Fixos</Text>
             </View>
-            <Text className="text-3xl font-bold text-red-600">
-              {formatCurrency(fixedCosts)}
+            <Text className="text-4xl font-bold text-red-600">
+              {formatCurrency(fixedCostMonthly)}
             </Text>
             <Text className="text-xs text-red-600 mt-1">
-              Aluguel, Salários, Seguros, Manutenção, Impostos
+              Custo fixo mensal (já convertido para valores mensais)
             </Text>
             <View className="mt-2 pt-2 border-t border-red-200">
               <Text className="text-xs text-red-600">
@@ -291,18 +219,17 @@ export default function ExpensesScreen() {
             </View>
           </View>
 
-          {/* Custos Variáveis */}
-          <View className="bg-yellow-50 border border-yellow-300 rounded-lg p-4 gap-2">
-            <View className="flex-row items-center gap-2">
-              <Text className="text-2xl">📊</Text>
-              <Text className="text-base font-bold text-yellow-700">Custos Variáveis Mensais</Text>
+          {/* Resumo */}
+          <View className="bg-surface border border-border rounded-lg p-4 gap-3">
+            <View className="flex-row justify-between items-center">
+              <View>
+                <Text className="text-sm text-muted">Número de Custos Fixos</Text>
+                <Text className="text-xs text-muted mt-1">ativos</Text>
+              </View>
+              <Text className="text-2xl font-bold text-foreground">
+                {expenses.filter((e: Expense) => e.isActive).length}
+              </Text>
             </View>
-            <Text className="text-2xl font-bold text-yellow-600">
-              {formatCurrency(variableCosts)}
-            </Text>
-            <Text className="text-xs text-yellow-600">
-              Marketing, Suprimentos, Transporte, etc
-            </Text>
           </View>
 
           {/* Botão Adicionar */}
@@ -310,7 +237,7 @@ export default function ExpensesScreen() {
             onPress={() => {
               setFormData({
                 name: '',
-                category: ExpenseCategory.OTHER,
+                category: ExpenseCategory.RENT,
                 amount: 0,
                 frequency: ExpenseFrequency.MONTHLY,
                 description: '',
@@ -323,18 +250,19 @@ export default function ExpensesScreen() {
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
           >
             <View className="bg-reluiz-primary rounded-lg p-4 flex-row items-center justify-center gap-2">
-              <Text className="text-white font-bold text-base">+ Adicionar Despesa</Text>
+              <Text className="text-white font-bold text-base">+ Adicionar Custo Fixo</Text>
             </View>
           </Pressable>
 
-          {/* Despesas por Categoria */}
+          {/* Custos Fixos por Categoria */}
           {expensesByCategory.length > 0 ? (
             <View className="gap-3">
-              <Text className="text-lg font-bold text-foreground">Despesas por Categoria</Text>
+              <Text className="text-lg font-bold text-foreground">Custos por Categoria</Text>
 
               <FlatList
                 data={expensesByCategory}
                 keyExtractor={(item) => item.category as string}
+                scrollEnabled={false}
                 renderItem={({ item }) => (
                   <View className="gap-2 mb-4">
                     <View className="flex-row justify-between items-center">
@@ -407,55 +335,31 @@ export default function ExpensesScreen() {
                     ))}
                   </View>
                 )}
-                scrollEnabled={false}
               />
             </View>
           ) : (
-            <View className="bg-surface border border-border rounded-lg p-6 items-center gap-3">
-              <Text className="text-lg font-semibold text-foreground">
-                Nenhuma despesa registrada
-              </Text>
-              <Text className="text-sm text-muted text-center">
-                Adicione suas despesas fixas para melhor controle financeiro.
+            <View className="items-center justify-center py-8">
+              <Text className="text-muted text-center">
+                Nenhum custo fixo cadastrado ainda.{'\n'}
+                Clique em "Adicionar Custo Fixo" para começar.
               </Text>
             </View>
           )}
-
-          {/* Dicas */}
-          <View className="gap-3 bg-blue-50 rounded-lg p-4 border border-blue-200">
-            <Text className="font-semibold text-foreground">💡 Dicas de Gestão</Text>
-            <View className="gap-2">
-              <Text className="text-sm text-foreground">
-                • Registre todas as despesas fixas para cálculos precisos
-              </Text>
-              <Text className="text-sm text-foreground">
-                • Use a frequência correta para projeções acuradas
-              </Text>
-              <Text className="text-sm text-foreground">
-                • Desative despesas sazonais quando não aplicáveis
-              </Text>
-              <Text className="text-sm text-foreground">
-                • Acompanhe o impacto das despesas na margem de lucro
-              </Text>
-            </View>
-          </View>
-
-          <View className="h-6" />
         </View>
       </ScrollView>
 
       {/* Modal de Adicionar/Editar */}
       <Modal
         visible={showModal}
-        transparent
         animationType="slide"
+        transparent={true}
         onRequestClose={() => setShowModal(false)}
       >
         <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-white rounded-t-3xl p-6 gap-4">
+          <View className="bg-background rounded-t-2xl p-6 gap-4">
             <View className="flex-row justify-between items-center mb-4">
               <Text className="text-xl font-bold text-foreground">
-                {editingId ? 'Editar Despesa' : 'Nova Despesa'}
+                {editingId ? 'Editar Custo Fixo' : 'Adicionar Custo Fixo'}
               </Text>
               <Pressable onPress={() => setShowModal(false)}>
                 <Text className="text-2xl text-muted">✕</Text>
@@ -465,43 +369,39 @@ export default function ExpensesScreen() {
             <ScrollView showsVerticalScrollIndicator={false}>
               {/* Nome */}
               <View className="gap-2 mb-4">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-sm font-semibold text-foreground">Nome da Despesa *</Text>
-                  <Text className="text-xs text-muted">{(formData.name || '').length}/50</Text>
-                </View>
+                <Text className="text-sm font-bold text-foreground">Nome *</Text>
                 <TextInput
-                  placeholder="Ex: Aluguel, Salário, etc"
-                  value={formData.name || ''}
-                  onChangeText={(text) => setFormData({ ...formData, name: text.slice(0, 50) })}
-                  maxLength={50}
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-                  placeholderTextColor="#999"
+                  placeholder="Ex: Aluguel, Salário, Energia"
+                  placeholderTextColor={colors.muted}
+                  value={formData.name}
+                  onChangeText={(text) => setFormData({ ...formData, name: text })}
                 />
               </View>
 
               {/* Categoria */}
               <View className="gap-2 mb-4">
-                <Text className="text-sm font-semibold text-foreground">Categoria</Text>
+                <Text className="text-sm font-bold text-foreground">Categoria *</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="gap-2">
-                  {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                  {FIXED_COST_CATEGORIES.map((cat) => (
                     <Pressable
-                      key={key}
-                      onPress={() => setFormData({ ...formData, category: key as ExpenseCategory })}
+                      key={cat}
+                      onPress={() => setFormData({ ...formData, category: cat })}
                       style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                     >
                       <View
-                        className={`px-3 py-2 rounded-full ${
-                          formData.category === key
-                            ? 'bg-reluiz-primary'
-                            : 'bg-surface border border-border'
+                        className={`px-4 py-2 rounded-full border ${
+                          formData.category === cat
+                            ? 'bg-reluiz-primary border-reluiz-primary'
+                            : 'bg-surface border-border'
                         }`}
                       >
                         <Text
-                          className={`text-xs font-semibold ${
-                            formData.category === key ? 'text-white' : 'text-foreground'
+                          className={`text-sm font-bold ${
+                            formData.category === cat ? 'text-white' : 'text-foreground'
                           }`}
                         >
-                          {label}
+                          {CATEGORY_LABELS[cat]}
                         </Text>
                       </View>
                     </Pressable>
@@ -511,37 +411,39 @@ export default function ExpensesScreen() {
 
               {/* Valor */}
               <View className="gap-2 mb-4">
-                <Text className="text-sm font-semibold text-foreground">Valor (R$) *</Text>
+                <Text className="text-sm font-bold text-foreground">Valor *</Text>
                 <TextInput
-                  placeholder="0,00"
-                  value={formData.amount?.toString() || ''}
-                  onChangeText={(text) => setFormData({ ...formData, amount: parseFloat(text) || 0 })}
-                  keyboardType="decimal-pad"
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-                  placeholderTextColor="#999"
+                  placeholder="0,00"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="decimal-pad"
+                  value={formData.amount?.toString()}
+                  onChangeText={(text) =>
+                    setFormData({ ...formData, amount: parseFloat(text) || 0 })
+                  }
                 />
               </View>
 
               {/* Frequência */}
               <View className="gap-2 mb-4">
-                <Text className="text-sm font-semibold text-foreground">Frequência</Text>
+                <Text className="text-sm font-bold text-foreground">Frequência *</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="gap-2">
-                  {Object.entries(FREQUENCY_LABELS).map(([key, label]) => (
+                  {Object.entries(FREQUENCY_LABELS).map(([freq, label]) => (
                     <Pressable
-                      key={key}
-                      onPress={() => setFormData({ ...formData, frequency: key as ExpenseFrequency })}
+                      key={freq}
+                      onPress={() => setFormData({ ...formData, frequency: freq as ExpenseFrequency })}
                       style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                     >
                       <View
-                        className={`px-3 py-2 rounded-full ${
-                          formData.frequency === key
-                            ? 'bg-reluiz-primary'
-                            : 'bg-surface border border-border'
+                        className={`px-4 py-2 rounded-full border ${
+                          formData.frequency === freq
+                            ? 'bg-reluiz-primary border-reluiz-primary'
+                            : 'bg-surface border-border'
                         }`}
                       >
                         <Text
-                          className={`text-xs font-semibold ${
-                            formData.frequency === key ? 'text-white' : 'text-foreground'
+                          className={`text-sm font-bold ${
+                            formData.frequency === freq ? 'text-white' : 'text-foreground'
                           }`}
                         >
                           {label}
@@ -553,44 +455,41 @@ export default function ExpensesScreen() {
               </View>
 
               {/* Dia de Vencimento */}
-              {formData.frequency === ExpenseFrequency.MONTHLY && (
-                <View className="gap-2 mb-4">
-                  <Text className="text-sm font-semibold text-foreground">Dia do Vencimento</Text>
-                  <TextInput
-                    placeholder="1-31"
-                    value={formData.dueDay?.toString() || ''}
-                    onChangeText={(text) => setFormData({ ...formData, dueDay: parseInt(text) || 1 })}
-                    keyboardType="number-pad"
-                    className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-                    placeholderTextColor="#999"
-                  />
-                </View>
-              )}
-
-                            {/* Descrição */}
               <View className="gap-2 mb-4">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-sm font-semibold text-foreground">Descrição (opcional)</Text>
-                  <Text className="text-xs text-muted">{(formData.description || '').length}/200</Text>
-                </View>
+                <Text className="text-sm font-bold text-foreground">Dia de Vencimento</Text>
                 <TextInput
-                  placeholder="Ex: Aluguel do espaço comercial"
-                  value={formData.description || ''}
-                  onChangeText={(text) => setFormData({ ...formData, description: text.slice(0, 200) })}
-                  maxLength={200}
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-                  placeholderTextColor="#999"
-                  multiline             />
+                  placeholder="1-31"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="number-pad"
+                  value={formData.dueDay?.toString()}
+                  onChangeText={(text) =>
+                    setFormData({ ...formData, dueDay: parseInt(text) || 1 })
+                  }
+                />
+              </View>
+
+              {/* Descrição */}
+              <View className="gap-2 mb-4">
+                <Text className="text-sm font-bold text-foreground">Descrição</Text>
+                <TextInput
+                  className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground h-20"
+                  placeholder="Adicione uma descrição (opcional)"
+                  placeholderTextColor={colors.muted}
+                  multiline
+                  value={formData.description}
+                  onChangeText={(text) => setFormData({ ...formData, description: text })}
+                />
               </View>
 
               {/* Botões */}
-              <View className="flex-row gap-3 mt-6">
+              <View className="gap-3 flex-row">
                 <Pressable
                   onPress={() => setShowModal(false)}
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }, { flex: 1 }]}
                 >
-                  <View className="bg-gray-200 rounded-lg p-3">
-                    <Text className="text-center font-bold text-foreground">Cancelar</Text>
+                  <View className="bg-surface border border-border rounded-lg p-4 items-center">
+                    <Text className="text-foreground font-bold">Cancelar</Text>
                   </View>
                 </Pressable>
 
@@ -598,8 +497,8 @@ export default function ExpensesScreen() {
                   onPress={handleAddExpense}
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }, { flex: 1 }]}
                 >
-                  <View className="bg-reluiz-primary rounded-lg p-3">
-                    <Text className="text-center font-bold text-white">
+                  <View className="bg-reluiz-primary rounded-lg p-4 items-center">
+                    <Text className="text-white font-bold">
                       {editingId ? 'Atualizar' : 'Adicionar'}
                     </Text>
                   </View>
