@@ -32,6 +32,7 @@ export interface OAuthProvider {
   email: string;
   name: string;
   avatar?: string;
+  accessToken: string;
 }
 
 export interface PasswordResetRequest {
@@ -53,7 +54,7 @@ export interface AuthState {
 }
 
 export interface AuthContextType extends AuthState {
-  login: (credentials: AuthCredentials) => Promise<void>;
+  login: (credentials: AuthCredentials | OAuthProvider) => Promise<void>;
   register: (credentials: AuthCredentials & { name: string }) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
   loginWithApple: (identityToken: string) => Promise<void>;

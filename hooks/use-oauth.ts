@@ -1,98 +1,126 @@
 /**
- * OAuth Hook
- * Estrutura para integração com Google e Apple
- * 
- * INSTALAÇÃO NECESSÁRIA:
- * pnpm add expo-auth-session expo-apple-authentication
+ * OAuth Hooks
+ * Integração com Google e Apple usando expo-auth-session
  */
 
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { OAuthProvider } from '@/shared/auth-types';
+import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { Platform } from 'react-native';
 
-interface OAuthCredentials {
-  email: string;
-  name: string;
-  provider: 'google' | 'apple';
-  providerId: string;
-  accessToken: string;
-}
+// Configure o redirect URI
+WebBrowser.maybeCompleteAuthSession();
 
+/**
+ * Google OAuth Hook
+ * Requer configuração de Google OAuth credentials
+ */
 export function useGoogleAuth() {
-  const { login: authLogin } = useAuth();
+  const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const login = useCallback(async () => {
+  // Configurar Google OAuth
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '',
+  });
+
+  const handleGoogleLogin = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
-      // TODO: Implementar com expo-auth-session
-      // const result = await WebBrowser.openAuthSessionAsync(
-      //   `https://accounts.google.com/o/oauth2/v2/auth?...`,
-      //   'reluiz://oauth-callback'
-      // );
-      
-      // if (result.type === 'success') {
-      //   const credentials: OAuthCredentials = {
-      //     email: result.params.email,
-      //     name: result.params.name,
-      //     provider: 'google',
-      //     providerId: result.params.sub,
-      //     accessToken: result.params.access_token,
-      //   };
-      //   await authLogin(credentials);
-      // }
+      const result = await promptAsync();
 
-      throw new Error('Google OAuth não está configurado. Instale: pnpm add expo-auth-session');
+      if (result?.type === 'success') {
+        const { id_token, access_token } = result.params;
+
+        // Decodificar token para obter informações do usuário
+        if (id_token) {
+          const decoded = JSON.parse(
+            Buffer.from(id_token.split('.')[1], 'base64').toString()
+          );
+
+          const credentials: OAuthProvider = {
+            type: 'google',
+            id: decoded.sub,
+            email: decoded.email,
+            name: decoded.name,
+            avatar: decoded.picture,
+            accessToken: access_token || '',
+          };
+
+          await login(credentials);
+        }
+      }
     } catch (err: any) {
       const message = err?.message || 'Erro ao fazer login com Google';
       setError(message);
-      throw err;
     } finally {
       setIsLoading(false);
     }
-  }, [authLogin]);
+  }, [promptAsync, login]);
 
-  return { login, isLoading, error };
+  return { login: handleGoogleLogin, isLoading, error, isReady: !!request };
 }
 
+/**
+ * Apple OAuth Hook
+ * Disponível apenas em iOS
+ */
 export function useAppleAuth() {
-  const { login: authLogin } = useAuth();
+  const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const login = useCallback(async () => {
+  const handleAppleLogin = useCallback(async () => {
+    if (Platform.OS !== 'ios') {
+      setError('Apple Sign In está disponível apenas em iOS');
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
     try {
-      // TODO: Implementar com expo-apple-authentication
-      // const credential = await AppleAuthentication.signInAsync({
-      //   requestedScopes: [
-      //     AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-      //     AppleAuthentication.AppleAuthenticationScope.EMAIL,
-      //   ],
-      // });
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+      });
 
-      // const credentials: OAuthCredentials = {
-      //   email: credential.email || '',
-      //   name: credential.fullName?.givenName || 'Apple User',
-      //   provider: 'apple',
-      //   providerId: credential.user,
-      //   accessToken: credential.identityToken || '',
-      // };
-      // await authLogin(credentials);
+      const credentials: OAuthProvider = {
+        type: 'apple',
+        id: credential.user,
+        email: credential.email || `${credential.user}@appleid.com`,
+        name:
+          credential.fullName?.givenName ||
+          credential.fullName?.familyName ||
+          'Apple User',
+        accessToken: credential.identityToken || '',
+      };
 
-      throw new Error('Apple OAuth não está configurado. Instale: pnpm add expo-apple-authentication');
+      await login(credentials);
     } catch (err: any) {
+      if (err.code === 'ERR_CANCELED') {
+        // Usuário cancelou o login
+        return;
+      }
       const message = err?.message || 'Erro ao fazer login com Apple';
       setError(message);
-      throw err;
     } finally {
       setIsLoading(false);
     }
-  }, [authLogin]);
+  }, [login]);
 
-  return { login, isLoading, error };
+  return {
+    login: handleAppleLogin,
+    isLoading,
+    error,
+    isAvailable: Platform.OS === 'ios',
+  };
 }

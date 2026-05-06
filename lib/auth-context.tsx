@@ -7,6 +7,7 @@ import {
   AuthCredentials,
   AuthError,
   User,
+  OAuthProvider,
 } from '@/shared/auth-types';
 
 const STORAGE_KEYS = {
@@ -148,12 +149,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     saveTokens();
   }, [state.accessToken, state.refreshToken, state.user]);
 
-  const login = useCallback(async (credentials: AuthCredentials) => {
+  const login = useCallback(async (credentials: AuthCredentials | OAuthProvider) => {
     dispatch({ type: 'SET_LOADING', payload: true });
     dispatch({ type: 'SET_ERROR', payload: null });
 
     try {
-      const response = await authService.login(credentials);
+      // Se for OAuth
+      if ('type' in credentials && credentials.type) {
+        const user: User = {
+          id: credentials.id,
+          email: credentials.email,
+          name: credentials.name,
+          avatar: credentials.avatar,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+        dispatch({
+          type: 'LOGIN_SUCCESS',
+          payload: {
+            user,
+            accessToken: credentials.accessToken,
+            refreshToken: credentials.accessToken,
+          },
+        });
+        return;
+      }
+      // Se for email/senha
+      const response = await authService.login(credentials as AuthCredentials);
       dispatch({
         type: 'LOGIN_SUCCESS',
         payload: {
