@@ -45,7 +45,7 @@ export async function getUserById(id: number): Promise<User | null> {
 export async function createUser(data: {
   email: string;
   name: string;
-  passwordHash: string;
+  passwordHash: string | null;
   loginMethod: string;
 }): Promise<User> {
   const db = await getDb();

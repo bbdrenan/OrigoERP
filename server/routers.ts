@@ -129,6 +129,98 @@ export const appRouter = router({
           throw new Error(error instanceof Error ? error.message : "Erro ao renovar token");
         }
       }),
+
+    // OAuth com Google
+    googleAuth: publicProcedure
+      .input(
+        z.object({
+          idToken: z.string(),
+          email: z.string().email(),
+          name: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        try {
+          // Verificar ou criar usuário
+          let user = await dbAuth.getUserByEmail(input.email);
+          if (!user) {
+            user = await dbAuth.createUser({
+              email: input.email,
+              name: input.name,
+              passwordHash: null,
+              loginMethod: "google",
+            });
+          }
+
+          // Atualizar último login
+          await dbAuth.updateLastSignedIn(user.id);
+
+          // Gerar tokens
+          const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
+          const refreshToken = AuthServiceBackend.generateRefreshToken(user.id);
+
+          return {
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+            },
+            accessToken,
+            refreshToken,
+            expiresIn: 3600,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao autenticar com Google");
+        }
+      }),
+
+    // OAuth com Apple
+    appleAuth: publicProcedure
+      .input(
+        z.object({
+          identityToken: z.string(),
+          email: z.string().email().optional(),
+          name: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        try {
+          // Se não tiver email, usar um email temporário
+          const email = input.email || `apple-${Date.now()}@reluiz.app`;
+          const name = input.name || "Usuário Apple";
+
+          // Verificar ou criar usuário
+          let user = await dbAuth.getUserByEmail(email);
+          if (!user) {
+            user = await dbAuth.createUser({
+              email,
+              name,
+              passwordHash: null,
+              loginMethod: "apple",
+            });
+          }
+
+          // Atualizar último login
+          await dbAuth.updateLastSignedIn(user.id);
+
+          // Gerar tokens
+          const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
+          const refreshToken = AuthServiceBackend.generateRefreshToken(user.id);
+
+          return {
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+            },
+            accessToken,
+            refreshToken,
+            expiresIn: 3600,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao autenticar com Apple");
+        }
+      }),
   }),
 
   // ============================================
