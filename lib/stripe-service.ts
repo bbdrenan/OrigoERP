@@ -1,4 +1,3 @@
-import Stripe from 'stripe';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
@@ -93,13 +92,15 @@ export const PLANS: Record<PlanType, Plan> = {
 
 /**
  * Inicializar cliente Stripe (backend)
+ * 
+ * NOTA: Esta funcao deve ser usada apenas no backend (Node.js)
+ * nao no frontend (React Native)
  */
-export function initializeStripe(): Stripe {
-  const secretKey = process.env.STRIPE_SECRET_KEY;
-  if (!secretKey) {
-    throw new Error('STRIPE_SECRET_KEY nao configurada');
-  }
-  return new Stripe(secretKey);
+export function initializeStripe(): any {
+  throw new Error(
+    'Stripe deve ser inicializado apenas no backend. ' +
+    'Use a API do servidor para processar pagamentos.'
+  );
 }
 
 /**

@@ -1,4 +1,3 @@
-import Stripe from 'stripe';
 import { Request, Response } from 'express';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -11,9 +10,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * - Ativar assinaturas
  * - Cancelar assinaturas
  * - Atualizar status de pagamento
+ * 
+ * NOTA: Este arquivo sera implementado quando Stripe for instalado no backend
  */
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
+const stripe = null; // Sera inicializado quando Stripe estiver disponivel
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 
@@ -23,10 +24,13 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 export async function handleStripeWebhook(req: Request, res: Response) {
   const sig = req.headers['stripe-signature'] as string;
 
-  let event: Stripe.Event;
+  let event: any;
 
   try {
-    event = stripe.webhooks.constructEvent(
+    if (!stripe) {
+      return res.status(500).json({ error: 'Stripe nao configurado' });
+    }
+    event = (stripe as any).webhooks.constructEvent(
       req.body,
       sig,
       webhookSecret
@@ -40,27 +44,27 @@ export async function handleStripeWebhook(req: Request, res: Response) {
 
   switch (event.type) {
     case 'checkout.session.completed':
-      await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session);
+      await handleCheckoutSessionCompleted(event.data.object as any);
       break;
 
     case 'customer.subscription.created':
-      await handleSubscriptionCreated(event.data.object as Stripe.Subscription);
+      await handleSubscriptionCreated(event.data.object as any);
       break;
 
     case 'customer.subscription.updated':
-      await handleSubscriptionUpdated(event.data.object as Stripe.Subscription);
+      await handleSubscriptionUpdated(event.data.object as any);
       break;
 
     case 'customer.subscription.deleted':
-      await handleSubscriptionDeleted(event.data.object as Stripe.Subscription);
+      await handleSubscriptionDeleted(event.data.object as any);
       break;
 
     case 'invoice.payment_succeeded':
-      await handleInvoicePaymentSucceeded(event.data.object as Stripe.Invoice);
+      await handleInvoicePaymentSucceeded(event.data.object as any);
       break;
 
     case 'invoice.payment_failed':
-      await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
+      await handleInvoicePaymentFailed(event.data.object as any);
       break;
 
     default:
@@ -73,7 +77,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
 /**
  * Sessao de checkout completada
  */
-async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
+async function handleCheckoutSessionCompleted(session: any) {
   try {
     const userId = session.metadata?.userId;
     const planId = session.metadata?.plan;
@@ -98,7 +102,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
 /**
  * Assinatura criada
  */
-async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
+async function handleSubscriptionCreated(subscription: any) {
   try {
     const userId = subscription.metadata?.userId;
     const planId = subscription.metadata?.plan;
@@ -115,7 +119,7 @@ async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
 /**
  * Assinatura atualizada
  */
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
+async function handleSubscriptionUpdated(subscription: any) {
   try {
     const userId = subscription.metadata?.userId;
     const status = subscription.status;
@@ -132,7 +136,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
 /**
  * Assinatura deletada/cancelada
  */
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
+async function handleSubscriptionDeleted(subscription: any) {
   try {
     const userId = subscription.metadata?.userId;
 
