@@ -1,18 +1,33 @@
 /**
  * OAuth Hooks
- * Integração com Google e Apple usando expo-auth-session
+ * Integração com Google e Apple usando expo-auth-session (apenas mobile)
+ * Web usa fluxo OAuth padrão
  */
 
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { OAuthProvider } from '@/shared/auth-types';
-import * as WebBrowser from 'expo-web-browser';
-import * as Google from 'expo-auth-session/providers/google';
-import * as AppleAuthentication from 'expo-apple-authentication';
 import { Platform } from 'react-native';
 
-// Configure o redirect URI
-WebBrowser.maybeCompleteAuthSession();
+// Apenas importar módulos nativos em ambiente mobile
+let Google: any = null;
+let AppleAuthentication: any = null;
+let WebBrowser: any = null;
+
+if (Platform.OS !== 'web') {
+  try {
+    WebBrowser = require('expo-web-browser');
+    Google = require('expo-auth-session/providers/google');
+    AppleAuthentication = require('expo-apple-authentication');
+    
+    // Configure o redirect URI apenas em mobile
+    if (WebBrowser?.maybeCompleteAuthSession) {
+      WebBrowser.maybeCompleteAuthSession();
+    }
+  } catch (error) {
+    console.warn('[OAuth] Módulos nativos não disponíveis:', error);
+  }
+}
 
 /**
  * Google OAuth Hook
@@ -23,12 +38,25 @@ export function useGoogleAuth() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Configurar Google OAuth
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '',
-  });
+  // Configurar Google OAuth apenas em mobile
+  const [request, response, promptAsync] = Platform.OS !== 'web' && Google?.useAuthRequest
+    ? Google.useAuthRequest({
+        clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '',
+      })
+    : [null, null, null];
 
   const handleGoogleLogin = useCallback(async () => {
+    // Em web, mostrar mensagem
+    if (Platform.OS === 'web') {
+      setError('Login com Google não está disponível em web. Use email e senha.');
+      return;
+    }
+
+    if (!promptAsync) {
+      setError('Google OAuth não configurado');
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
@@ -55,21 +83,30 @@ export function useGoogleAuth() {
 
           await login(credentials);
         }
+      } else if (result?.type === 'cancel') {
+        setError('Login cancelado');
+      } else {
+        setError('Erro ao fazer login com Google');
       }
     } catch (err: any) {
-      const message = err?.message || 'Erro ao fazer login com Google';
-      setError(message);
+      setError(err?.message || 'Erro ao fazer login com Google');
+      console.error('[OAuth] Google login error:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [promptAsync, login]);
+  }, [login, promptAsync]);
 
-  return { login: handleGoogleLogin, isLoading, error, isReady: !!request };
+  return {
+    login: handleGoogleLogin,
+    isLoading,
+    error,
+    isAvailable: Platform.OS !== 'web',
+  };
 }
 
 /**
  * Apple OAuth Hook
- * Disponível apenas em iOS
+ * Apenas disponível em iOS
  */
 export function useAppleAuth() {
   const { login } = useAuth();
@@ -77,8 +114,14 @@ export function useAppleAuth() {
   const [error, setError] = useState<string | null>(null);
 
   const handleAppleLogin = useCallback(async () => {
-    if (Platform.OS !== 'ios') {
-      setError('Apple Sign In está disponível apenas em iOS');
+    // Em web ou Android, mostrar mensagem
+    if (Platform.OS === 'web' || Platform.OS === 'android') {
+      setError('Login com Apple não está disponível nesta plataforma. Use email e senha.');
+      return;
+    }
+
+    if (!AppleAuthentication) {
+      setError('Apple Authentication não disponível');
       return;
     }
 
@@ -96,22 +139,21 @@ export function useAppleAuth() {
       const credentials: OAuthProvider = {
         type: 'apple',
         id: credential.user,
-        email: credential.email || `${credential.user}@appleid.com`,
-        name:
-          credential.fullName?.givenName ||
-          credential.fullName?.familyName ||
-          'Apple User',
+        email: credential.email || '',
+        name: credential.fullName
+          ? `${credential.fullName.givenName || ''} ${credential.fullName.familyName || ''}`.trim()
+          : 'Apple User',
         accessToken: credential.identityToken || '',
       };
 
       await login(credentials);
     } catch (err: any) {
       if (err.code === 'ERR_CANCELED') {
-        // Usuário cancelou o login
-        return;
+        setError('Login cancelado');
+      } else {
+        setError(err?.message || 'Erro ao fazer login com Apple');
       }
-      const message = err?.message || 'Erro ao fazer login com Apple';
-      setError(message);
+      console.error('[OAuth] Apple login error:', err);
     } finally {
       setIsLoading(false);
     }
