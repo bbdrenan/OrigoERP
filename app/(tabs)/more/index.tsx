@@ -101,6 +101,14 @@ export default function MoreScreen() {
       color: '#06B6D4',
       route: '/(tabs)/more/help',
     },
+    {
+      id: 'pricing',
+      title: 'Planos e Preços',
+      description: 'Escolha o plano ideal para seu negócio',
+      icon: 'creditcard.fill',
+      color: '#EC4899',
+      route: '/(tabs)/pricing',
+    },
   ];
 
   return (
