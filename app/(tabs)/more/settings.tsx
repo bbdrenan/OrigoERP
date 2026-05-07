@@ -7,6 +7,7 @@ import { useColors } from '@/hooks/use-colors';
 import { useCloudBackup } from '@/hooks/use-cloud-backup';
 import { useState, useEffect } from 'react';
 import { BusinessSize } from '@/shared/types';
+import { getUserPlan, cancelSubscription, hasActivePlan, PLANS } from '@/lib/stripe-service';
 
 export default function SettingsScreen() {
   const colors = useColors();
@@ -24,9 +25,27 @@ export default function SettingsScreen() {
   const [currency, setCurrency] = useState(state.config?.currency || 'BRL');
   const [isEditing, setIsEditing] = useState(false);
 
+  // Assinatura Stripe
+  const [userPlan, setUserPlan] = useState<string | null>(null);
+  const [hasActive, setHasActive] = useState(false);
+  const [isCanceling, setIsCanceling] = useState(false);
+
   useEffect(() => {
     loadLastBackupTime();
+    loadUserSubscription();
   }, []);
+
+  const loadUserSubscription = async () => {
+    try {
+      const userId = 'user-123';
+      const plan = await getUserPlan(userId);
+      const active = await hasActivePlan(userId);
+      setUserPlan(plan);
+      setHasActive(active);
+    } catch (error) {
+      console.error('Erro ao carregar assinatura:', error);
+    }
+  };
 
   const loadLastBackupTime = async () => {
     const lastBackup = await getLastBackupTime();
@@ -81,7 +100,7 @@ export default function SettingsScreen() {
   const handleResetData = () => {
     Alert.alert(
       'Resetar Dados',
-      'Tem certeza que deseja resetar todos os dados? Esta ação não pode ser desfeita.',
+      'Tem certeza que deseja resetar todos os dados? Esta acao nao pode ser desfeita.',
       [
         { text: 'Cancelar', onPress: () => {} },
         {
@@ -89,6 +108,37 @@ export default function SettingsScreen() {
           onPress: () => {
             dispatch({ type: 'RESET' });
             Alert.alert('Sucesso', 'Todos os dados foram resetados');
+          },
+          style: 'destructive',
+        },
+      ]
+    );
+  };
+
+  const handleCancelSubscription = () => {
+    Alert.alert(
+      'Cancelar Assinatura',
+      'Tem certeza que deseja cancelar sua assinatura? Voce perdera acesso aos recursos premium.',
+      [
+        { text: 'Manter', onPress: () => {} },
+        {
+          text: 'Cancelar Assinatura',
+          onPress: async () => {
+            setIsCanceling(true);
+            try {
+              const userId = 'user-123';
+              const success = await cancelSubscription(userId);
+              if (success) {
+                Alert.alert('Sucesso', 'Sua assinatura foi cancelada');
+                await loadUserSubscription();
+              } else {
+                Alert.alert('Erro', 'Falha ao cancelar assinatura');
+              }
+            } catch (error) {
+              Alert.alert('Erro', 'Erro ao cancelar assinatura');
+            } finally {
+              setIsCanceling(false);
+            }
           },
           style: 'destructive',
         },
@@ -250,6 +300,48 @@ export default function SettingsScreen() {
               />
             </View>
           </View>
+
+          {/* Seção: Assinatura */}
+          {hasActive && userPlan && (
+            <View className="gap-3">
+              <Text className="text-lg font-bold text-foreground">Sua Assinatura</Text>
+
+              <View className="bg-gradient-to-r from-reluiz-primary to-blue-600 rounded-2xl p-6 gap-4">
+                <View>
+                  <Text className="text-sm font-semibold text-white opacity-90">Plano Ativo</Text>
+                  <Text className="text-3xl font-bold text-white mt-1">
+                    {userPlan ? ((PLANS as any)[userPlan]?.name || userPlan) : 'Sem Plano'}
+                  </Text>
+                </View>
+
+                <View className="border-t border-white border-opacity-20 pt-4">
+                  <View className="flex-row justify-between mb-3">
+                    <Text className="text-white opacity-90">Proxima Renovacao</Text>
+                    <Text className="text-white font-semibold">
+                      {new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR')}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between">
+                    <Text className="text-white opacity-90">Valor Mensal</Text>
+                    <Text className="text-white font-semibold">
+                      R$ {userPlan ? (((PLANS as any)[userPlan]?.price || 0) / 100).toFixed(2) : '0.00'}
+                    </Text>
+                  </View>
+                </View>
+
+                <Pressable
+                  onPress={handleCancelSubscription}
+                  disabled={isCanceling}
+                  style={({ pressed }) => [{ opacity: pressed && !isCanceling ? 0.8 : 1 }]}
+                  className="bg-white bg-opacity-20 rounded-lg py-3 mt-2"
+                >
+                  <Text className="text-white text-center font-semibold">
+                    {isCanceling ? 'Cancelando...' : 'Cancelar Assinatura'}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
 
           {/* Seção: Backup & Sincronização */}
           <View className="gap-3">
