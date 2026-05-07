@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createBackup, isBackupConfigured } from './backup-service';
+import { createBackup } from './backup-service';
 
 /**
  * Agendador de Backup Automatico
@@ -35,7 +35,9 @@ let backupInterval: ReturnType<typeof setInterval> | null = null;
  */
 export async function initializeBackupScheduler(userId: string): Promise<void> {
   try {
-    if (!isBackupConfigured()) {
+    // Verificar se backup está configurado
+    const endpoint = process.env.EXPO_PUBLIC_SPACES_ENDPOINT;
+    if (!endpoint) {
       console.warn('Backup nao configurado. Configure as variaveis de ambiente.');
       return;
     }
