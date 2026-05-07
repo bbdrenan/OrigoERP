@@ -5,6 +5,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useDemoMode } from '@/hooks/use-demo-mode';
+import { AnimatedSlide, AnimatedFadeIn, AnimatedScale, AnimatedProgressBar } from '@/components/animated-slide';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
 
@@ -71,7 +73,7 @@ export default function OnboardingScreen() {
   };
 
   const step = steps[currentStep];
-  const progress = ((currentStep + 1) / steps.length) * 100;
+  const progress = (currentStep + 1) / steps.length;
 
   return (
     <ScreenContainer className="p-0 bg-gradient-to-b from-blue-50 to-white">
@@ -80,45 +82,52 @@ export default function OnboardingScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className="flex-1 px-6 py-8 items-center justify-center gap-8">
-          {/* Barra de Progresso */}
-          <View className="w-full gap-2">
-            <View className="flex-row gap-2">
-              {steps.map((_, idx) => (
-                <View
-                  key={idx}
-                  className="flex-1 h-1 rounded-full"
-                  style={{
-                    backgroundColor: idx <= currentStep ? '#3B82F6' : '#E5E7EB',
-                  }}
-                />
-              ))}
-            </View>
-            <Text className="text-xs text-muted text-center">
-              Passo {currentStep + 1} de {steps.length}
-            </Text>
-          </View>
-
-          {/* Conteúdo */}
-          <View className="items-center gap-6">
-            <View
-              className="w-24 h-24 rounded-full items-center justify-center"
-              style={{ backgroundColor: step.color + '20' }}
-            >
-              <Text className="text-5xl">{step.icon}</Text>
-            </View>
-
-            <View className="gap-3 items-center">
-              <Text className="text-3xl font-bold text-foreground text-center">
-                {step.title}
+          {/* Barra de Progresso Animada */}
+          <AnimatedFadeIn duration={300}>
+            <View className="w-full gap-2">
+              <AnimatedProgressBar progress={progress} duration={400} />
+              <Text className="text-xs text-muted text-center">
+                Passo {currentStep + 1} de {steps.length}
               </Text>
+            </View>
+          </AnimatedFadeIn>
+
+          {/* Conteúdo com Animação de Slide */}
+          <AnimatedSlide
+            isActive={true}
+            direction={currentStep > 0 ? 'left' : 'right'}
+            duration={400}
+            className="items-center gap-6"
+          >
+            {/* Ícone com Animação de Escala */}
+            <AnimatedScale isActive={true} duration={500}>
+              <View
+                className="w-24 h-24 rounded-full items-center justify-center"
+                style={{ backgroundColor: step.color + '20' }}
+              >
+                <Text className="text-5xl">{step.icon}</Text>
+              </View>
+            </AnimatedScale>
+
+            {/* Título com Fade-in */}
+            <AnimatedFadeIn delay={100} duration={400}>
+              <View className="gap-3 items-center">
+                <Text className="text-3xl font-bold text-foreground text-center">
+                  {step.title}
+                </Text>
+              </View>
+            </AnimatedFadeIn>
+
+            {/* Descrição com Fade-in */}
+            <AnimatedFadeIn delay={200} duration={400}>
               <Text className="text-base text-muted text-center leading-relaxed">
                 {step.description}
               </Text>
-            </View>
-          </View>
+            </AnimatedFadeIn>
+          </AnimatedSlide>
 
-          {/* Botões */}
-          <View className="w-full gap-3 mt-8">
+          {/* Botões com Animação de Fade-in */}
+          <AnimatedFadeIn delay={300} duration={400} className="w-full gap-3 mt-8">
             <Pressable
               onPress={handleNext}
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
@@ -130,15 +139,20 @@ export default function OnboardingScreen() {
             </Pressable>
 
             {currentStep > 0 && (
-              <Pressable
-                onPress={handlePrev}
-                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                className="bg-surface border border-border rounded-lg py-4 items-center"
+              <Animated.View
+                entering={FadeIn.duration(300)}
+                exiting={FadeOut.duration(300)}
               >
-                <Text className="text-foreground font-bold text-lg">
-                  Voltar
-                </Text>
-              </Pressable>
+                <Pressable
+                  onPress={handlePrev}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+                  className="bg-surface border border-border rounded-lg py-4 items-center"
+                >
+                  <Text className="text-foreground font-bold text-lg">
+                    Voltar
+                  </Text>
+                </Pressable>
+              </Animated.View>
             )}
 
             <Pressable
@@ -159,7 +173,7 @@ export default function OnboardingScreen() {
                 Começar Vazio
               </Text>
             </Pressable>
-          </View>
+          </AnimatedFadeIn>
         </View>
       </ScrollView>
     </ScreenContainer>
