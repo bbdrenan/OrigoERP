@@ -56,14 +56,12 @@ export function useNotifications() {
   useEffect(() => {
     registerForPushNotifications();
 
-    // @ts-ignore
-    notificationListener.current = Notifications.addNotificationReceivedListener(() => {
-      console.log('[Notifications] Notificação recebida');
+    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
+      console.log('[Notifications] Notificação recebida:', notification);
     });
 
-    // @ts-ignore
-    responseListener.current = Notifications.addNotificationResponseReceivedListener(() => {
-      console.log('[Notifications] Resposta da notificação');
+    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
+      console.log('[Notifications] Resposta da notificação:', response);
     });
 
     return () => {

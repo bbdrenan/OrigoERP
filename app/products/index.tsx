@@ -1,5 +1,5 @@
-import { ScrollView, View, Text, TouchableOpacity, TextInput, FlatList, Alert } from 'react-native';
-import { useState } from 'react';
+import { ScrollView, View, Text, TouchableOpacity, TextInput, FlatList, Alert, Pressable } from 'react-native';
+import { useState, useMemo } from 'react';
 import { ScreenContainer } from '@/components/screen-container';
 import { useColors } from '@/hooks/use-colors';
 import { useProducts, type Product } from '@/hooks/use-products';
@@ -11,8 +11,17 @@ export default function ProductsScreen() {
   const colors = useColors();
   const { products, loading, error, addProduct, updateProduct, deleteProduct } = useProducts();
   const [showForm, setShowForm] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filters, setFilters] = useState({
+    category: '',
+    minPrice: '',
+    maxPrice: '',
+    minQuantity: '',
+    maxQuantity: '',
+  });
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -22,6 +31,37 @@ export default function ProductsScreen() {
     category: '',
     sku: '',
   });
+
+  // Filter and search products
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) => {
+      // Search by name or SKU
+      const searchMatch =
+        searchQuery === '' ||
+        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.sku.toLowerCase().includes(searchQuery.toLowerCase());
+
+      // Filter by category
+      const categoryMatch = filters.category === '' || product.category === filters.category;
+
+      // Filter by price range
+      const minPrice = filters.minPrice === '' ? 0 : parseFloat(filters.minPrice);
+      const maxPrice = filters.maxPrice === '' ? Infinity : parseFloat(filters.maxPrice);
+      const priceMatch = product.price >= minPrice && product.price <= maxPrice;
+
+      // Filter by quantity range
+      const minQty = filters.minQuantity === '' ? 0 : parseInt(filters.minQuantity);
+      const maxQty = filters.maxQuantity === '' ? Infinity : parseInt(filters.maxQuantity);
+      const quantityMatch = product.quantity >= minQty && product.quantity <= maxQty;
+
+      return searchMatch && categoryMatch && priceMatch && quantityMatch;
+    });
+  }, [products, searchQuery, filters]);
+
+  // Get unique categories
+  const categories = useMemo(() => {
+    return Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+  }, [products]);
 
   const handleAddProduct = async () => {
     if (!formData.name || !formData.price || !formData.cost) {
@@ -69,6 +109,17 @@ export default function ProductsScreen() {
         },
       },
     ]);
+  };
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setFilters({
+      category: '',
+      minPrice: '',
+      maxPrice: '',
+      minQuantity: '',
+      maxQuantity: '',
+    });
   };
 
   const renderProduct = ({ item }: { item: Product }) => (
@@ -129,6 +180,147 @@ export default function ProductsScreen() {
             <Text className="text-white font-semibold">{showForm ? 'Cancelar' : 'Adicionar'}</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Search Bar */}
+        <View className="mb-4">
+          <TextInput
+            placeholder="Buscar por nome ou SKU..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            className="bg-surface border border-border rounded-lg px-3 py-3 text-foreground"
+            placeholderTextColor={colors.muted}
+          />
+        </View>
+
+        {/* Filter Toggle */}
+        <View className="flex-row gap-2 mb-4">
+          <Pressable
+            onPress={() => setShowFilters(!showFilters)}
+            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+          >
+            <View className="bg-surface border border-border rounded-lg px-4 py-2 flex-row items-center gap-2">
+              <Text className="text-foreground font-semibold">🔍 Filtros</Text>
+              {(searchQuery || Object.values(filters).some((v) => v !== '')) && (
+                <View className="bg-primary rounded-full w-5 h-5 items-center justify-center">
+                  <Text className="text-white text-xs font-bold">!</Text>
+                </View>
+              )}
+            </View>
+          </Pressable>
+          {(searchQuery || Object.values(filters).some((v) => v !== '')) && (
+            <Pressable
+              onPress={handleClearFilters}
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+            >
+              <View className="bg-error rounded-lg px-4 py-2">
+                <Text className="text-white font-semibold">Limpar</Text>
+              </View>
+            </Pressable>
+          )}
+        </View>
+
+        {/* Advanced Filters */}
+        {showFilters && (
+          <View className="bg-surface rounded-lg p-4 mb-6 border border-border">
+            <Text className="text-lg font-bold text-foreground mb-4">Filtros Avançados</Text>
+
+            {/* Category Filter */}
+            <View className="mb-4">
+              <Text className="text-sm font-semibold text-foreground mb-2">Categoria</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                className="flex-row gap-2"
+              >
+                <Pressable
+                  onPress={() => setFilters({ ...filters, category: '' })}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                >
+                  <View
+                    className={`px-3 py-2 rounded-lg ${
+                      filters.category === '' ? 'bg-primary' : 'bg-background border border-border'
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm font-semibold ${
+                        filters.category === '' ? 'text-white' : 'text-foreground'
+                      }`}
+                    >
+                      Todas
+                    </Text>
+                  </View>
+                </Pressable>
+                {categories.map((cat) => (
+                  <Pressable
+                    key={cat}
+                    onPress={() => setFilters({ ...filters, category: cat })}
+                    style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                  >
+                    <View
+                      className={`px-3 py-2 rounded-lg ${
+                        filters.category === cat ? 'bg-primary' : 'bg-background border border-border'
+                      }`}
+                    >
+                      <Text
+                        className={`text-sm font-semibold ${
+                          filters.category === cat ? 'text-white' : 'text-foreground'
+                        }`}
+                      >
+                        {cat}
+                      </Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+
+            {/* Price Range Filter */}
+            <View className="mb-4">
+              <Text className="text-sm font-semibold text-foreground mb-2">Faixa de Preço (R$)</Text>
+              <View className="flex-row gap-2">
+                <TextInput
+                  placeholder="Min"
+                  value={filters.minPrice}
+                  onChangeText={(text) => setFilters({ ...filters, minPrice: text })}
+                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-foreground"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="decimal-pad"
+                />
+                <TextInput
+                  placeholder="Max"
+                  value={filters.maxPrice}
+                  onChangeText={(text) => setFilters({ ...filters, maxPrice: text })}
+                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-foreground"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="decimal-pad"
+                />
+              </View>
+            </View>
+
+            {/* Quantity Range Filter */}
+            <View className="mb-4">
+              <Text className="text-sm font-semibold text-foreground mb-2">Faixa de Estoque</Text>
+              <View className="flex-row gap-2">
+                <TextInput
+                  placeholder="Min"
+                  value={filters.minQuantity}
+                  onChangeText={(text) => setFilters({ ...filters, minQuantity: text })}
+                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-foreground"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="number-pad"
+                />
+                <TextInput
+                  placeholder="Max"
+                  value={filters.maxQuantity}
+                  onChangeText={(text) => setFilters({ ...filters, maxQuantity: text })}
+                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-foreground"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="number-pad"
+                />
+              </View>
+            </View>
+          </View>
+        )}
 
         {showForm && (
           <View className="bg-surface rounded-lg p-4 mb-6 border border-border">
@@ -216,13 +408,22 @@ export default function ProductsScreen() {
           <View className="flex-1 justify-center items-center py-8">
             <Text className="text-muted text-center">Nenhum produto cadastrado</Text>
           </View>
+        ) : filteredProducts.length === 0 ? (
+          <View className="flex-1 justify-center items-center py-8">
+            <Text className="text-muted text-center">Nenhum produto encontrado com os filtros aplicados</Text>
+          </View>
         ) : (
-          <FlatList
-            data={products}
-            renderItem={renderProduct}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-          />
+          <View>
+            <Text className="text-sm text-muted mb-3">
+              {filteredProducts.length} de {products.length} produtos
+            </Text>
+            <FlatList
+              data={filteredProducts}
+              renderItem={renderProduct}
+              keyExtractor={(item) => item.id}
+              scrollEnabled={false}
+            />
+          </View>
         )}
       </ScrollView>
     </ScreenContainer>

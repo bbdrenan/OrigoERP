@@ -13,18 +13,14 @@ import type { Database } from './database.types';
  * const { data, error } = await supabase.from('products').select();
  */
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://xdjtklhqiubyosyihpcn.supabase.co';
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkanRrbGhxaXVieW9zeWlocGNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgyNDE3NTIsImV4cCI6MjA5MzgxNzc1Mn0.UBlSn8Fu1Cb2EyQSucfbnvBumwN_oF0v9Zo8j6U-GTo';
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  if (process.env.NODE_ENV === 'test') {
-    console.warn('⚠️  Usando valores padrão de Supabase para testes');
-  } else {
-    throw new Error(
-      'Variáveis de ambiente Supabase não configuradas. ' +
-      'Verifique EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY em .env.local'
-    );
-  }
+  throw new Error(
+    'Variáveis de ambiente Supabase não configuradas. ' +
+    'Verifique EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY em .env.local'
+  );
 }
 
 export const supabase = createClient<Database>(
