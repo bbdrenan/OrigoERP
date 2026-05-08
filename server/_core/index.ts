@@ -7,6 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+import { handleStripeWebhook } from "../stripe-webhook-handler";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -51,6 +52,9 @@ async function startServer() {
     }
     next();
   });
+
+  // Webhook do Stripe (deve vir ANTES do middleware JSON)
+  app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), handleStripeWebhook);
 
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));

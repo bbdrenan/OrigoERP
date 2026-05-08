@@ -1,17 +1,38 @@
-import { ScrollView, Text, View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
+import { CheckoutModal } from '@/components/checkout-modal';
 import { useColors } from '@/hooks/use-colors';
-import { useRouter } from 'expo-router';
-import { PLANS, type PlanType, hasActivePlan, getUserPlan } from '@/lib/stripe-service';
+import { useStripePayment, PlanType } from '@/hooks/use-stripe-payment';
+
+const PLAN_DETAILS = {
+  starter: {
+    name: 'Starter',
+    price: 2900,
+    description: 'Perfeito para pequenos negocios',
+    features: ['Dashboard basico', 'Ate 100 produtos', 'Suporte por email'],
+  },
+  pro: {
+    name: 'Pro',
+    price: 7900,
+    description: 'Ideal para empresas em crescimento',
+    features: ['Dashboard completo', 'Produtos ilimitados', 'Relatorios avancados', 'Modo Consultor', 'Suporte prioritario'],
+  },
+  enterprise: {
+    name: 'Enterprise',
+    price: 19900,
+    description: 'Solucao completa para grandes empresas',
+    features: ['Tudo do Pro', 'Suporte 24/7', 'API customizada', 'Integracao NF-e', 'Permissoes avancadas'],
+  },
+};
 
 export default function PricingScreen() {
   const colors = useColors();
-  const router = useRouter();
+  const { getUserPlan, checkActiveSubscription } = useStripePayment();
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('pro');
-  const [loading, setLoading] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
   const [userPlan, setUserPlan] = useState<PlanType | null>(null);
-  const [hasActive, setHasActive] = useState(false);
+  const [hasActiveSub, setHasActiveSub] = useState(false);
 
   useEffect(() => {
     checkUserSubscription();
@@ -19,32 +40,29 @@ export default function PricingScreen() {
 
   async function checkUserSubscription() {
     try {
-      const userId = 'user-123';
-      const plan = await getUserPlan(userId);
-      const active = await hasActivePlan(userId);
+      const plan = getUserPlan();
+      const active = await checkActiveSubscription();
       setUserPlan(plan);
-      setHasActive(active);
+      setHasActiveSub(active);
     } catch (error) {
       console.error('Erro ao verificar assinatura:', error);
     }
   }
 
-  async function handleCheckout() {
-    setLoading(true);
-    try {
-      console.log(`Iniciando checkout para plano: ${selectedPlan}`);
-    } catch (error) {
-      console.error('Erro ao iniciar checkout:', error);
-    } finally {
-      setLoading(false);
-    }
+  function handleUpgrade(plan: PlanType) {
+    setSelectedPlan(plan);
+    setShowCheckout(true);
+  }
+
+  function handleCheckoutSuccess() {
+    checkUserSubscription();
   }
 
   return (
     <ScreenContainer className="p-0">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View className="bg-origo-primary px-6 py-6">
+        <View className="bg-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Planos e Precos</Text>
           <Text className="text-blue-100 text-sm mt-1">Escolha o plano ideal para seu negocio</Text>
         </View>
@@ -52,25 +70,18 @@ export default function PricingScreen() {
         <View className="flex-1 px-4 py-6 gap-4">
           {/* Planos */}
           <View className="gap-4">
-            {Object.entries(PLANS).map(([key, plan]) => {
-              const isSelected = selectedPlan === key;
+            {(Object.entries(PLAN_DETAILS) as Array<[PlanType, typeof PLAN_DETAILS[PlanType]]>).map(([key, details]) => {
               const isCurrentPlan = userPlan === key;
 
               return (
-                <TouchableOpacity
+                <View
                   key={key}
-                  onPress={() => setSelectedPlan(key as PlanType)}
-                  activeOpacity={0.7}
-                  className={`rounded-2xl p-6 border-2 ${
-                    isSelected
-                      ? `border-origo-primary bg-origo-primary bg-opacity-5`
-                      : `border-border bg-surface`
-                  }`}
+                  className="rounded-2xl p-6 border-2 border-border bg-surface"
                 >
                   {/* Badge de plano atual */}
                   {isCurrentPlan && (
                     <View className="mb-3">
-                      <Text className="text-xs font-semibold text-origo-primary bg-origo-primary bg-opacity-10 px-3 py-1 rounded-full w-fit">
+                      <Text className="text-xs font-semibold text-primary bg-primary bg-opacity-10 px-3 py-1 rounded-full w-fit">
                         Plano Atual
                       </Text>
                     </View>
@@ -78,20 +89,21 @@ export default function PricingScreen() {
 
                   {/* Nome e preco */}
                   <View className="mb-4">
-                    <Text className="text-2xl font-bold text-foreground">{plan.name}</Text>
+                    <Text className="text-2xl font-bold text-foreground">{details.name}</Text>
                     <View className="flex-row items-baseline mt-2">
-                      <Text className="text-4xl font-bold text-origo-primary">
-                        R$ {(plan.price / 100).toFixed(2)}
+                      <Text className="text-4xl font-bold text-primary">
+                        R$ {(details.price / 100).toFixed(2)}
                       </Text>
                       <Text className="text-base text-muted ml-2">/mes</Text>
                     </View>
+                    <Text className="text-sm text-muted mt-2">{details.description}</Text>
                   </View>
 
                   {/* Features */}
                   <View className="gap-2 mb-4">
-                    {plan.features.map((feature, index) => (
+                    {details.features.map((feature, index) => (
                       <View key={index} className="flex-row items-center">
-                        <Text className="text-origo-primary mr-2">✓</Text>
+                        <Text className="text-primary mr-2">+</Text>
                         <Text className="text-sm text-foreground">{feature}</Text>
                       </View>
                     ))}
@@ -99,36 +111,23 @@ export default function PricingScreen() {
 
                   {/* Botao de acao */}
                   {isCurrentPlan ? (
-                    <View className="bg-origo-primary bg-opacity-10 py-3 rounded-lg">
-                      <Text className="text-center text-origo-primary font-semibold">
+                    <View className="bg-primary bg-opacity-10 py-3 rounded-lg">
+                      <Text className="text-center text-primary font-semibold">
                         Plano Ativo
                       </Text>
                     </View>
                   ) : (
                     <TouchableOpacity
-                      onPress={handleCheckout}
-                      disabled={loading}
+                      onPress={() => handleUpgrade(key)}
                       activeOpacity={0.8}
-                      className={`py-3 rounded-lg ${
-                        isSelected ? 'bg-origo-primary' : 'bg-border'
-                      }`}
+                      className="py-3 rounded-lg bg-primary"
                     >
-                      {loading ? (
-                        <ActivityIndicator
-                          color={isSelected ? colors.background : colors.foreground}
-                        />
-                      ) : (
-                        <Text
-                          className={`text-center font-semibold ${
-                            isSelected ? 'text-white' : 'text-foreground'
-                          }`}
-                        >
-                          Assinar
-                        </Text>
-                      )}
+                      <Text className="text-center font-semibold text-white">
+                        Assinar
+                      </Text>
                     </TouchableOpacity>
                   )}
-                </TouchableOpacity>
+                </View>
               );
             })}
           </View>
@@ -176,6 +175,18 @@ export default function PricingScreen() {
           <View className="h-6" />
         </View>
       </ScrollView>
+
+      {/* Checkout Modal */}
+      <CheckoutModal
+        visible={showCheckout}
+        planId={selectedPlan}
+        planName={PLAN_DETAILS[selectedPlan].name}
+        price={PLAN_DETAILS[selectedPlan].price}
+        description={PLAN_DETAILS[selectedPlan].description}
+        features={PLAN_DETAILS[selectedPlan].features}
+        onClose={() => setShowCheckout(false)}
+        onSuccess={handleCheckoutSuccess}
+      />
     </ScreenContainer>
   );
 }

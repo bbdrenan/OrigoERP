@@ -5,6 +5,7 @@ import { z } from "zod";
 import * as db from "./db";
 import * as dbAuth from "./db-auth";
 import { AuthServiceBackend } from "./auth-service";
+import { stripeRouter } from "./stripe-router";
 
 const COOKIE_NAME = "session";
 
@@ -408,6 +409,11 @@ export const appRouter = router({
         }
       }),
   }),
+
+  // ============================================
+  // STRIPE - PAGAMENTOS E ASSINATURAS
+  // ============================================
+  stripe: stripeRouter,
 });
 
 export type AppRouter = typeof appRouter;
