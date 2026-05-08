@@ -7,6 +7,9 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useDemoMode } from '@/hooks/use-demo-mode';
 import { AnimatedSlide, AnimatedFadeIn, AnimatedScale, AnimatedProgressBar } from '@/components/animated-slide';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
+import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -47,6 +50,9 @@ export default function OnboardingScreen() {
   ];
 
   const handleNext = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
@@ -55,17 +61,26 @@ export default function OnboardingScreen() {
   };
 
   const handlePrev = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
   };
 
   const handleFinish = async () => {
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
     await completeOnboarding();
     router.replace('/(tabs)');
   };
 
   const handleDemoMode = async () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
     const { loadDemoData } = useDemoMode();
     loadDemoData();
     await completeOnboarding();
@@ -75,11 +90,18 @@ export default function OnboardingScreen() {
   const step = steps[currentStep];
   const progress = (currentStep + 1) / steps.length;
 
+  const swipeGesture = useSwipeGesture({
+    onSwipeRight: handlePrev,
+    onSwipeLeft: handleNext,
+    threshold: 50,
+  });
+
   return (
-    <ScreenContainer className="p-0 bg-gradient-to-b from-blue-50 to-white">
+    <ScreenContainer className="p-0 bg-gradient-to-b from-blue-50 to-white" {...swipeGesture}>
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={false}
       >
         <View className="flex-1 px-6 py-8 items-center justify-center gap-8">
           {/* Barra de Progresso Animada */}
@@ -160,8 +182,8 @@ export default function OnboardingScreen() {
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               className="bg-green-50 border border-green-300 rounded-lg py-3 mt-2"
             >
-              <Text className="text-green-700 font-semibold text-center">
-                Testar com Dados de Exemplo
+                <Text className="text-green-700 font-semibold text-center">
+                Testar com Dados de Exemplo (ou deslize)
               </Text>
             </Pressable>
 
