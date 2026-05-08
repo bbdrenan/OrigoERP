@@ -1,5 +1,4 @@
 import { createClient } from '@supabase/supabase-js';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Credenciais do Supabase (adicionar ao .env.local)
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
@@ -9,15 +8,50 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.warn('[Supabase] Credenciais não configuradas. Funcionalidades de nuvem desabilitadas.');
 }
 
-// Criar cliente Supabase com AsyncStorage para persistência
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    storage: AsyncStorage,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
-  },
-});
+// Criar cliente Supabase com storage apenas no cliente (não no servidor)
+let supabaseClient: ReturnType<typeof createClient> | null = null;
+
+export function getSupabaseClient() {
+  if (typeof window === 'undefined') {
+    // No servidor, criar cliente sem storage
+    return createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    });
+  }
+
+  // No cliente, criar com AsyncStorage
+  if (!supabaseClient) {
+    try {
+      const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+      supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          storage: AsyncStorage,
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: false,
+        },
+      });
+    } catch (error) {
+      // Fallback se AsyncStorage não estiver disponível
+      supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: false,
+          detectSessionInUrl: false,
+        },
+      });
+    }
+  }
+
+  return supabaseClient;
+}
+
+// Exportar cliente padrão
+export const supabase = getSupabaseClient();
 
 // Tipos para usuários
 export interface SupabaseUser {
@@ -77,7 +111,8 @@ export async function isSupabaseConfigured(): Promise<boolean> {
 
 export async function getSupabaseUser() {
   try {
-    const { data, error } = await supabase.auth.getUser();
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.getUser();
     if (error) throw error;
     return data.user;
   } catch (error) {
@@ -88,7 +123,8 @@ export async function getSupabaseUser() {
 
 export async function signUpWithEmail(email: string, password: string, name: string) {
   try {
-    const { data, error } = await supabase.auth.signUp({
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.signUp({
       email,
       password,
       options: {
@@ -108,7 +144,8 @@ export async function signUpWithEmail(email: string, password: string, name: str
 
 export async function signInWithEmail(email: string, password: string) {
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.signInWithPassword({
       email,
       password,
     });
@@ -123,7 +160,8 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function signOut() {
   try {
-    const { error } = await supabase.auth.signOut();
+    const client = getSupabaseClient();
+    const { error } = await client.auth.signOut();
     if (error) throw error;
   } catch (error) {
     console.error('[Supabase] Erro ao fazer logout:', error);
@@ -133,7 +171,8 @@ export async function signOut() {
 
 export async function resetPassword(email: string) {
   try {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const client = getSupabaseClient();
+    const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: `${process.env.EXPO_PUBLIC_APP_URL || 'http://localhost:8081'}/auth/reset-password`,
     });
 

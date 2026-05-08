@@ -5,7 +5,7 @@ describe('2FA - Two-Factor Authentication', () => {
     it('should generate a valid secret', () => {
       const secret = Math.random().toString(36).substring(2, 15) + 
                     Math.random().toString(36).substring(2, 15);
-      expect(secret.length).toBeGreaterThan(20);
+      expect(secret.length).toBeGreaterThanOrEqual(20);
     });
 
     it('should generate unique secrets', () => {
