@@ -1,30 +1,23 @@
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Credenciais do Supabase (adicionar ao .env.local)
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
 const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || '';
 
-// Flag para indicar se Supabase está configurado
-const isConfigured = !!SUPABASE_URL && !!SUPABASE_KEY;
-
-if (!isConfigured) {
-  console.warn('[Supabase] Credenciais não configuradas. Funcionalidades de nuvem desabilitadas. O app funcionará em modo offline.');
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  console.warn('[Supabase] Credenciais não configuradas. Funcionalidades de nuvem desabilitadas.');
 }
 
-// Criar cliente Supabase apenas se configurado
-let supabase: SupabaseClient | null = null;
-
-if (isConfigured) {
-  supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: {
-      storage: AsyncStorage,
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-  });
-}
+// Criar cliente Supabase com AsyncStorage para persistência
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
+  },
+});
 
 // Tipos para usuários
 export interface SupabaseUser {
@@ -79,19 +72,10 @@ export interface SupabaseCustomer {
 
 // Funções auxiliares
 export async function isSupabaseConfigured(): Promise<boolean> {
-  return isConfigured;
-}
-
-export function getSupabaseClient(): SupabaseClient | null {
-  return supabase;
+  return !!SUPABASE_URL && !!SUPABASE_KEY;
 }
 
 export async function getSupabaseUser() {
-  if (!supabase) {
-    console.warn('[Supabase] Cliente não configurado');
-    return null;
-  }
-
   try {
     const { data, error } = await supabase.auth.getUser();
     if (error) throw error;
@@ -103,10 +87,6 @@ export async function getSupabaseUser() {
 }
 
 export async function signUpWithEmail(email: string, password: string, name: string) {
-  if (!supabase) {
-    throw new Error('Supabase não está configurado. Configure as credenciais em .env.local');
-  }
-
   try {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -127,10 +107,6 @@ export async function signUpWithEmail(email: string, password: string, name: str
 }
 
 export async function signInWithEmail(email: string, password: string) {
-  if (!supabase) {
-    throw new Error('Supabase não está configurado. Configure as credenciais em .env.local');
-  }
-
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -146,24 +122,16 @@ export async function signInWithEmail(email: string, password: string) {
 }
 
 export async function signOut() {
-  if (!supabase) {
-    console.warn('[Supabase] Cliente não configurado');
-    return;
-  }
-
   try {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   } catch (error) {
     console.error('[Supabase] Erro ao fazer logout:', error);
+    throw error;
   }
 }
 
 export async function resetPassword(email: string) {
-  if (!supabase) {
-    throw new Error('Supabase não está configurado. Configure as credenciais em .env.local');
-  }
-
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${process.env.EXPO_PUBLIC_APP_URL || 'http://localhost:8081'}/auth/reset-password`,
@@ -175,6 +143,3 @@ export async function resetPassword(email: string) {
     throw error;
   }
 }
-
-// Exportar cliente (pode ser null se não configurado)
-export { supabase };

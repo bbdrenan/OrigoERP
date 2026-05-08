@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getSupabaseClient, isSupabaseConfigured } from './supabase-client';
+import { supabase } from './supabase-client';
 
 export interface SyncQueueItem {
   id: string;
@@ -121,11 +121,6 @@ class SupabaseSyncManager {
    * Processa um item da fila
    */
   private async processItem(item: SyncQueueItem) {
-    const supabase = getSupabaseClient();
-    if (!supabase) {
-      throw new Error('Supabase não está configurado');
-    }
-
     const table = item.table;
 
     switch (item.operation) {
