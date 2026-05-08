@@ -1,30 +1,35 @@
 import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'expo-router';
+import { useRouter, Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
-import { useAuth } from '@/lib/auth-context';
+import { useSupabaseAuth } from '@/hooks/use-supabase-auth';
 
 export default function RegisterScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { register } = useAuth();
+  const { signUp, loading, error: supabaseError, isAuthenticated } = useSupabaseAuth();
 
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Redirecionar se autenticado
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace('/(tabs)');
+    }
+  }, [isAuthenticated, router]);
 
   // Limpar erro quando usuário começa a digitar
   useEffect(() => {
     setError('');
-  }, [name, email, password, confirmPassword]);
+  }, [email, password, confirmPassword]);
 
   const handleRegister = async () => {
-    if (!name.trim() || !email.trim() || !password.trim() || !confirmPassword.trim()) {
+    if (!email.trim() || !password.trim() || !confirmPassword.trim()) {
       setError('Todos os campos são obrigatórios');
       return;
     }
@@ -40,30 +45,20 @@ export default function RegisterScreen() {
     }
 
     if (password !== confirmPassword) {
-      setError('As senhas não conferem');
+      setError('As senhas não correspondem');
       return;
     }
 
-    setIsSubmitting(true);
     setError('');
-
-    try {
-      await register({
-        email: email.toLowerCase().trim(),
-        password,
-        name: name.trim(),
-      });
-      // Se chegou aqui, registro foi bem-sucedido
-      // O AuthContext vai redirecionar automaticamente
-    } catch (err: any) {
-      setError(err?.message || 'Erro ao registrar. Tente novamente.');
-    } finally {
-      setIsSubmitting(false);
+    const result = await signUp(email.toLowerCase().trim(), password);
+    if (result.success) {
+      // Redirecionar para login após 2 segundos
+      setTimeout(() => {
+        router.replace('/auth/login');
+      }, 2000);
+    } else {
+      setError(result.error || 'Erro ao criar conta');
     }
-  };
-
-  const handleBackToLogin = () => {
-    router.back();
   };
 
   return (
@@ -75,30 +70,26 @@ export default function RegisterScreen() {
       <View className="flex-1 px-6 py-8 justify-center">
         {/* Logo/Header */}
         <View className="items-center mb-8">
-          <Text className="text-4xl font-bold text-primary mb-2">ReLuiz</Text>
+          <Text className="text-4xl font-bold text-primary mb-2">Origo</Text>
           <Text className="text-lg text-muted">Criar Conta</Text>
         </View>
 
-        {/* Error Message */}
-        {error && (
-          <View className="bg-error/10 border border-error rounded-lg p-4 mb-6">
-            <Text className="text-sm text-error font-semibold">⚠️ {error}</Text>
+        {/* Error/Success Message */}
+        {(error || supabaseError) && (
+          <View className={`rounded-lg p-4 mb-6 border ${
+            error?.includes('sucesso') 
+              ? 'bg-success/10 border-success' 
+              : 'bg-error/10 border-error'
+          }`}>
+            <Text className={`text-sm font-semibold ${
+              error?.includes('sucesso') 
+                ? 'text-success' 
+                : 'text-error'
+            }`}>
+              {error || supabaseError}
+            </Text>
           </View>
         )}
-
-        {/* Name Input */}
-        <View className="mb-4">
-          <Text className="text-sm font-semibold text-foreground mb-2">Nome Completo</Text>
-          <TextInput
-            placeholder="Seu nome"
-            value={name}
-            onChangeText={setName}
-            editable={!isSubmitting}
-            autoCapitalize="words"
-            className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-            placeholderTextColor={colors.muted}
-          />
-        </View>
 
         {/* Email Input */}
         <View className="mb-4">
@@ -107,7 +98,7 @@ export default function RegisterScreen() {
             placeholder="seu@email.com"
             value={email}
             onChangeText={setEmail}
-            editable={!isSubmitting}
+            editable={!loading}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -124,7 +115,7 @@ export default function RegisterScreen() {
               placeholder="••••••••"
               value={password}
               onChangeText={setPassword}
-              editable={!isSubmitting}
+              editable={!loading}
               secureTextEntry={!showPassword}
               autoComplete="password-new"
               className="flex-1 text-foreground"
@@ -149,7 +140,7 @@ export default function RegisterScreen() {
               placeholder="••••••••"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
-              editable={!isSubmitting}
+              editable={!loading}
               secureTextEntry={!showConfirmPassword}
               autoComplete="password-new"
               className="flex-1 text-foreground"
@@ -169,26 +160,35 @@ export default function RegisterScreen() {
         {/* Register Button */}
         <Pressable
           onPress={handleRegister}
-          disabled={isSubmitting}
+          disabled={loading}
           style={({ pressed }) => [
-            { opacity: pressed && !isSubmitting ? 0.8 : 1 },
-            isSubmitting && { opacity: 0.6 },
+            { opacity: pressed && !loading ? 0.8 : 1 },
+            loading && { opacity: 0.6 },
           ]}
           className="bg-primary rounded-lg py-4 flex-row items-center justify-center mb-4"
         >
-          {isSubmitting ? (
+          {loading ? (
             <ActivityIndicator color="white" size="small" />
           ) : (
             <Text className="text-white font-bold text-lg">Criar Conta</Text>
           )}
         </Pressable>
 
-        {/* Back to Login Link */}
-        <View className="flex-row items-center justify-center">
+        {/* Info Section */}
+        <View className="mt-8 p-4 rounded-lg bg-surface border border-border">
+          <Text className="text-xs text-muted text-center">
+            Sua conta será sincronizada com Supabase
+          </Text>
+        </View>
+
+        {/* Login Link */}
+        <View className="flex-row items-center justify-center mt-6">
           <Text className="text-muted text-sm">Já tem conta? </Text>
-          <Pressable onPress={handleBackToLogin} disabled={isSubmitting} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
-            <Text className="text-primary font-bold text-sm">Fazer login</Text>
-          </Pressable>
+          <Link href="/auth/login" asChild>
+            <Pressable disabled={loading} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
+              <Text className="text-primary font-bold text-sm">Entrar</Text>
+            </Pressable>
+          </Link>
         </View>
       </View>
     </ScrollView>
