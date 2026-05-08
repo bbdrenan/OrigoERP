@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase, isSupabaseConfigured, getSupabaseUser } from './supabase-client';
+import { getSupabaseClient, isSupabaseConfigured, getSupabaseUser } from './supabase-client';
 
 interface SupabaseAuthContextType {
   user: any | null;
@@ -29,7 +29,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       setIsConfigured(configured);
 
       if (!configured) {
-        console.warn('[SupabaseAuth] Supabase não está configurado');
+        console.warn('[SupabaseAuth] Supabase não está configurado. App funcionará em modo offline.');
         setIsLoading(false);
         return;
       }
@@ -39,15 +39,18 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       setUser(currentUser);
 
       // Escutar mudanças de autenticação
-      const { data: { subscription } } = supabase.auth.onAuthStateChange(
-        async (event, session) => {
-          setUser(session?.user ?? null);
-        }
-      );
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+          async (event, session) => {
+            setUser(session?.user ?? null);
+          }
+        );
 
-      return () => {
-        subscription?.unsubscribe();
-      };
+        return () => {
+          subscription?.unsubscribe();
+        };
+      }
     } catch (error) {
       console.error('[SupabaseAuth] Erro ao inicializar:', error);
     } finally {
@@ -57,7 +60,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
 
   const signUp = async (email: string, password: string, name: string) => {
     if (!isConfigured) {
-      throw new Error('Supabase não está configurado');
+      throw new Error('Supabase não está configurado. Configure as credenciais em .env.local');
+    }
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      throw new Error('Cliente Supabase indisponível');
     }
 
     try {
@@ -79,7 +87,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
 
   const signIn = async (email: string, password: string) => {
     if (!isConfigured) {
-      throw new Error('Supabase não está configurado');
+      throw new Error('Supabase não está configurado. Configure as credenciais em .env.local');
+    }
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      throw new Error('Cliente Supabase indisponível');
     }
 
     try {
@@ -101,6 +114,11 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       throw new Error('Supabase não está configurado');
     }
 
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      throw new Error('Cliente Supabase indisponível');
+    }
+
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
@@ -113,7 +131,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
 
   const resetPassword = async (email: string) => {
     if (!isConfigured) {
-      throw new Error('Supabase não está configurado');
+      throw new Error('Supabase não está configurado. Configure as credenciais em .env.local');
+    }
+
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      throw new Error('Cliente Supabase indisponível');
     }
 
     try {
