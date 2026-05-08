@@ -1,35 +1,37 @@
 /** @type {const} */
 const themeColors = {
-  // NORMAL THEME - Azul Marinho (Professional & Trustworthy)
+  // NORMAL THEME - Grafite Escuro + Branco (Professional & Clean)
   normal: {
-    primary: { light: '#001F3F', dark: '#001F3F' }, // Navy Blue
-    background: { light: '#FFFFFF', dark: '#0D1B2A' }, // White / Dark Navy
-    surface: { light: '#F0F4F8', dark: '#162A3F' }, // Light Gray / Navy Surface
-    foreground: { light: '#001F3F', dark: '#E8F0F8' }, // Navy / Light
-    muted: { light: '#4A6FA5', dark: '#8BA3C0' }, // Navy Muted
-    border: { light: '#D1DFE8', dark: '#2A4A6F' }, // Light Border / Dark Border
-    success: { light: '#10B981', dark: '#34D399' }, // Green
-    warning: { light: '#F59E0B', dark: '#FBBF24' }, // Orange
-    error: { light: '#EF4444', dark: '#F87171' }, // Red
-    accent: { light: '#0066CC', dark: '#3B82F6' }, // Bright Blue
+    primary: { light: '#1F2937', dark: '#1F2937' }, // Grafite Escuro (topo, botões)
+    background: { light: '#FFFFFF', dark: '#FFFFFF' }, // Fundo Branco
+    surface: { light: '#F9FAFB', dark: '#F9FAFB' }, // Superfície Cinza Claro
+    foreground: { light: '#1F2937', dark: '#1F2937' }, // Texto Grafite
+    muted: { light: '#6B7280', dark: '#6B7280' }, // Texto Secundário
+    border: { light: '#E5E7EB', dark: '#E5E7EB' }, // Bordas Cinza Claro
+    success: { light: '#10B981', dark: '#10B981' }, // Verde Vibrante
+    warning: { light: '#F59E0B', dark: '#F59E0B' }, // Âmbar Vibrante
+    error: { light: '#EF4444', dark: '#EF4444' }, // Vermelho Vibrante
+    accent: { light: '#3B82F6', dark: '#3B82F6' }, // Azul Vibrante
+    info: { light: '#8B5CF6', dark: '#8B5CF6' }, // Roxo Vibrante
   },
 
-  // PREMIUM THEME - Graffiti (Vibrant & Modern)
+  // PREMIUM THEME - Grafite Escuro + Branco + Graffiti (Vibrant & Modern)
   premium: {
-    primary: { light: '#FF006E', dark: '#FF006E' }, // Hot Pink
-    background: { light: '#0A0E27', dark: '#0A0E27' }, // Dark Background
-    surface: { light: '#1A1F3A', dark: '#1A1F3A' }, // Dark Surface
-    foreground: { light: '#FFFFFF', dark: '#FFFFFF' }, // White Text
-    muted: { light: '#A0AEC0', dark: '#CBD5E1' }, // Light Gray
-    border: { light: '#FF006E', dark: '#00D9FF' }, // Pink / Cyan Border
-    success: { light: '#00FF00', dark: '#00FF00' }, // Neon Green
-    warning: { light: '#FFD700', dark: '#FFD700' }, // Gold
-    error: { light: '#FF1744', dark: '#FF1744' }, // Neon Red
-    accent: { light: '#00D9FF', dark: '#00D9FF' }, // Cyan
+    primary: { light: '#1F2937', dark: '#1F2937' }, // Grafite Escuro
+    background: { light: '#FFFFFF', dark: '#FFFFFF' }, // Fundo Branco
+    surface: { light: '#F9FAFB', dark: '#F9FAFB' }, // Superfície Cinza Claro
+    foreground: { light: '#1F2937', dark: '#1F2937' }, // Texto Grafite
+    muted: { light: '#6B7280', dark: '#6B7280' }, // Texto Secundário
+    border: { light: '#E5E7EB', dark: '#E5E7EB' }, // Bordas Cinza Claro
+    success: { light: '#10B981', dark: '#10B981' }, // Verde Vibrante
+    warning: { light: '#F59E0B', dark: '#F59E0B' }, // Âmbar Vibrante
+    error: { light: '#EF4444', dark: '#EF4444' }, // Vermelho Vibrante
+    // Cores Graffiti Vibrantes para Insights
     graffiti1: { light: '#FF006E', dark: '#FF006E' }, // Hot Pink
     graffiti2: { light: '#00D9FF', dark: '#00D9FF' }, // Cyan
     graffiti3: { light: '#7C3AED', dark: '#7C3AED' }, // Purple
     graffiti4: { light: '#00FF00', dark: '#00FF00' }, // Neon Green
+    graffiti5: { light: '#FFD700', dark: '#FFD700' }, // Gold
   },
 };
 

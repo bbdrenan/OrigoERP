@@ -12,7 +12,17 @@ const tailwindColors = Object.fromEntries(
   ]),
 );
 
-// ReLuiz brand colors
+// Origo brand colors
+const origoColors = {
+  'origo-primary': '#1F2937', // Grafite Escuro
+  'origo-success': '#10B981', // Verde Vibrante
+  'origo-warning': '#F59E0B', // Âmbar Vibrante
+  'origo-error': '#EF4444',   // Vermelho Vibrante
+  'origo-info': '#3B82F6',    // Azul Vibrante
+  'origo-accent': '#8B5CF6',  // Roxo Vibrante
+};
+
+// ReLuiz brand colors (legacy)
 const reluizColors = {
   'reluiz-primary': '#0066CC',
   'reluiz-success': '#22C55E',
@@ -22,6 +32,7 @@ const reluizColors = {
 
 /** @type {import('tailwindcss').Config} */
 // Export for use in other files
+module.exports.origoColors = origoColors;
 module.exports.reluizColors = reluizColors;
 
 module.exports = {
@@ -34,6 +45,7 @@ module.exports = {
     extend: {
       colors: {
         ...tailwindColors,
+        ...origoColors,
         ...reluizColors,
       },
     },

@@ -32,10 +32,10 @@ export default function DashboardScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+        {/* Header - Grafite Escuro */}
         <View className="bg-origo-primary px-6 py-6">
           <Text className="text-white text-3xl font-bold">Origo</Text>
-          <Text className="text-blue-100 text-sm mt-1">
+          <Text className="text-gray-300 text-sm mt-1">
             {state.config?.name || 'Seu Negócio'}
           </Text>
         </View>
