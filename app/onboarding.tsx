@@ -21,7 +21,7 @@ export default function OnboardingScreen() {
   const steps = [
     {
       id: 1,
-      title: 'Bem-vindo ao ReLuiz Business',
+      title: 'Bem-vindo ao Origo',
       description: 'Seu consultor digital para gerenciar vendas, estoque e financeiro',
       icon: '🎯',
       color: '#3B82F6',
@@ -153,7 +153,7 @@ export default function OnboardingScreen() {
             <Pressable
               onPress={handleNext}
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-              className="bg-reluiz-primary rounded-lg py-4 items-center"
+              className="bg-origo-primary rounded-lg py-4 items-center"
             >
               <Text className="text-white font-bold text-lg">
                 {currentStep === steps.length - 1 ? 'Começar' : 'Próximo'}
@@ -191,7 +191,7 @@ export default function OnboardingScreen() {
               onPress={handleFinish}
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             >
-              <Text className="text-reluiz-primary font-semibold text-center">
+              <Text className="text-origo-primary font-semibold text-center">
                 Começar Vazio
               </Text>
             </Pressable>

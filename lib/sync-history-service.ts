@@ -11,7 +11,7 @@ export interface SyncHistoryEntry {
   duration?: number; // em ms
 }
 
-const STORAGE_KEY = 'reluiz_sync_history';
+const STORAGE_KEY = 'origo_sync_history';
 const MAX_HISTORY_ENTRIES = 50; // Manter apenas os últimos 50 registros
 
 class SyncHistoryService {

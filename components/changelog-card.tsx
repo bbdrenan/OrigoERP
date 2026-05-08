@@ -37,7 +37,7 @@ export function ChangeLogCard({ log }: ChangeLogCardProps) {
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
           <Text className="text-xs text-muted">De:</Text>
-          <Text className="text-sm font-semibold text-reluiz-error">
+          <Text className="text-sm font-semibold text-origo-error">
             {formatValue(log.field, log.oldValue)}
           </Text>
         </View>
@@ -46,7 +46,7 @@ export function ChangeLogCard({ log }: ChangeLogCardProps) {
 
         <View className="flex-1">
           <Text className="text-xs text-muted">Para:</Text>
-          <Text className="text-sm font-semibold text-reluiz-success">
+          <Text className="text-sm font-semibold text-origo-success">
             {formatValue(log.field, log.newValue)}
           </Text>
         </View>

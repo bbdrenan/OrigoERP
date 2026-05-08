@@ -20,8 +20,8 @@ export interface SyncState {
   lastError: string | null;
 }
 
-const SYNC_STORAGE_KEY = '@reluiz_sync_state';
-const PENDING_CHANGES_KEY = '@reluiz_pending_changes';
+const SYNC_STORAGE_KEY = '@origo_sync_state';
+const PENDING_CHANGES_KEY = '@origo_pending_changes';
 
 export class SyncService {
   private static instance: SyncService;

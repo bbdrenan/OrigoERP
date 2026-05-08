@@ -7,7 +7,7 @@ export type * from "../drizzle/schema";
 export * from "./_core/errors";
 
 // ============================================
-// ReLuiz Business Domain Types
+// Origo Domain Types
 // ============================================
 
 // Enums

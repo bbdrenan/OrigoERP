@@ -9,7 +9,7 @@ export default function NfeScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)/more" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">NF-e</Text>

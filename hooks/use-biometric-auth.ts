@@ -7,7 +7,7 @@ import { useCallback, useState, useEffect } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const BIOMETRIC_ENABLED_KEY = 'reluiz_biometric_enabled';
+const BIOMETRIC_ENABLED_KEY = 'origo_biometric_enabled';
 
 interface BiometricType {
   type: 'fingerprint' | 'faceid' | 'iris';

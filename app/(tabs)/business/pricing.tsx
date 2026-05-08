@@ -101,7 +101,7 @@ export default function PricingScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)/business" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Simulador de Preço</Text>
@@ -163,7 +163,7 @@ export default function PricingScreen() {
                       style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                       className={`px-3 py-2 rounded-lg border ${
                         pricePercentage === percentage.toString()
-                          ? 'bg-reluiz-primary border-reluiz-primary'
+                          ? 'bg-origo-primary border-origo-primary'
                           : 'bg-surface border-border'
                       }`}
                     >
@@ -187,13 +187,13 @@ export default function PricingScreen() {
                   <View className="flex-row justify-between items-center">
                     <View>
                       <Text className="text-xs text-muted mb-1">Preço de Vendas</Text>
-                      <Text className="text-2xl font-bold text-reluiz-primary">
+                      <Text className="text-2xl font-bold text-origo-primary">
                         {formatCurrency(salesPrice)}
                       </Text>
                     </View>
                     <View className="items-end">
                       <Text className="text-xs text-muted mb-1">Lucro (sem margem)</Text>
-                      <Text className="text-lg font-bold text-reluiz-success">
+                      <Text className="text-lg font-bold text-origo-success">
                         {formatCurrency(salesPrice - parseFloat(costPrice))}
                       </Text>
                     </View>
@@ -235,7 +235,7 @@ export default function PricingScreen() {
                       style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                       className={`px-3 py-2 rounded-lg border ${
                         marginPercentage === margin.toString()
-                          ? 'bg-reluiz-primary border-reluiz-primary'
+                          ? 'bg-origo-primary border-origo-primary'
                           : 'bg-surface border-border'
                       }`}
                     >
@@ -259,13 +259,13 @@ export default function PricingScreen() {
                   <View className="flex-row justify-between items-center mb-3">
                     <View>
                       <Text className="text-xs text-muted mb-1">Preço Final</Text>
-                      <Text className="text-2xl font-bold text-reluiz-success">
+                      <Text className="text-2xl font-bold text-origo-success">
                         {formatCurrency(finalPrice)}
                       </Text>
                     </View>
                     <View className="items-end">
                       <Text className="text-xs text-muted mb-1">Lucro por Unidade</Text>
-                      <Text className="text-lg font-bold text-reluiz-primary">
+                      <Text className="text-lg font-bold text-origo-primary">
                         {formatCurrency(profit)}
                       </Text>
                     </View>
@@ -274,7 +274,7 @@ export default function PricingScreen() {
                   <View className="border-t border-green-300 pt-3">
                     <View className="flex-row justify-between">
                       <Text className="text-sm text-foreground">Margem Real:</Text>
-                      <Text className={`font-bold ${realMargin >= 20 ? 'text-reluiz-success' : 'text-yellow-600'}`}>
+                      <Text className={`font-bold ${realMargin >= 20 ? 'text-origo-success' : 'text-yellow-600'}`}>
                         {realMargin.toFixed(2)}%
                       </Text>
                     </View>
@@ -316,7 +316,7 @@ export default function PricingScreen() {
                       style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                       className={`px-3 py-2 rounded-lg border ${
                         discountPercent === discount.toString()
-                          ? 'bg-reluiz-primary border-reluiz-primary'
+                          ? 'bg-origo-primary border-origo-primary'
                           : 'bg-surface border-border'
                       }`}
                     >
@@ -364,14 +364,14 @@ export default function PricingScreen() {
 
                     <View className="flex-row justify-between mb-3">
                       <Text className="text-sm text-foreground">Lucro por Unidade:</Text>
-                      <Text className={`font-bold ${discountImpact.hasProfit ? 'text-reluiz-success' : 'text-red-600'}`}>
+                      <Text className={`font-bold ${discountImpact.hasProfit ? 'text-origo-success' : 'text-red-600'}`}>
                         {formatCurrency(discountImpact.profit)}
                       </Text>
                     </View>
 
                     <View className="flex-row justify-between">
                       <Text className="text-sm text-foreground">Margem de Lucro:</Text>
-                      <Text className={`font-bold ${discountImpact.profitMargin >= 20 ? 'text-reluiz-success' : discountImpact.hasProfit ? 'text-yellow-600' : 'text-red-600'}`}>
+                      <Text className={`font-bold ${discountImpact.profitMargin >= 20 ? 'text-origo-success' : discountImpact.hasProfit ? 'text-yellow-600' : 'text-red-600'}`}>
                         {discountImpact.profitMargin.toFixed(2)}%
                       </Text>
                     </View>

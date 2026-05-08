@@ -6,12 +6,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  */
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'reluiz_products',
-  SALES: 'reluiz_sales',
-  CUSTOMERS: 'reluiz_customers',
-  EXPENSES: 'reluiz_expenses',
-  BUSINESS_CONFIG: 'reluiz_business_config',
-  LAST_SYNC: 'reluiz_last_sync',
+  PRODUCTS: 'origo_products',
+  SALES: 'origo_sales',
+  CUSTOMERS: 'origo_customers',
+  EXPENSES: 'origo_expenses',
+  BUSINESS_CONFIG: 'origo_business_config',
+  LAST_SYNC: 'origo_last_sync',
 };
 
 export interface Product {

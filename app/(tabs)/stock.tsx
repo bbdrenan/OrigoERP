@@ -112,7 +112,7 @@ export default function StockScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center justify-between">
           <BackButton fallbackRoute="/(tabs)" />
           <View className="flex-1 ml-4">
             <Text className="text-white text-2xl font-bold">Estoque</Text>
@@ -125,7 +125,7 @@ export default function StockScreen() {
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             className="bg-white rounded-lg px-4 py-2"
           >
-            <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
+            <Text className="text-origo-primary font-semibold">+ Novo</Text>
           </Pressable>
         </View>
 
@@ -135,7 +135,7 @@ export default function StockScreen() {
             onPress={() => setActiveTab('products')}
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'products' ? 'bg-reluiz-primary' : ''
+              activeTab === 'products' ? 'bg-origo-primary' : ''
             }`}
           >
             <Text className={`font-semibold ${activeTab === 'products' ? 'text-white' : 'text-foreground'}`}>
@@ -146,7 +146,7 @@ export default function StockScreen() {
             onPress={() => setActiveTab('inputs')}
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             className={`flex-1 py-2 rounded-lg items-center ${
-              activeTab === 'inputs' ? 'bg-reluiz-primary' : ''
+              activeTab === 'inputs' ? 'bg-origo-primary' : ''
             }`}
           >
             <Text className={`font-semibold ${activeTab === 'inputs' ? 'text-white' : 'text-foreground'}`}>
@@ -177,7 +177,7 @@ export default function StockScreen() {
                 <View
                   className={`px-4 py-2 rounded-full ${
                     filterStatus === status
-                      ? 'bg-reluiz-primary'
+                      ? 'bg-origo-primary'
                       : 'bg-surface border border-border'
                   }`}
                 >
@@ -223,7 +223,7 @@ export default function StockScreen() {
               <Pressable
                 onPress={handleAddProduct}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                className="bg-reluiz-primary rounded-lg px-6 py-3"
+                className="bg-origo-primary rounded-lg px-6 py-3"
               >
                 <Text className="text-white font-semibold">Criar Produto</Text>
               </Pressable>
@@ -240,7 +240,7 @@ export default function StockScreen() {
                 <Pressable
                   onPress={() => exportStockCSV()}
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                  className="flex-1 bg-reluiz-primary rounded-lg py-3"
+                  className="flex-1 bg-origo-primary rounded-lg py-3"
                 >
                   <Text className="text-white font-semibold text-center">CSV</Text>
                 </Pressable>

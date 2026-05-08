@@ -92,7 +92,7 @@ export default function FinancialScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)/finance" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Financeiro</Text>
@@ -123,7 +123,7 @@ export default function FinancialScreen() {
                   <View
                     className={`px-4 py-2 rounded-full ${
                       selectedPeriod === period
-                        ? 'bg-reluiz-primary'
+                        ? 'bg-origo-primary'
                         : 'bg-surface border border-border'
                     }`}
                   >
@@ -170,7 +170,7 @@ export default function FinancialScreen() {
                     Custo dos produtos vendidos
                   </Text>
                 </View>
-                <Text className="text-lg font-semibold text-reluiz-error">
+                <Text className="text-lg font-semibold text-origo-error">
                   -{formatCurrency(periodVariableCost)}
                 </Text>
               </View>
@@ -182,7 +182,7 @@ export default function FinancialScreen() {
                     Receita - Custos Variáveis
                   </Text>
                 </View>
-                <Text className="text-lg font-bold text-reluiz-primary">
+                <Text className="text-lg font-bold text-origo-primary">
                   {formatCurrency(grossProfit)}
                 </Text>
               </View>
@@ -194,7 +194,7 @@ export default function FinancialScreen() {
                     Aluguel, salários, utilidades
                   </Text>
                 </View>
-                <Text className="text-lg font-semibold text-reluiz-error">
+                <Text className="text-lg font-semibold text-origo-error">
                   -{formatCurrency(periodFixedCost)}
                 </Text>
               </View>
@@ -206,7 +206,7 @@ export default function FinancialScreen() {
                     Lucro Bruto - Custos Fixos
                   </Text>
                 </View>
-                <Text className={`text-2xl font-bold ${netProfit >= 0 ? 'text-reluiz-success' : 'text-reluiz-error'}`}>
+                <Text className={`text-2xl font-bold ${netProfit >= 0 ? 'text-origo-success' : 'text-origo-error'}`}>
                   {formatCurrency(netProfit)}
                 </Text>
               </View>
@@ -221,12 +221,12 @@ export default function FinancialScreen() {
                   </Text>
                 </View>
                 <View className="items-end">
-                  <Text className="text-2xl font-bold text-reluiz-success">
+                  <Text className="text-2xl font-bold text-origo-success">
                     {periodMargin.toFixed(1)}%
                   </Text>
                   <View className="w-32 h-2 bg-gray-200 rounded-full mt-2 overflow-hidden">
                     <View
-                      className="h-full bg-reluiz-success"
+                      className="h-full bg-origo-success"
                       style={{ width: `${Math.min(periodMargin, 100)}%` }}
                     />
                   </View>
@@ -304,7 +304,7 @@ export default function FinancialScreen() {
                           </Text>
                         </View>
                         <View className="items-end">
-                          <Text className="text-lg font-bold text-reluiz-success">
+                          <Text className="text-lg font-bold text-origo-success">
                             {margin.toFixed(0)}%
                           </Text>
                           <Text className="text-xs text-muted">margem</Text>
@@ -367,7 +367,7 @@ export default function FinancialScreen() {
                 onPress={() => exportFinancialCSV()}
                 disabled={isLoading}
                 style={({ pressed }) => [{ opacity: pressed || isLoading ? 0.6 : 1 }]}
-                className="flex-1 bg-reluiz-primary rounded-lg py-3"
+                className="flex-1 bg-origo-primary rounded-lg py-3"
               >
                 <Text className="text-white font-semibold text-center">CSV</Text>
               </Pressable>

@@ -41,7 +41,7 @@ export default function BusinessScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6">
+        <View className="bg-origo-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Negócios</Text>
           <Text className="text-blue-100 text-sm mt-1">
 Simulador de Preço, Meta e Custo Fixo

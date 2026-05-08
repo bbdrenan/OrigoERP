@@ -45,7 +45,7 @@ export function SuccessMessage({
       style={{ opacity }}
       className="absolute top-0 left-0 right-0 z-50"
     >
-      <View className="bg-reluiz-success rounded-b-2xl mx-4 mt-4 p-4 flex-row items-center gap-3 shadow-lg">
+      <View className="bg-origo-success rounded-b-2xl mx-4 mt-4 p-4 flex-row items-center gap-3 shadow-lg">
         <Text className="text-2xl">✓</Text>
         <Text className="text-white font-semibold flex-1">{message}</Text>
       </View>

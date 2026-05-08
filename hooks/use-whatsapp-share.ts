@@ -13,7 +13,7 @@ export function useWhatsAppShare() {
       `📉 *Custo Total:* R$ ${data.totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n` +
       `📈 *Lucro Bruto:* R$ ${data.totalProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n` +
       `📊 *Margem de Lucro:* ${data.profitMargin.toFixed(1)}%\n\n` +
-      `_Gerado pelo ReLuiz Business_`;
+      `_Gerado pelo Origo_`;
 
     return message;
   };
@@ -28,7 +28,7 @@ export function useWhatsAppShare() {
       `📊 *Estoque Atual:* ${data.currentStock} unidades\n` +
       `⚡ *Mínimo Recomendado:* ${data.minimumStock} unidades\n\n` +
       `_Ação necessária: Reabastecer produto_\n` +
-      `_ReLuiz Business_`;
+      `_Origo_`;
 
     return message;
   };

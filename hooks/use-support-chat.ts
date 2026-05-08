@@ -74,7 +74,7 @@ export function useSupportChat() {
         {
           id: `msg_1`,
           sender: 'support',
-          message: `Olá! Bem-vindo ao suporte ReLuiz Business. Como posso ajudá-lo com "${topic}"?`,
+          message: `Olá! Bem-vindo ao suporte Origo. Como posso ajudá-lo com "${topic}"?`,
           timestamp: new Date().toISOString(),
           read: true,
         },

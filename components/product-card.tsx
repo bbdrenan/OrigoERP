@@ -19,10 +19,10 @@ function getStockStatus(product: Product): StockStatus {
 }
 
 const statusColors: Record<StockStatus, string> = {
-  [StockStatus.CRITICAL]: 'bg-reluiz-error',
-  [StockStatus.LOW]: 'bg-reluiz-warning',
-  [StockStatus.OK]: 'bg-reluiz-success',
-  [StockStatus.EXCESS]: 'bg-reluiz-primary',
+  [StockStatus.CRITICAL]: 'bg-origo-error',
+  [StockStatus.LOW]: 'bg-origo-warning',
+  [StockStatus.OK]: 'bg-origo-success',
+  [StockStatus.EXCESS]: 'bg-origo-primary',
 };
 
 const statusLabels: Record<StockStatus, string> = {
@@ -76,13 +76,13 @@ export function ProductCard({
           </View>
           <View>
             <Text className="text-xs text-muted">Preço</Text>
-            <Text className="text-lg font-bold text-reluiz-primary">
+            <Text className="text-lg font-bold text-origo-primary">
               R$ {product.salePrice.toFixed(2)}
             </Text>
           </View>
           <View>
             <Text className="text-xs text-muted">Margem</Text>
-            <Text className="text-lg font-bold text-reluiz-success">
+            <Text className="text-lg font-bold text-origo-success">
               {margin.toFixed(0)}%
             </Text>
           </View>
@@ -92,7 +92,7 @@ export function ProductCard({
           {onEdit && (
             <Pressable
               onPress={onEdit}
-              className="flex-1 bg-reluiz-primary py-2 rounded"
+              className="flex-1 bg-origo-primary py-2 rounded"
             >
               <Text className="text-white text-center text-sm font-semibold">
                 Editar
@@ -112,7 +112,7 @@ export function ProductCard({
           {onDelete && (
             <Pressable
               onPress={onDelete}
-              className="flex-1 bg-reluiz-error py-2 rounded"
+              className="flex-1 bg-origo-error py-2 rounded"
             >
               <Text className="text-white text-center text-sm font-semibold">
                 Deletar

@@ -33,8 +33,8 @@ export default function DashboardScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6">
-          <Text className="text-white text-3xl font-bold">ReLuiz Business</Text>
+        <View className="bg-origo-primary px-6 py-6">
+          <Text className="text-white text-3xl font-bold">Origo</Text>
           <Text className="text-blue-100 text-sm mt-1">
             {state.config?.name || 'Seu Negócio'}
           </Text>
@@ -59,7 +59,7 @@ export default function DashboardScreen() {
               
               <View className="flex-1 bg-surface rounded-lg p-4 border border-border">
                 <Text className="text-xs text-muted mb-1">Lucro</Text>
-                <Text className="text-lg font-bold text-reluiz-success">
+                <Text className="text-lg font-bold text-origo-success">
                   {formatCurrency(indicators.totalProfit)}
                 </Text>
               </View>
@@ -71,7 +71,7 @@ export default function DashboardScreen() {
             <View className="gap-3">
               <View className="flex-row items-center gap-2">
                 <Text className="text-xl font-bold text-foreground">🧠 Modo Consultor</Text>
-                <View className="bg-reluiz-primary rounded-full px-2 py-1">
+                <View className="bg-origo-primary rounded-full px-2 py-1">
                   <Text className="text-white text-xs font-bold">{insights.length}</Text>
                 </View>
               </View>
@@ -89,7 +89,7 @@ export default function DashboardScreen() {
               {insights.length > 3 && (
                 <Link href="/(tabs)/more" asChild>
                   <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
-                    <Text className="text-sm text-reluiz-primary font-semibold text-center mt-2">
+                    <Text className="text-sm text-origo-primary font-semibold text-center mt-2">
                       Ver todos os {insights.length} insights →
                     </Text>
                   </Pressable>
@@ -169,7 +169,7 @@ export default function DashboardScreen() {
               <Pressable
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               >
-                <View className="bg-reluiz-primary rounded-lg p-4 flex-row items-center justify-between">
+                <View className="bg-origo-primary rounded-lg p-4 flex-row items-center justify-between">
                   <Text className="text-white font-semibold text-base">Registrar Venda</Text>
                   <Text className="text-white text-xl">→</Text>
                 </View>
@@ -180,7 +180,7 @@ export default function DashboardScreen() {
               <Pressable
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               >
-                <View className="bg-reluiz-success rounded-lg p-4 flex-row items-center justify-between">
+                <View className="bg-origo-success rounded-lg p-4 flex-row items-center justify-between">
                   <Text className="text-white font-semibold text-base">Novo Produto</Text>
                   <Text className="text-white text-xl">→</Text>
                 </View>
@@ -192,7 +192,7 @@ export default function DashboardScreen() {
           {indicators.saleCount === 0 && indicators.productCount === 0 && (
             <View className="bg-surface rounded-lg p-6 border border-border items-center gap-3">
               <Text className="text-lg font-semibold text-foreground text-center">
-                Comece a usar o ReLuiz Business
+                Comece a usar o Origo
               </Text>
               <Text className="text-sm text-muted text-center">
                 Crie seus primeiros produtos e registre vendas para ver os indicadores em ação.

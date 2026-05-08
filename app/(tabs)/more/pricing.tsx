@@ -44,7 +44,7 @@ export default function PricingScreen() {
     <ScreenContainer className="p-0">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6">
+        <View className="bg-origo-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Planos e Precos</Text>
           <Text className="text-blue-100 text-sm mt-1">Escolha o plano ideal para seu negocio</Text>
         </View>
@@ -63,14 +63,14 @@ export default function PricingScreen() {
                   activeOpacity={0.7}
                   className={`rounded-2xl p-6 border-2 ${
                     isSelected
-                      ? `border-reluiz-primary bg-reluiz-primary bg-opacity-5`
+                      ? `border-origo-primary bg-origo-primary bg-opacity-5`
                       : `border-border bg-surface`
                   }`}
                 >
                   {/* Badge de plano atual */}
                   {isCurrentPlan && (
                     <View className="mb-3">
-                      <Text className="text-xs font-semibold text-reluiz-primary bg-reluiz-primary bg-opacity-10 px-3 py-1 rounded-full w-fit">
+                      <Text className="text-xs font-semibold text-origo-primary bg-origo-primary bg-opacity-10 px-3 py-1 rounded-full w-fit">
                         Plano Atual
                       </Text>
                     </View>
@@ -80,7 +80,7 @@ export default function PricingScreen() {
                   <View className="mb-4">
                     <Text className="text-2xl font-bold text-foreground">{plan.name}</Text>
                     <View className="flex-row items-baseline mt-2">
-                      <Text className="text-4xl font-bold text-reluiz-primary">
+                      <Text className="text-4xl font-bold text-origo-primary">
                         R$ {(plan.price / 100).toFixed(2)}
                       </Text>
                       <Text className="text-base text-muted ml-2">/mes</Text>
@@ -91,7 +91,7 @@ export default function PricingScreen() {
                   <View className="gap-2 mb-4">
                     {plan.features.map((feature, index) => (
                       <View key={index} className="flex-row items-center">
-                        <Text className="text-reluiz-primary mr-2">✓</Text>
+                        <Text className="text-origo-primary mr-2">✓</Text>
                         <Text className="text-sm text-foreground">{feature}</Text>
                       </View>
                     ))}
@@ -99,8 +99,8 @@ export default function PricingScreen() {
 
                   {/* Botao de acao */}
                   {isCurrentPlan ? (
-                    <View className="bg-reluiz-primary bg-opacity-10 py-3 rounded-lg">
-                      <Text className="text-center text-reluiz-primary font-semibold">
+                    <View className="bg-origo-primary bg-opacity-10 py-3 rounded-lg">
+                      <Text className="text-center text-origo-primary font-semibold">
                         Plano Ativo
                       </Text>
                     </View>
@@ -110,7 +110,7 @@ export default function PricingScreen() {
                       disabled={loading}
                       activeOpacity={0.8}
                       className={`py-3 rounded-lg ${
-                        isSelected ? 'bg-reluiz-primary' : 'bg-border'
+                        isSelected ? 'bg-origo-primary' : 'bg-border'
                       }`}
                     >
                       {loading ? (

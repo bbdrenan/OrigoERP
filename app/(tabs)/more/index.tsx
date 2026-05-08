@@ -48,7 +48,7 @@ export default function MoreScreen() {
     {
       id: 'settings',
       title: 'Configurações',
-      description: 'Personalize seu ReLuiz Business',
+      description: 'Personalize seu Origo',
       icon: 'gear',
       color: '#6366F1',
       route: '/(tabs)/more/settings',
@@ -117,10 +117,10 @@ export default function MoreScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6">
+        <View className="bg-origo-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Mais</Text>
           <Text className="text-blue-100 text-sm mt-1">
-            Recursos adicionais do ReLuiz Business
+            Recursos adicionais do Origo
           </Text>
         </View>
 
@@ -150,7 +150,7 @@ export default function MoreScreen() {
             <Pressable
               onPress={handleBackupNow}
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-              className="bg-reluiz-primary rounded-lg py-2 mt-2"
+              className="bg-origo-primary rounded-lg py-2 mt-2"
             >
               <Text className="text-white font-semibold text-center">Fazer Backup Agora</Text>
             </Pressable>
@@ -189,7 +189,7 @@ export default function MoreScreen() {
           {/* Seção de Informações */}
           <View className="mt-6 gap-4">
             <Text className="text-lg font-bold text-foreground">
-              Sobre o ReLuiz Business
+              Sobre o Origo
             </Text>
 
             <View className="bg-blue-50 rounded-lg p-4 border border-blue-200 gap-3">
@@ -200,7 +200,7 @@ export default function MoreScreen() {
                     Seu Consultor Digital
                   </Text>
                   <Text className="text-sm text-foreground mt-1">
-                    ReLuiz Business transforma dados em decisões estratégicas para seu negócio crescer.
+                    Origo transforma dados em decisões estratégicas para seu negócio crescer.
                   </Text>
                 </View>
               </View>

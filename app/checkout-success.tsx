@@ -61,7 +61,7 @@ export default function CheckoutSuccessScreen() {
         </View>
         <TouchableOpacity
           onPress={() => router.push('/(tabs)/more/pricing')}
-          className="bg-reluiz-primary px-6 py-3 rounded-lg w-full"
+          className="bg-origo-primary px-6 py-3 rounded-lg w-full"
         >
           <Text className="text-white text-center font-semibold">Voltar para Planos</Text>
         </TouchableOpacity>
@@ -84,13 +84,13 @@ export default function CheckoutSuccessScreen() {
         <View className="flex-1 px-6 py-8 gap-6">
           {/* Plano Ativado */}
           {planInfo && (
-            <View className="bg-surface border-2 border-reluiz-primary rounded-2xl p-6">
-              <Text className="text-sm font-semibold text-reluiz-primary mb-2">
+            <View className="bg-surface border-2 border-origo-primary rounded-2xl p-6">
+              <Text className="text-sm font-semibold text-origo-primary mb-2">
                 PLANO ATIVADO
               </Text>
               <Text className="text-3xl font-bold text-foreground mb-2">{planInfo.name}</Text>
               <View className="flex-row items-baseline gap-2 mb-4">
-                <Text className="text-2xl font-bold text-reluiz-primary">
+                <Text className="text-2xl font-bold text-origo-primary">
                   R$ {(planInfo.price / 100).toFixed(2)}
                 </Text>
                 <Text className="text-sm text-muted">/mes</Text>
@@ -101,7 +101,7 @@ export default function CheckoutSuccessScreen() {
                 <Text className="font-semibold text-foreground mb-2">Recursos Inclusos:</Text>
                 {planInfo.features.map((feature, index) => (
                   <View key={index} className="flex-row items-center gap-3">
-                    <View className="w-5 h-5 rounded-full bg-reluiz-primary items-center justify-center">
+                    <View className="w-5 h-5 rounded-full bg-origo-primary items-center justify-center">
                       <Text className="text-white text-xs font-bold">✓</Text>
                     </View>
                     <Text className="text-sm text-foreground flex-1">{feature}</Text>
@@ -117,7 +117,7 @@ export default function CheckoutSuccessScreen() {
 
             <View className="gap-4">
               <View className="flex-row gap-3">
-                <View className="w-8 h-8 rounded-full bg-reluiz-primary items-center justify-center">
+                <View className="w-8 h-8 rounded-full bg-origo-primary items-center justify-center">
                   <Text className="text-white font-bold">1</Text>
                 </View>
                 <View className="flex-1">
@@ -129,7 +129,7 @@ export default function CheckoutSuccessScreen() {
               </View>
 
               <View className="flex-row gap-3">
-                <View className="w-8 h-8 rounded-full bg-reluiz-primary items-center justify-center">
+                <View className="w-8 h-8 rounded-full bg-origo-primary items-center justify-center">
                   <Text className="text-white font-bold">2</Text>
                 </View>
                 <View className="flex-1">
@@ -141,7 +141,7 @@ export default function CheckoutSuccessScreen() {
               </View>
 
               <View className="flex-row gap-3">
-                <View className="w-8 h-8 rounded-full bg-reluiz-primary items-center justify-center">
+                <View className="w-8 h-8 rounded-full bg-origo-primary items-center justify-center">
                   <Text className="text-white font-bold">3</Text>
                 </View>
                 <View className="flex-1">
@@ -172,7 +172,7 @@ export default function CheckoutSuccessScreen() {
           <View className="gap-3">
             <TouchableOpacity
               onPress={() => router.replace('/(tabs)')}
-              className="bg-reluiz-primary px-6 py-4 rounded-lg"
+              className="bg-origo-primary px-6 py-4 rounded-lg"
             >
               <Text className="text-white text-center font-semibold text-lg">
                 Ir para Home

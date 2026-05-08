@@ -192,7 +192,7 @@ export default function ExpensesScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6">
+        <View className="bg-origo-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Custos Fixos Mensais</Text>
           <Text className="text-blue-100 text-sm mt-1">
             Gerencie seus custos fixos: aluguel, salários, utilidades, seguros, manutenção e impostos
@@ -249,7 +249,7 @@ export default function ExpensesScreen() {
             }}
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
           >
-            <View className="bg-reluiz-primary rounded-lg p-4 flex-row items-center justify-center gap-2">
+            <View className="bg-origo-primary rounded-lg p-4 flex-row items-center justify-center gap-2">
               <Text className="text-white font-bold text-base">+ Adicionar Custo Fixo</Text>
             </View>
           </Pressable>
@@ -306,7 +306,7 @@ export default function ExpensesScreen() {
                               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                             >
                               <View className="px-2 py-1 bg-blue-100 rounded">
-                                <Text className="text-xs font-bold text-reluiz-primary">
+                                <Text className="text-xs font-bold text-origo-primary">
                                   {expense.isActive ? 'Ativo' : 'Inativo'}
                                 </Text>
                               </View>
@@ -392,7 +392,7 @@ export default function ExpensesScreen() {
                       <View
                         className={`px-4 py-2 rounded-full border ${
                           formData.category === cat
-                            ? 'bg-reluiz-primary border-reluiz-primary'
+                            ? 'bg-origo-primary border-origo-primary'
                             : 'bg-surface border-border'
                         }`}
                       >
@@ -437,7 +437,7 @@ export default function ExpensesScreen() {
                       <View
                         className={`px-4 py-2 rounded-full border ${
                           formData.frequency === freq
-                            ? 'bg-reluiz-primary border-reluiz-primary'
+                            ? 'bg-origo-primary border-origo-primary'
                             : 'bg-surface border-border'
                         }`}
                       >
@@ -497,7 +497,7 @@ export default function ExpensesScreen() {
                   onPress={handleAddExpense}
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }, { flex: 1 }]}
                 >
-                  <View className="bg-reluiz-primary rounded-lg p-4 items-center">
+                  <View className="bg-origo-primary rounded-lg p-4 items-center">
                     <Text className="text-white font-bold">
                       {editingId ? 'Atualizar' : 'Adicionar'}
                     </Text>

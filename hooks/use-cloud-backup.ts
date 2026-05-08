@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BusinessState } from '@/lib/business-context';
 
-const BACKUP_KEY = 'reluiz_cloud_backup';
-const LAST_BACKUP_KEY = 'reluiz_last_backup_time';
+const BACKUP_KEY = 'origo_cloud_backup';
+const LAST_BACKUP_KEY = 'origo_last_backup_time';
 
 export function useCloudBackup() {
   const createBackup = async (state: BusinessState): Promise<boolean> => {

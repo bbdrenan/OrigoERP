@@ -50,7 +50,7 @@ export function usePushNotifications() {
 
       // Obter token Expo Push
       const token = await Notifications.getExpoPushTokenAsync({
-        projectId: 'reluiz-business',
+        projectId: 'origo-business',
       });
 
       setExpoPushToken(token.data);

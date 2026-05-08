@@ -11,9 +11,9 @@ import {
 } from '@/shared/auth-types';
 
 const STORAGE_KEYS = {
-  ACCESS_TOKEN: 'reluiz_access_token',
-  REFRESH_TOKEN: 'reluiz_refresh_token',
-  USER: 'reluiz_user',
+  ACCESS_TOKEN: 'origo_access_token',
+  REFRESH_TOKEN: 'origo_refresh_token',
+  USER: 'origo_user',
 };
 
 const initialState: AuthState = {

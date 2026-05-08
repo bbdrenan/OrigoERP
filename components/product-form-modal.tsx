@@ -94,7 +94,7 @@ export function ProductFormModal({
     >
       <View className="flex-1 bg-background">
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-4 flex-row items-center justify-between">
+        <View className="bg-origo-primary px-6 py-4 flex-row items-center justify-between">
           <Text className="text-white text-2xl font-bold">
             {isEditing ? 'Editar Produto' : 'Novo Produto'}
           </Text>
@@ -124,7 +124,7 @@ export function ProductFormModal({
                     className={cn(
                       'flex-1 py-3 rounded-lg items-center border-2',
                       stockType === type
-                        ? 'bg-reluiz-primary border-reluiz-primary'
+                        ? 'bg-origo-primary border-origo-primary'
                         : 'bg-surface border-border'
                     )}
                   >
@@ -254,7 +254,7 @@ export function ProductFormModal({
               <Pressable
                 onPress={handleSubmit}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                className="bg-reluiz-primary rounded-lg py-4 items-center"
+                className="bg-origo-primary rounded-lg py-4 items-center"
               >
                 <Text className="text-white font-bold text-lg">
                   {isEditing ? 'Atualizar Produto' : 'Criar Produto'}

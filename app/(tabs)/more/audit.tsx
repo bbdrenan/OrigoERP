@@ -54,7 +54,7 @@ export default function AuditScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)/more" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Auditoria</Text>
@@ -86,7 +86,7 @@ export default function AuditScreen() {
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                 className={`rounded-full px-4 py-2 ${
                   selectedFilter === 'ALL'
-                    ? 'bg-reluiz-primary'
+                    ? 'bg-origo-primary'
                     : 'bg-surface border border-border'
                 }`}
               >
@@ -108,7 +108,7 @@ export default function AuditScreen() {
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                   className={`rounded-full px-4 py-2 ${
                     selectedFilter === action
-                      ? 'bg-reluiz-primary'
+                      ? 'bg-origo-primary'
                       : 'bg-surface border border-border'
                   }`}
                 >
@@ -147,7 +147,7 @@ export default function AuditScreen() {
                         </Text>
                       </View>
                       <View className="bg-blue-50 rounded px-2 py-1">
-                        <Text className="text-xs font-semibold text-reluiz-primary">
+                        <Text className="text-xs font-semibold text-origo-primary">
                           {item.entity}
                         </Text>
                       </View>
@@ -191,7 +191,7 @@ export default function AuditScreen() {
 
           {auditLogs.length > 0 && (
             <View className="bg-blue-50 rounded-lg p-4 border border-blue-200 mt-4">
-              <Text className="text-xs font-semibold text-reluiz-primary mb-1">
+              <Text className="text-xs font-semibold text-origo-primary mb-1">
                 💡 Dica
               </Text>
               <Text className="text-xs text-foreground">

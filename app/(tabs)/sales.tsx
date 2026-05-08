@@ -179,7 +179,7 @@ export default function SalesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Venda Rápida</Text>
@@ -225,7 +225,7 @@ export default function SalesScreen() {
                         onPress={() => handleAddToCart(item.id)}
                         disabled={item.currentStock <= 0}
                         className={`rounded-lg px-3 py-2 ${
-                          item.currentStock > 0 ? 'bg-reluiz-primary' : 'bg-gray-400'
+                          item.currentStock > 0 ? 'bg-origo-primary' : 'bg-gray-400'
                         }`}
                       >
                         <Text className="text-white font-semibold text-sm">+</Text>
@@ -250,7 +250,7 @@ export default function SalesScreen() {
                     <View className="flex-row items-center justify-between mb-2">
                       <Text className="font-semibold text-foreground flex-1">{item.productName}</Text>
                       <Pressable onPress={() => handleRemoveFromCart(item.productId)}>
-                        <Text className="text-reluiz-error font-bold">✕</Text>
+                        <Text className="text-origo-error font-bold">✕</Text>
                       </Pressable>
                     </View>
                     <View className="flex-row items-center justify-between">
@@ -259,17 +259,17 @@ export default function SalesScreen() {
                       </Text>
                       <View className="flex-row items-center gap-2 bg-background rounded px-2 py-1">
                         <Pressable onPress={() => handleUpdateQuantity(item.productId, item.quantity - 1)}>
-                          <Text className="text-reluiz-primary font-bold">−</Text>
+                          <Text className="text-origo-primary font-bold">−</Text>
                         </Pressable>
                         <Text className="text-foreground font-semibold w-6 text-center">
                           {item.quantity}
                         </Text>
                         <Pressable onPress={() => handleUpdateQuantity(item.productId, item.quantity + 1)}>
-                          <Text className="text-reluiz-primary font-bold">+</Text>
+                          <Text className="text-origo-primary font-bold">+</Text>
                         </Pressable>
                       </View>
                     </View>
-                    <Text className="text-sm font-semibold text-reluiz-success mt-2">
+                    <Text className="text-sm font-semibold text-origo-success mt-2">
                       {formatCurrency(item.subtotal)}
                     </Text>
                   </View>
@@ -348,7 +348,7 @@ export default function SalesScreen() {
                 {discountAmount > 0 && (
                   <View className="flex-row justify-between">
                     <Text className="text-foreground">Desconto:</Text>
-                    <Text className="font-bold text-reluiz-error">-{formatCurrency(discountAmount)}</Text>
+                    <Text className="font-bold text-origo-error">-{formatCurrency(discountAmount)}</Text>
                   </View>
                 )}
                 <View className="flex-row justify-between">
@@ -357,15 +357,15 @@ export default function SalesScreen() {
                 </View>
                 <View className="border-t border-border pt-2 flex-row justify-between">
                   <Text className="text-foreground font-semibold">Total:</Text>
-                  <Text className="font-bold text-lg text-reluiz-primary">{formatCurrency(cartTotal)}</Text>
+                  <Text className="font-bold text-lg text-origo-primary">{formatCurrency(cartTotal)}</Text>
                 </View>
                 <View className="flex-row justify-between">
                   <Text className="text-foreground font-semibold">Lucro:</Text>
-                  <Text className="font-bold text-reluiz-success">{formatCurrency(cartProfit)}</Text>
+                  <Text className="font-bold text-origo-success">{formatCurrency(cartProfit)}</Text>
                 </View>
                 <View className="flex-row justify-between">
                   <Text className="text-foreground text-xs">Margem:</Text>
-                  <Text className="font-bold text-reluiz-success text-xs">{profitMargin.toFixed(1)}%</Text>
+                  <Text className="font-bold text-origo-success text-xs">{profitMargin.toFixed(1)}%</Text>
                 </View>
               </View>
 
@@ -373,7 +373,7 @@ export default function SalesScreen() {
               <Pressable
                 onPress={handleCompleteSale}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                className="bg-reluiz-success rounded-lg py-4"
+                className="bg-origo-success rounded-lg py-4"
               >
                 <Text className="text-white font-bold text-center text-lg">
                   Finalizar Venda
@@ -403,7 +403,7 @@ export default function SalesScreen() {
         onRequestClose={() => setShowCustomerModal(false)}
       >
         <View className="flex-1 bg-background">
-          <View className="bg-reluiz-primary px-6 py-4 flex-row items-center justify-between">
+          <View className="bg-origo-primary px-6 py-4 flex-row items-center justify-between">
             <Text className="text-white text-xl font-bold">Selecione Cliente</Text>
             <Pressable onPress={() => setShowCustomerModal(false)}>
               <Text className="text-white text-2xl font-bold">✕</Text>
@@ -418,7 +418,7 @@ export default function SalesScreen() {
               }}
               style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               className={`rounded-lg px-4 py-3 mb-2 ${
-                !selectedCustomerId ? 'bg-reluiz-primary' : 'bg-surface border border-border'
+                !selectedCustomerId ? 'bg-origo-primary' : 'bg-surface border border-border'
               }`}
             >
               <Text className={!selectedCustomerId ? 'text-white font-semibold' : 'text-foreground'}>
@@ -436,7 +436,7 @@ export default function SalesScreen() {
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                 className={`rounded-lg px-4 py-3 mb-2 ${
                   selectedCustomerId === customer.id
-                    ? 'bg-reluiz-primary'
+                    ? 'bg-origo-primary'
                     : 'bg-surface border border-border'
                 }`}
               >
@@ -472,7 +472,7 @@ export default function SalesScreen() {
         onRequestClose={() => setShowPaymentModal(false)}
       >
         <View className="flex-1 bg-background">
-          <View className="bg-reluiz-primary px-6 py-4 flex-row items-center justify-between">
+          <View className="bg-origo-primary px-6 py-4 flex-row items-center justify-between">
             <Text className="text-white text-xl font-bold">Forma de Pagamento</Text>
             <Pressable onPress={() => setShowPaymentModal(false)}>
               <Text className="text-white text-2xl font-bold">✕</Text>
@@ -490,7 +490,7 @@ export default function SalesScreen() {
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                 className={`rounded-lg px-4 py-3 mb-2 ${
                   selectedPaymentMethod === method
-                    ? 'bg-reluiz-primary'
+                    ? 'bg-origo-primary'
                     : 'bg-surface border border-border'
                 }`}
               >

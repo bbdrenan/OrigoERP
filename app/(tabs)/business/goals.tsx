@@ -44,7 +44,7 @@ export default function GoalsScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6">
+        <View className="bg-origo-primary px-6 py-6">
           <Text className="text-white text-2xl font-bold">Metas & Simulador</Text>
           <Text className="text-blue-100 text-sm mt-1">
             Planeje seu crescimento e projete lucros futuros
@@ -73,14 +73,14 @@ export default function GoalsScreen() {
 
               <View className="flex-row justify-between items-center pb-3 border-b border-border bg-green-50 -mx-4 px-4 py-2">
                 <Text className="text-sm font-semibold text-foreground">Lucro</Text>
-                <Text className="text-lg font-bold text-reluiz-success">
+                <Text className="text-lg font-bold text-origo-success">
                   {formatCurrency(currentMetrics.monthlyProfit)}
                 </Text>
               </View>
 
               <View className="flex-row justify-between items-center">
                 <Text className="text-sm text-muted">Margem</Text>
-                <Text className="text-lg font-bold text-reluiz-primary">
+                <Text className="text-lg font-bold text-origo-primary">
                   {currentMetrics.profitMargin.toFixed(1)}%
                 </Text>
               </View>
@@ -140,7 +140,7 @@ export default function GoalsScreen() {
                   <View
                     className={`rounded-lg p-4 mb-2 border ${
                       selectedScenario === index
-                        ? 'bg-reluiz-primary border-reluiz-primary'
+                        ? 'bg-origo-primary border-origo-primary'
                         : 'bg-surface border-border'
                     }`}
                   >
@@ -163,7 +163,7 @@ export default function GoalsScreen() {
                       </View>
                       {selectedScenario === index && (
                         <View className="w-6 h-6 bg-white rounded-full items-center justify-center">
-                          <Text className="text-reluiz-primary font-bold">✓</Text>
+                          <Text className="text-origo-primary font-bold">✓</Text>
                         </View>
                       )}
                     </View>
@@ -224,7 +224,7 @@ export default function GoalsScreen() {
                   <View
                     className={`flex-1 px-3 py-2 rounded-lg border ${
                       projectionMonths === months
-                        ? 'bg-reluiz-primary border-reluiz-primary'
+                        ? 'bg-origo-primary border-origo-primary'
                         : 'bg-surface border-border'
                     }`}
                   >
@@ -257,7 +257,7 @@ export default function GoalsScreen() {
                     no mês {projectionMonths}
                   </Text>
                 </View>
-                <Text className="text-2xl font-bold text-reluiz-success">
+                <Text className="text-2xl font-bold text-origo-success">
                   {formatCurrency(projection.projections[projection.projections.length - 1]?.profit || 0)}
                 </Text>
               </View>
@@ -269,7 +269,7 @@ export default function GoalsScreen() {
                     nos {projectionMonths} meses
                   </Text>
                 </View>
-                <Text className="text-2xl font-bold text-reluiz-primary">
+                <Text className="text-2xl font-bold text-origo-primary">
                   {formatCurrency(projection.totalProjectedProfit)}
                 </Text>
               </View>
@@ -282,10 +282,10 @@ export default function GoalsScreen() {
                   </Text>
                 </View>
                 <View className="items-end">
-                  <Text className="text-2xl font-bold text-reluiz-success">
+                  <Text className="text-2xl font-bold text-origo-success">
                     {formatCurrency(projection.profitIncrease)}
                   </Text>
-                  <Text className="text-xs text-reluiz-success font-bold mt-1">
+                  <Text className="text-xs text-origo-success font-bold mt-1">
                     +{projection.profitIncreasePercent.toFixed(1)}%
                   </Text>
                 </View>
@@ -298,7 +298,7 @@ export default function GoalsScreen() {
                     no mês {projectionMonths}
                   </Text>
                 </View>
-                <Text className="text-2xl font-bold text-reluiz-primary">
+                <Text className="text-2xl font-bold text-origo-primary">
                   {projection.projections[projection.projections.length - 1]?.margin.toFixed(1) || '0'}%
                 </Text>
               </View>
@@ -323,13 +323,13 @@ export default function GoalsScreen() {
                       <Text className="text-xs font-semibold text-foreground">
                         Mês {proj.month}
                       </Text>
-                      <Text className="text-xs font-bold text-reluiz-success">
+                      <Text className="text-xs font-bold text-origo-success">
                         {formatCurrency(proj.profit)}
                       </Text>
                     </View>
                     <View className="h-2 bg-gray-200 rounded-full overflow-hidden">
                       <View
-                        className="h-full bg-reluiz-success"
+                        className="h-full bg-origo-success"
                         style={{ width: `${percentage}%` }}
                       />
                     </View>

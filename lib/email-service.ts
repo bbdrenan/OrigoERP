@@ -43,7 +43,7 @@ class EmailService {
     const html = this.getConfirmationEmailTemplate(data);
     await this.sendEmail({
       to: data.email,
-      subject: 'Confirme seu email - ReLuiz Business',
+      subject: 'Confirme seu email - Origo',
       html,
     });
   }
@@ -55,7 +55,7 @@ class EmailService {
     const html = this.getPasswordResetEmailTemplate(data);
     await this.sendEmail({
       to: data.email,
-      subject: 'Recupere sua senha - ReLuiz Business',
+      subject: 'Recupere sua senha - Origo',
       html,
     });
   }
@@ -115,11 +115,11 @@ class EmailService {
         <body>
           <div class="container">
             <div class="header">
-              <h1>Bem-vindo ao ReLuiz Business!</h1>
+              <h1>Bem-vindo ao Origo!</h1>
             </div>
             <div class="content">
               <p>Olá ${data.name},</p>
-              <p>Obrigado por se registrar no ReLuiz Business. Para confirmar seu email e ativar sua conta, clique no botão abaixo:</p>
+              <p>Obrigado por se registrar no Origo. Para confirmar seu email e ativar sua conta, clique no botão abaixo:</p>
               <center>
                 <a href="${data.confirmationLink}" class="button">Confirmar Email</a>
               </center>
@@ -129,7 +129,7 @@ class EmailService {
               <p>Se você não criou esta conta, ignore este email.</p>
             </div>
             <div class="footer">
-              <p>&copy; 2026 ReLuiz Business. Todos os direitos reservados.</p>
+              <p>&copy; 2026 Origo. Todos os direitos reservados.</p>
             </div>
           </div>
         </body>
@@ -175,7 +175,7 @@ class EmailService {
               <p>Nunca compartilhe este link com ninguém.</p>
             </div>
             <div class="footer">
-              <p>&copy; 2026 ReLuiz Business. Todos os direitos reservados.</p>
+              <p>&copy; 2026 Origo. Todos os direitos reservados.</p>
             </div>
           </div>
         </body>

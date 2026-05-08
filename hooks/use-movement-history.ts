@@ -3,9 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StockMovement, AuditLog, PaymentRecord, AuditAction, AuditEntity } from '@/shared/audit-types';
 
 const STORAGE_KEYS = {
-  STOCK_MOVEMENTS: 'reluiz_stock_movements',
-  AUDIT_LOGS: 'reluiz_audit_logs',
-  PAYMENT_RECORDS: 'reluiz_payment_records',
+  STOCK_MOVEMENTS: 'origo_stock_movements',
+  AUDIT_LOGS: 'origo_audit_logs',
+  PAYMENT_RECORDS: 'origo_payment_records',
 };
 
 export function useMovementHistory() {

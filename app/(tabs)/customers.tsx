@@ -113,7 +113,7 @@ export default function CustomersScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center justify-between">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center justify-between">
           <View className="flex-row items-center gap-4 flex-1">
             <BackButton fallbackRoute="/(tabs)" />
             <View className="flex-1">
@@ -128,7 +128,7 @@ export default function CustomersScreen() {
             style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             className="bg-white rounded-lg px-4 py-2"
           >
-            <Text className="text-reluiz-primary font-semibold">+ Novo</Text>
+            <Text className="text-origo-primary font-semibold">+ Novo</Text>
           </Pressable>
         </View>
 
@@ -145,7 +145,7 @@ export default function CustomersScreen() {
               </View>
               <View className="flex-1 bg-surface rounded-lg p-4 border border-border">
                 <Text className="text-xs text-muted mb-1">Faturamento</Text>
-                <Text className="text-xl font-bold text-reluiz-success">
+                <Text className="text-xl font-bold text-origo-success">
                   {formatCurrency(filteredCustomers.reduce((sum, c) => sum + c.totalSpent, 0))}
                 </Text>
               </View>
@@ -170,7 +170,7 @@ export default function CustomersScreen() {
                   <View
                     className={`px-3 py-2 rounded-full ${
                       sortBy === sort
-                        ? 'bg-reluiz-primary'
+                        ? 'bg-origo-primary'
                         : 'bg-surface border border-border'
                     }`}
                   >
@@ -204,7 +204,7 @@ export default function CustomersScreen() {
                   >
                     <View className="bg-surface border border-border rounded-lg p-4 flex-row items-center gap-4 mb-2">
                         {/* Posição */}
-                        <View className="w-10 h-10 bg-reluiz-primary rounded-full items-center justify-center">
+                        <View className="w-10 h-10 bg-origo-primary rounded-full items-center justify-center">
                           <Text className="text-white font-bold text-sm">
                             {index + 1}
                           </Text>
@@ -228,7 +228,7 @@ export default function CustomersScreen() {
 
                         {/* Total Gasto */}
                         <View className="items-end">
-                          <Text className="text-lg font-bold text-reluiz-success">
+                          <Text className="text-lg font-bold text-origo-success">
                             {formatCurrency(item.totalSpent)}
                           </Text>
                           <Text className="text-xs text-muted mt-1">

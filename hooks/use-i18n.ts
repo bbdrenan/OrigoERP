@@ -10,7 +10,7 @@ interface Translations {
 
 const translations: Translations = {
   pt: {
-    'app.title': 'ReLuiz Business',
+    'app.title': 'Origo',
     'app.subtitle': 'Seu Negócio',
     'nav.dashboard': 'Dashboard',
     'nav.business': 'Negócio',
@@ -52,7 +52,7 @@ const translations: Translations = {
     'settings.security': 'Segurança',
   },
   en: {
-    'app.title': 'ReLuiz Business',
+    'app.title': 'Origo',
     'app.subtitle': 'Your Business',
     'nav.dashboard': 'Dashboard',
     'nav.business': 'Business',
@@ -94,7 +94,7 @@ const translations: Translations = {
     'settings.security': 'Security',
   },
   es: {
-    'app.title': 'ReLuiz Business',
+    'app.title': 'Origo',
     'app.subtitle': 'Tu Negocio',
     'nav.dashboard': 'Panel de Control',
     'nav.business': 'Negocio',

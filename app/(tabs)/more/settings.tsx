@@ -153,12 +153,12 @@ export default function SettingsScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-reluiz-primary px-6 py-6 flex-row items-center gap-4">
+        <View className="bg-origo-primary px-6 py-6 flex-row items-center gap-4">
           <BackButton fallbackRoute="/(tabs)/more" />
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Configurações</Text>
             <Text className="text-blue-100 text-sm mt-1">
-              Personalize seu ReLuiz Business
+              Personalize seu Origo
             </Text>
           </View>
         </View>
@@ -177,7 +177,7 @@ export default function SettingsScreen() {
                 onPress={() => setIsEditing(!isEditing)}
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
               >
-                <Text className="text-reluiz-primary font-semibold">
+                <Text className="text-origo-primary font-semibold">
                   {isEditing ? 'Cancelar' : 'Editar'}
                 </Text>
               </Pressable>
@@ -208,7 +208,7 @@ export default function SettingsScreen() {
                         style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                         className={`flex-1 rounded-lg py-2 ${
                           businessSize === size
-                            ? 'bg-reluiz-primary'
+                            ? 'bg-origo-primary'
                             : 'bg-background border border-border'
                         }`}
                       >
@@ -237,7 +237,7 @@ export default function SettingsScreen() {
                         style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
                         className={`flex-1 rounded-lg py-2 ${
                           currency === curr
-                            ? 'bg-reluiz-primary'
+                            ? 'bg-origo-primary'
                             : 'bg-background border border-border'
                         }`}
                       >
@@ -259,7 +259,7 @@ export default function SettingsScreen() {
                 <Pressable
                   onPress={handleSaveCompanyInfo}
                   style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                  className="bg-reluiz-primary rounded-lg py-3 mt-2"
+                  className="bg-origo-primary rounded-lg py-3 mt-2"
                 >
                   <Text className="text-white font-bold text-center">Salvar Alterações</Text>
                 </Pressable>
@@ -312,7 +312,7 @@ export default function SettingsScreen() {
             <View className="gap-3">
               <Text className="text-lg font-bold text-foreground">Sua Assinatura</Text>
 
-              <View className="bg-gradient-to-r from-reluiz-primary to-blue-600 rounded-2xl p-6 gap-4">
+              <View className="bg-gradient-to-r from-origo-primary to-blue-600 rounded-2xl p-6 gap-4">
                 <View>
                   <Text className="text-sm font-semibold text-white opacity-90">Plano Ativo</Text>
                   <Text className="text-3xl font-bold text-white mt-1">
@@ -363,7 +363,7 @@ export default function SettingsScreen() {
                 onPress={handleBackupNow}
                 disabled={isBackingUp}
                 style={({ pressed }) => [{ opacity: pressed && !isBackingUp ? 0.8 : 1 }]}
-                className="bg-reluiz-primary rounded-lg py-3 mt-2"
+                className="bg-origo-primary rounded-lg py-3 mt-2"
               >
                 {isBackingUp ? (
                   <ActivityIndicator color="#fff" />
@@ -382,7 +382,7 @@ export default function SettingsScreen() {
               <View className="flex-row items-start gap-3">
                 <Text className="text-2xl">✨</Text>
                 <View className="flex-1">
-                  <Text className="font-semibold text-foreground">ReLuiz Business v1.0.0</Text>
+                  <Text className="font-semibold text-foreground">Origo v1.0.0</Text>
                   <Text className="text-sm text-foreground mt-1">
                     Seu consultor digital para transformar dados em decisões estratégicas.
                   </Text>
