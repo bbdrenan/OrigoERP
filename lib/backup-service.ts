@@ -1,292 +1,107 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 /**
- * Serviço de Backup Automático Diário com DigitalOcean Spaces
- * Faz backup dos dados do app para DigitalOcean Spaces
+ * Serviço de Backup com DigitalOcean Spaces
+ * 
+ * NOTA: Este arquivo será implementado no backend (Node.js)
+ * não no frontend (React Native)
+ * 
+ * Responsável por:
+ * - Criar backups comprimidos dos dados locais
+ * - Fazer upload para DigitalOcean Spaces
+ * - Listar backups disponíveis
+ * - Restaurar dados de backups anteriores
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { digitalOceanSpaces } from './digitalocean-spaces-client';
-
-const BACKUP_CONFIG_KEY = 'origo_backup_config';
-const BACKUP_HISTORY_KEY = 'origo_backup_history';
-
-export interface BackupConfig {
-  enabled: boolean;
-  lastBackupTime: string | null;
-  backupInterval: number; // em milissegundos
-  autoBackupEnabled: boolean;
-  maxBackups: number; // número máximo de backups a manter
-}
-
-export interface BackupRecord {
+export interface BackupMetadata {
   id: string;
-  timestamp: string;
-  url: string;
+  userId: string;
+  timestamp: number;
   size: number;
   status: 'success' | 'failed';
   error?: string;
 }
 
-const DEFAULT_CONFIG: BackupConfig = {
-  enabled: true,
-  lastBackupTime: null,
-  backupInterval: 24 * 60 * 60 * 1000, // 24 horas
-  autoBackupEnabled: true,
-  maxBackups: 10,
-};
+export interface BackupData {
+  products: any[];
+  sales: any[];
+  customers: any[];
+  expenses: any[];
+  timestamp: number;
+}
+
+const BACKUP_METADATA_KEY = 'backup_metadata';
+const BACKUP_HISTORY_KEY = 'backup_history';
 
 /**
- * Obtém configuração de backup
+ * Criar backup dos dados locais
+ * 
+ * NOTA: Esta função deve ser usada apenas no backend
  */
-export async function getBackupConfig(): Promise<BackupConfig> {
-  try {
-    const config = await AsyncStorage.getItem(BACKUP_CONFIG_KEY);
-    return config ? JSON.parse(config) : DEFAULT_CONFIG;
-  } catch (error) {
-    console.error('Erro ao obter config de backup:', error);
-    return DEFAULT_CONFIG;
-  }
+export async function createBackup(userId: string): Promise<BackupMetadata> {
+  throw new Error(
+    'Backup deve ser criado apenas no backend. ' +
+    'Use a API do servidor para fazer backup dos dados.'
+  );
 }
 
 /**
- * Salva configuração de backup
+ * Listar backups disponíveis
  */
-export async function saveBackupConfig(config: Partial<BackupConfig>): Promise<void> {
-  try {
-    const current = await getBackupConfig();
-    const updated = { ...current, ...config };
-    await AsyncStorage.setItem(BACKUP_CONFIG_KEY, JSON.stringify(updated));
-  } catch (error) {
-    console.error('Erro ao salvar config de backup:', error);
-    throw error;
-  }
-}
-
-/**
- * Obtém histórico de backups
- */
-export async function getBackupHistory(): Promise<BackupRecord[]> {
+export async function listBackups(userId: string): Promise<BackupMetadata[]> {
   try {
     const history = await AsyncStorage.getItem(BACKUP_HISTORY_KEY);
-    return history ? JSON.parse(history) : [];
+    if (!history) return [];
+    
+    const backups = JSON.parse(history);
+    return backups.filter((b: any) => b.userId === userId);
   } catch (error) {
-    console.error('Erro ao obter histórico de backup:', error);
+    console.error('Erro ao listar backups:', error);
     return [];
   }
 }
 
 /**
- * Adiciona registro de backup ao histórico
+ * Restaurar dados de um backup
  */
-export async function addBackupRecord(record: BackupRecord): Promise<void> {
+export async function restoreBackup(backupId: string): Promise<boolean> {
+  throw new Error(
+    'Restauração de backup deve ser feita apenas no backend. ' +
+    'Use a API do servidor para restaurar dados.'
+  );
+}
+
+/**
+ * Obter status do último backup
+ */
+export async function getLastBackupStatus(): Promise<BackupMetadata | null> {
   try {
-    const history = await getBackupHistory();
-    history.push(record);
+    const history = await AsyncStorage.getItem(BACKUP_HISTORY_KEY);
+    if (!history) return null;
     
-    // Manter apenas os últimos N backups
-    const config = await getBackupConfig();
-    if (history.length > config.maxBackups) {
-      history.splice(0, history.length - config.maxBackups);
-    }
+    const backups = JSON.parse(history);
+    return backups.length > 0 ? backups[backups.length - 1] : null;
+  } catch (error) {
+    console.error('Erro ao obter status do backup:', error);
+    return null;
+  }
+}
+
+/**
+ * Deletar backup antigo
+ */
+export async function deleteBackup(backupId: string): Promise<boolean> {
+  try {
+    const history = await AsyncStorage.getItem(BACKUP_HISTORY_KEY);
+    if (!history) return false;
     
-    await AsyncStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(history));
+    const backups = JSON.parse(history);
+    const filtered = backups.filter((b: any) => b.id !== backupId);
+    
+    await AsyncStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(filtered));
+    return true;
   } catch (error) {
-    console.error('Erro ao adicionar registro de backup:', error);
-    throw error;
-  }
-}
-
-/**
- * Coleta todos os dados do app para backup
- */
-export async function collectAppData(): Promise<any> {
-  try {
-    const keys = await AsyncStorage.getAllKeys();
-    const data: Record<string, any> = {};
-
-    for (const key of keys) {
-      if (!key.startsWith('origo_backup') && !key.startsWith('origo_auth')) {
-        const value = await AsyncStorage.getItem(key);
-        if (value) {
-          try {
-            data[key] = JSON.parse(value);
-          } catch {
-            data[key] = value;
-          }
-        }
-      }
-    }
-
-    return {
-      appData: data,
-      timestamp: new Date().toISOString(),
-      version: '1.0',
-    };
-  } catch (error) {
-    console.error('Erro ao coletar dados do app:', error);
-    throw error;
-  }
-}
-
-/**
- * Faz backup dos dados do app
- */
-export async function performBackup(): Promise<BackupRecord> {
-  const backupId = `backup-${Date.now()}`;
-  
-  try {
-    console.log('[Backup] Iniciando backup:', backupId);
-
-    // Coletar dados
-    const appData = await collectAppData();
-
-    // Fazer backup no DigitalOcean
-    const backupUrl = await digitalOceanSpaces.backup(appData, 'origo-app');
-
-    const record: BackupRecord = {
-      id: backupId,
-      timestamp: new Date().toISOString(),
-      url: backupUrl,
-      size: JSON.stringify(appData).length,
-      status: 'success',
-    };
-
-    // Adicionar ao histórico
-    await addBackupRecord(record);
-
-    // Atualizar última hora de backup
-    await saveBackupConfig({ lastBackupTime: new Date().toISOString() });
-
-    console.log('[Backup] Backup concluído com sucesso:', backupId);
-    return record;
-  } catch (error: any) {
-    console.error('[Backup] Erro ao fazer backup:', error);
-
-    const record: BackupRecord = {
-      id: backupId,
-      timestamp: new Date().toISOString(),
-      url: '',
-      size: 0,
-      status: 'failed',
-      error: error.message,
-    };
-
-    await addBackupRecord(record);
-    throw error;
-  }
-}
-
-/**
- * Verifica se é hora de fazer backup automático
- */
-export async function shouldPerformAutoBackup(): Promise<boolean> {
-  try {
-    const config = await getBackupConfig();
-
-    if (!config.enabled || !config.autoBackupEnabled) {
-      return false;
-    }
-
-    if (!config.lastBackupTime) {
-      return true; // Nunca foi feito backup
-    }
-
-    const lastBackup = new Date(config.lastBackupTime).getTime();
-    const now = Date.now();
-    const timeSinceLastBackup = now - lastBackup;
-
-    return timeSinceLastBackup >= config.backupInterval;
-  } catch (error) {
-    console.error('Erro ao verificar se deve fazer backup:', error);
+    console.error('Erro ao deletar backup:', error);
     return false;
   }
 }
-
-/**
- * Restaura dados de um backup
- */
-export async function restoreFromBackup(backupUrl: string): Promise<void> {
-  try {
-    console.log('[Restore] Iniciando restauração de:', backupUrl);
-
-    // Baixar dados do backup
-    const backupData = await digitalOceanSpaces.restore(backupUrl);
-
-    // Restaurar dados no AsyncStorage
-    if (backupData.appData) {
-      for (const [key, value] of Object.entries(backupData.appData)) {
-        await AsyncStorage.setItem(key, JSON.stringify(value));
-      }
-    }
-
-    console.log('[Restore] Restauração concluída com sucesso');
-  } catch (error) {
-    console.error('[Restore] Erro ao restaurar backup:', error);
-    throw error;
-  }
-}
-
-/**
- * Deleta um backup do histórico e do DigitalOcean
- */
-export async function deleteBackup(backupId: string): Promise<void> {
-  try {
-    const history = await getBackupHistory();
-    const backup = history.find((b) => b.id === backupId);
-
-    if (!backup) {
-      throw new Error('Backup não encontrado');
-    }
-
-    // Deletar do DigitalOcean
-    const filePath = backup.url.split('.com/')[1];
-    if (filePath) {
-      await digitalOceanSpaces.delete(filePath);
-    }
-
-    // Remover do histórico
-    const updatedHistory = history.filter((b) => b.id !== backupId);
-    await AsyncStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(updatedHistory));
-
-    console.log('[Backup] Backup deletado:', backupId);
-  } catch (error) {
-    console.error('[Backup] Erro ao deletar backup:', error);
-    throw error;
-  }
-}
-
-/**
- * Limpa backups antigos mantendo apenas os últimos N
- */
-export async function cleanupOldBackups(): Promise<void> {
-  try {
-    const config = await getBackupConfig();
-    const history = await getBackupHistory();
-
-    if (history.length > config.maxBackups) {
-      const backupsToDelete = history.slice(0, history.length - config.maxBackups);
-
-      for (const backup of backupsToDelete) {
-        try {
-          await deleteBackup(backup.id);
-        } catch (error) {
-          console.error('[Backup] Erro ao deletar backup antigo:', error);
-        }
-      }
-    }
-  } catch (error) {
-    console.error('[Backup] Erro ao limpar backups antigos:', error);
-  }
-}
-
-export const backupService = {
-  getConfig: getBackupConfig,
-  saveConfig: saveBackupConfig,
-  getHistory: getBackupHistory,
-  addRecord: addBackupRecord,
-  collectData: collectAppData,
-  performBackup,
-  shouldAutoBackup: shouldPerformAutoBackup,
-  restore: restoreFromBackup,
-  delete: deleteBackup,
-  cleanup: cleanupOldBackups,
-};

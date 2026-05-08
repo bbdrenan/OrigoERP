@@ -2,24 +2,22 @@ import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator } from 
 import { useState, useEffect } from 'react';
 import { useRouter, Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
-import { useSupabaseAuth } from '@/hooks/use-supabase-auth';
+import { useAuth } from '@/lib/auth-context';
+import { useGoogleAuth, useAppleAuth } from '@/hooks/use-oauth';
 
 export default function LoginScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { signIn, loading, error: supabaseError, isAuthenticated } = useSupabaseAuth();
+  const { login } = useAuth();
+  const { login: googleLogin, isLoading: googleLoading, error: googleError } = useGoogleAuth();
+  const { login: appleLogin, isLoading: appleLoading, error: appleError } = useAppleAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-
-  // Redirecionar se autenticado
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.replace('/(tabs)');
-    }
-  }, [isAuthenticated, router]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authError, setAuthError] = useState('');
 
   // Limpar erro quando usuário começa a digitar
   useEffect(() => {
@@ -42,14 +40,43 @@ export default function LoginScreen() {
       return;
     }
 
+    setIsSubmitting(true);
     setError('');
-    const result = await signIn(email.toLowerCase().trim(), password);
-    if (!result.success) {
-      setError(result.error || 'Erro ao fazer login');
+
+    try {
+      await login({
+        email: email.toLowerCase().trim(),
+        password,
+      });
+      // Se chegou aqui, login foi bem-sucedido
+      // O AuthContext vai redirecionar automaticamente
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao fazer login. Verifique suas credenciais.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
 
+
+  const displayError = error || authError || googleError || appleError;
+  const isLoading_ = isSubmitting || googleLoading || appleLoading;
+
+  const handleGoogleLogin = async () => {
+    try {
+      await googleLogin();
+    } catch (err) {
+      // Erro já está em googleError
+    }
+  };
+
+  const handleAppleLogin = async () => {
+    try {
+      await appleLogin();
+    } catch (err) {
+      // Erro já está em appleError
+    }
+  };
 
   return (
     <ScrollView
@@ -60,14 +87,14 @@ export default function LoginScreen() {
       <View className="flex-1 px-6 py-8 justify-center">
         {/* Logo/Header */}
         <View className="items-center mb-8">
-          <Text className="text-4xl font-bold text-primary mb-2">Origo</Text>
-          <Text className="text-lg text-muted">Tudo Conectado. Gestão Inteligente.</Text>
+          <Text className="text-4xl font-bold text-primary mb-2">ReLuiz</Text>
+          <Text className="text-lg text-muted">Seu Negócio na Palma da Mão</Text>
         </View>
 
         {/* Error Message */}
-        {(error || supabaseError) && (
+        {displayError && (
           <View className="bg-error/10 border border-error rounded-lg p-4 mb-6">
-            <Text className="text-sm text-error font-semibold">⚠️ {error || supabaseError}</Text>
+            <Text className="text-sm text-error font-semibold">⚠️ {displayError}</Text>
           </View>
         )}
 
@@ -78,7 +105,7 @@ export default function LoginScreen() {
             placeholder="seu@email.com"
             value={email}
             onChangeText={setEmail}
-            editable={!loading}
+            editable={!isLoading_}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -95,7 +122,7 @@ export default function LoginScreen() {
               placeholder="••••••••"
               value={password}
               onChangeText={setPassword}
-              editable={!loading}
+              editable={!isLoading_}
               secureTextEntry={!showPassword}
               autoComplete="password"
               className="flex-1 text-foreground"
@@ -115,32 +142,88 @@ export default function LoginScreen() {
         {/* Login Button */}
         <Pressable
           onPress={handleLogin}
-          disabled={loading}
+          disabled={isLoading_}
           style={({ pressed }) => [
-            { opacity: pressed && !loading ? 0.8 : 1 },
-            loading && { opacity: 0.6 },
+            { opacity: pressed && !isLoading_ ? 0.8 : 1 },
+            isLoading_ && { opacity: 0.6 },
           ]}
           className="bg-primary rounded-lg py-4 flex-row items-center justify-center mb-4"
         >
-          {loading ? (
+          {isLoading_ ? (
             <ActivityIndicator color="white" size="small" />
           ) : (
             <Text className="text-white font-bold text-lg">Entrar</Text>
           )}
         </Pressable>
 
-        {/* Info Section */}
-        <View className="mt-8 p-4 rounded-lg bg-surface border border-border">
-          <Text className="text-xs text-muted text-center">
-            Suas credenciais são sincronizadas com Supabase
-          </Text>
+        {/* Forgot Password Link */}
+        <Link href="/auth/forgot-password" asChild>
+          <Pressable
+            disabled={isLoading_}
+            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+            className="items-center mb-8"
+          >
+            <Text className="text-primary font-semibold text-sm">
+              Esqueceu a senha?
+            </Text>
+          </Pressable>
+        </Link>
+
+        {/* Divider */}
+        <View className="flex-row items-center mb-6">
+          <View className="flex-1 h-px bg-border" />
+          <Text className="px-4 text-muted text-sm">ou</Text>
+          <View className="flex-1 h-px bg-border" />
+        </View>
+
+        {/* Social Login Buttons */}
+        <View className="gap-3 mb-8">
+          {/* Google Button */}
+          <Pressable
+            onPress={handleGoogleLogin}
+            disabled={isLoading_}
+            style={({ pressed }) => [
+              { opacity: pressed && !isLoading_ ? 0.8 : 1 },
+              isLoading_ && { opacity: 0.6 },
+            ]}
+            className="border border-border rounded-lg py-3 flex-row items-center justify-center"
+          >
+            {googleLoading ? (
+              <ActivityIndicator color={colors.foreground} size="small" />
+            ) : (
+              <>
+                <Text className="text-2xl mr-3">🔍</Text>
+                <Text className="text-foreground font-semibold">Entrar com Google</Text>
+              </>
+            )}
+          </Pressable>
+
+          {/* Apple Button */}
+          <Pressable
+            onPress={handleAppleLogin}
+            disabled={isLoading_}
+            style={({ pressed }) => [
+              { opacity: pressed && !isLoading_ ? 0.8 : 1 },
+              isLoading_ && { opacity: 0.6 },
+            ]}
+            className="border border-border rounded-lg py-3 flex-row items-center justify-center"
+          >
+            {appleLoading ? (
+              <ActivityIndicator color={colors.foreground} size="small" />
+            ) : (
+              <>
+                <Text className="text-2xl mr-3">🍎</Text>
+                <Text className="text-foreground font-semibold">Entrar com Apple</Text>
+              </>
+            )}
+          </Pressable>
         </View>
 
         {/* Register Link */}
-        <View className="flex-row items-center justify-center mt-6">
+        <View className="flex-row items-center justify-center">
           <Text className="text-muted text-sm">Não tem conta? </Text>
           <Link href="/auth/register" asChild>
-            <Pressable disabled={loading} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
+            <Pressable disabled={isLoading_} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
               <Text className="text-primary font-bold text-sm">Criar agora</Text>
             </Pressable>
           </Link>

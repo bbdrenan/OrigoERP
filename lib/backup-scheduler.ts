@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { performBackup } from './backup-service';
+import { createBackup } from './backup-service';
 
 /**
  * Agendador de Backup Automatico
@@ -56,7 +56,7 @@ export async function initializeBackupScheduler(userId: string): Promise<void> {
 
     if (nextBackupTime <= now) {
       console.log('Executando backup imediato...');
-      await performBackup();
+      await createBackup(userId);
       await updateBackupConfig({ lastBackupTime: now, nextBackupTime: now + config.intervalMinutes * 60 * 1000 });
     }
 
@@ -100,7 +100,7 @@ function startBackupScheduler(userId: string, config: BackupScheduleConfig): voi
       }
 
       console.log('Executando backup agendado...');
-      await performBackup();
+      await createBackup(userId);
       await updateBackupConfig({
         lastBackupTime: now,
         nextBackupTime: now + currentConfig.intervalMinutes * 60 * 1000,
@@ -195,7 +195,7 @@ async function countBackupsToday(): Promise<number> {
 export async function forceBackupNow(userId: string): Promise<boolean> {
   try {
     console.log('Forcando backup imediato...');
-    const result = await performBackup();
+    const result = await createBackup(userId);
 
     if (result) {
       const now = Date.now();
