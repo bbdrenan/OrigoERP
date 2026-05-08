@@ -8,6 +8,7 @@ import { useCloudBackup } from '@/hooks/use-cloud-backup';
 import { useState, useEffect } from 'react';
 import { BusinessSize } from '@/shared/types';
 import { getUserPlan, cancelSubscription, hasActivePlan, PLANS } from '@/lib/stripe-service';
+import { SyncDashboard } from '@/components/sync-dashboard';
 
 export default function SettingsScreen() {
   const colors = useColors();
@@ -160,6 +161,11 @@ export default function SettingsScreen() {
               Personalize seu ReLuiz Business
             </Text>
           </View>
+        </View>
+
+        {/* Dashboard de Sincronização */}
+        <View className="border-b border-border">
+          <SyncDashboard />
         </View>
 
         <View className="flex-1 px-4 py-6 gap-6">
