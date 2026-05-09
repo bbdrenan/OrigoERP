@@ -5,6 +5,7 @@ import { BackButton } from '@/components/back-button';
 import { SearchBar } from '@/components/search-bar';
 import { DeleteConfirmationModal } from '@/components/delete-confirmation-modal';
 import { ProductFormModal } from '@/components/product-form-modal';
+import { QuickRestockModal } from '@/components/quick-restock-modal';
 import { useBusiness } from '@/lib/business-context';
 import { useExportReports } from '@/hooks/use-export-reports';
 import { useColors } from '@/hooks/use-colors';
@@ -22,6 +23,8 @@ export default function StockScreen() {
   const [activeTab, setActiveTab] = useState<'products' | 'inputs'>('products');
   const [formModalVisible, setFormModalVisible] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [restockModalVisible, setRestockModalVisible] = useState(false);
+  const [productToRestock, setProductToRestock] = useState<Product | null>(null);
 
   if (state.isLoading) {
     return (
@@ -72,6 +75,30 @@ export default function StockScreen() {
 
   const handleViewHistory = (productId: string) => {
     Alert.alert('Histórico', 'Funcionalidade de histórico em desenvolvimento');
+  };
+
+  const handleQuickRestock = (productId: string) => {
+    const product = state.products.find((p) => p.id === productId);
+    if (product) {
+      setProductToRestock(product);
+      setRestockModalVisible(true);
+    }
+  };
+
+  const handleRestockSubmit = (quantity: number) => {
+    if (productToRestock) {
+      dispatch({
+        type: 'UPDATE_PRODUCT',
+        payload: {
+          ...productToRestock,
+          currentStock: productToRestock.currentStock + quantity,
+          updatedAt: new Date(),
+        } as Product,
+      });
+      Alert.alert('Sucesso', `Adicionado ${quantity} unidades ao estoque de ${productToRestock.name}`);
+      setRestockModalVisible(false);
+      setProductToRestock(null);
+    }
   };
 
   const handleAddProduct = () => {
@@ -208,6 +235,7 @@ export default function StockScreen() {
                   onEdit={() => handleEditProduct(item.id)}
                   onHistory={() => handleViewHistory(item.id)}
                   onDelete={() => handleDeleteProduct(item.id, item.name)}
+                  onQuickRestock={() => handleQuickRestock(item.id)}
                 />
               )}
               scrollEnabled={false}
@@ -277,6 +305,17 @@ export default function StockScreen() {
         onSubmit={handleSubmitProduct}
         initialProduct={editingProduct || undefined}
         isEditing={!!editingProduct}
+      />
+
+      {/* Modal de Reposição Rápida */}
+      <QuickRestockModal
+        visible={restockModalVisible}
+        product={productToRestock}
+        onClose={() => {
+          setRestockModalVisible(false);
+          setProductToRestock(null);
+        }}
+        onSubmit={handleRestockSubmit}
       />
     </ScreenContainer>
   );

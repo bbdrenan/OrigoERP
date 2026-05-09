@@ -9,6 +9,7 @@ interface ProductCardProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onHistory?: () => void;
+  onQuickRestock?: () => void;
 }
 
 function getStockStatus(product: Product): StockStatus {
@@ -38,6 +39,7 @@ export function ProductCard({
   onEdit,
   onDelete,
   onHistory,
+  onQuickRestock,
 }: ProductCardProps) {
   const status = getStockStatus(product);
   const margin = ((product.salePrice - product.costPrice) / product.salePrice) * 100;
@@ -89,6 +91,16 @@ export function ProductCard({
         </View>
 
         <View className="flex-row gap-2">
+          {(status === StockStatus.CRITICAL || status === StockStatus.LOW) && onQuickRestock && (
+            <Pressable
+              onPress={onQuickRestock}
+              className="flex-1 bg-origo-warning py-2 rounded"
+            >
+              <Text className="text-white text-center text-sm font-semibold">
+                + Adicionar
+              </Text>
+            </Pressable>
+          )}
           {onEdit && (
             <Pressable
               onPress={onEdit}
