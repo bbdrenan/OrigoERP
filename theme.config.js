@@ -1,38 +1,67 @@
 /** @type {const} */
 const themeColors = {
-  // NORMAL THEME - Grafite Escuro + Branco (Professional & Clean)
-  normal: {
-    primary: { light: '#1F2937', dark: '#1F2937' }, // Grafite Escuro (topo, botões)
-    background: { light: '#FFFFFF', dark: '#FFFFFF' }, // Fundo Branco
-    surface: { light: '#F9FAFB', dark: '#F9FAFB' }, // Superfície Cinza Claro
-    foreground: { light: '#1F2937', dark: '#1F2937' }, // Texto Grafite
-    muted: { light: '#6B7280', dark: '#6B7280' }, // Texto Secundário
-    border: { light: '#E5E7EB', dark: '#E5E7EB' }, // Bordas Cinza Claro
-    success: { light: '#10B981', dark: '#10B981' }, // Verde Vibrante
-    warning: { light: '#F59E0B', dark: '#F59E0B' }, // Âmbar Vibrante
-    error: { light: '#EF4444', dark: '#EF4444' }, // Vermelho Vibrante
-    accent: { light: '#3B82F6', dark: '#3B82F6' }, // Azul Vibrante
-    info: { light: '#8B5CF6', dark: '#8B5CF6' }, // Roxo Vibrante
+  // STARTER THEME - Azul Escuro + Cinza + Branco (Corporativo & Confiável)
+  starter: {
+    primary: { light: '#003D82', dark: '#003D82' }, // Azul Escuro (botões, topo)
+    background: { light: '#FFFFFF', dark: '#F8F9FA' }, // Fundo Branco/Cinza Claro
+    surface: { light: '#F3F4F6', dark: '#1F2937' }, // Superfície Cinza Claro
+    foreground: { light: '#1F2937', dark: '#F3F4F6' }, // Texto Escuro/Claro
+    muted: { light: '#6B7280', dark: '#9CA3AF' }, // Texto Secundário
+    border: { light: '#D1D5DB', dark: '#374151' }, // Bordas
+    success: { light: '#059669', dark: '#10B981' }, // Verde Profissional
+    warning: { light: '#D97706', dark: '#F59E0B' }, // Âmbar Profissional
+    error: { light: '#DC2626', dark: '#EF4444' }, // Vermelho Profissional
+    accent: { light: '#0369A1', dark: '#0EA5E9' }, // Azul Claro
+    info: { light: '#2563EB', dark: '#3B82F6' }, // Azul Info
   },
 
-  // PREMIUM THEME - Grafite Escuro + Branco + Graffiti (Vibrant & Modern)
-  premium: {
-    primary: { light: '#1F2937', dark: '#1F2937' }, // Grafite Escuro
-    background: { light: '#FFFFFF', dark: '#FFFFFF' }, // Fundo Branco
-    surface: { light: '#F9FAFB', dark: '#F9FAFB' }, // Superfície Cinza Claro
-    foreground: { light: '#1F2937', dark: '#1F2937' }, // Texto Grafite
-    muted: { light: '#6B7280', dark: '#6B7280' }, // Texto Secundário
-    border: { light: '#E5E7EB', dark: '#E5E7EB' }, // Bordas Cinza Claro
-    success: { light: '#10B981', dark: '#10B981' }, // Verde Vibrante
-    warning: { light: '#F59E0B', dark: '#F59E0B' }, // Âmbar Vibrante
-    error: { light: '#EF4444', dark: '#EF4444' }, // Vermelho Vibrante
-    // Cores Graffiti Vibrantes para Insights
-    graffiti1: { light: '#FF006E', dark: '#FF006E' }, // Hot Pink
-    graffiti2: { light: '#00D9FF', dark: '#00D9FF' }, // Cyan
-    graffiti3: { light: '#7C3AED', dark: '#7C3AED' }, // Purple
-    graffiti4: { light: '#00FF00', dark: '#00FF00' }, // Neon Green
-    graffiti5: { light: '#FFD700', dark: '#FFD700' }, // Gold
+  // PRO THEME - Azul Escuro + Cinza + Branco + Acentos Vibrantes
+  pro: {
+    primary: { light: '#003D82', dark: '#003D82' }, // Azul Escuro
+    background: { light: '#FFFFFF', dark: '#0F172A' }, // Fundo Branco/Preto Profundo
+    surface: { light: '#F3F4F6', dark: '#1E293B' }, // Superfície
+    foreground: { light: '#1F2937', dark: '#F1F5F9' }, // Texto
+    muted: { light: '#6B7280', dark: '#CBD5E1' }, // Texto Secundário
+    border: { light: '#D1D5DB', dark: '#334155' }, // Bordas
+    success: { light: '#059669', dark: '#10B981' }, // Verde
+    warning: { light: '#D97706', dark: '#F59E0B' }, // Âmbar
+    error: { light: '#DC2626', dark: '#EF4444' }, // Vermelho
+    accent: { light: '#0369A1', dark: '#0EA5E9' }, // Azul Claro
+    info: { light: '#2563EB', dark: '#3B82F6' }, // Azul Info
+    // Cores Vibrantes para Gráficos e Insights
+    chart1: { light: '#0369A1', dark: '#0EA5E9' }, // Azul Claro
+    chart2: { light: '#7C3AED', dark: '#A78BFA' }, // Roxo
+    chart3: { light: '#DC2626', dark: '#EF4444' }, // Vermelho
+    chart4: { light: '#059669', dark: '#10B981' }, // Verde
+    chart5: { light: '#D97706', dark: '#F59E0B' }, // Âmbar
   },
+
+  // ENTERPRISE THEME - Azul Escuro + Cinza + Branco + Premium
+  enterprise: {
+    primary: { light: '#003D82', dark: '#003D82' }, // Azul Escuro
+    background: { light: '#FFFFFF', dark: '#0F172A' }, // Fundo Premium
+    surface: { light: '#F3F4F6', dark: '#1E293B' }, // Superfície Premium
+    foreground: { light: '#1F2937', dark: '#F1F5F9' }, // Texto Premium
+    muted: { light: '#6B7280', dark: '#CBD5E1' }, // Texto Secundário
+    border: { light: '#D1D5DB', dark: '#334155' }, // Bordas
+    success: { light: '#059669', dark: '#10B981' }, // Verde
+    warning: { light: '#D97706', dark: '#F59E0B' }, // Âmbar
+    error: { light: '#DC2626', dark: '#EF4444' }, // Vermelho
+    accent: { light: '#0369A1', dark: '#0EA5E9' }, // Azul Claro
+    info: { light: '#2563EB', dark: '#3B82F6' }, // Azul Info
+    // Cores Premium para Gráficos
+    chart1: { light: '#0369A1', dark: '#0EA5E9' }, // Azul Claro
+    chart2: { light: '#7C3AED', dark: '#A78BFA' }, // Roxo
+    chart3: { light: '#DC2626', dark: '#EF4444' }, // Vermelho
+    chart4: { light: '#059669', dark: '#10B981' }, // Verde
+    chart5: { light: '#D97706', dark: '#F59E0B' }, // Âmbar
+    chart6: { light: '#0891B2', dark: '#06B6D4' }, // Ciano
+    chart7: { light: '#6366F1', dark: '#818CF8' }, // Indigo
+  },
+
+  // Alias para compatibilidade com código antigo
+  normal: { light: '#003D82', dark: '#003D82' },
+  premium: { light: '#003D82', dark: '#003D82' },
 };
 
 module.exports = { themeColors };

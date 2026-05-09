@@ -32,12 +32,19 @@ export default function DashboardScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header - Grafite Escuro */}
-        <View className="bg-origo-primary px-6 py-6">
-          <Text className="text-white text-3xl font-bold">Origo</Text>
-          <Text className="text-gray-300 text-sm mt-1">
-            {state.config?.name || 'Seu Negócio'}
-          </Text>
+        {/* Header - Azul Escuro Corporativo */}
+        <View className="bg-gradient-to-r from-origo-primary to-blue-900 px-6 py-8 shadow-lg">
+          <View className="flex-row items-center justify-between">
+            <View className="flex-1">
+              <Text className="text-white text-4xl font-bold">OrigoERP</Text>
+              <Text className="text-blue-100 text-sm mt-2">
+                {state.config?.name || 'Seu Negócio'}
+              </Text>
+            </View>
+            <View className="bg-white bg-opacity-20 rounded-full p-3">
+              <Text className="text-white text-2xl">📊</Text>
+            </View>
+          </View>
         </View>
 
         {/* Conteúdo Principal */}
@@ -50,16 +57,16 @@ export default function DashboardScreen() {
             <Text className="text-xl font-bold text-foreground">Resumo Rápido</Text>
             
             <View className="flex-row gap-3">
-              <View className="flex-1 bg-surface rounded-lg p-4 border border-border">
-                <Text className="text-xs text-muted mb-1">Faturamento</Text>
-                <Text className="text-lg font-bold text-foreground">
+              <View className="flex-1 bg-white rounded-xl p-4 border-l-4 border-origo-primary shadow-sm">
+                <Text className="text-xs text-origo-secondary font-semibold mb-2">💰 Faturamento</Text>
+                <Text className="text-2xl font-bold text-origo-primary">
                   {formatCurrency(indicators.totalRevenue)}
                 </Text>
               </View>
               
-              <View className="flex-1 bg-surface rounded-lg p-4 border border-border">
-                <Text className="text-xs text-muted mb-1">Lucro</Text>
-                <Text className="text-lg font-bold text-origo-success">
+              <View className="flex-1 bg-white rounded-xl p-4 border-l-4 border-origo-success shadow-sm">
+                <Text className="text-xs text-origo-secondary font-semibold mb-2">📈 Lucro</Text>
+                <Text className="text-2xl font-bold text-origo-success">
                   {formatCurrency(indicators.totalProfit)}
                 </Text>
               </View>
@@ -71,7 +78,7 @@ export default function DashboardScreen() {
             <View className="gap-3">
               <View className="flex-row items-center gap-2">
                 <Text className="text-xl font-bold text-foreground">🧠 Modo Consultor</Text>
-                <View className="bg-origo-primary rounded-full px-2 py-1">
+                <View className="bg-origo-primary rounded-full px-3 py-1 shadow-md">
                   <Text className="text-white text-xs font-bold">{insights.length}</Text>
                 </View>
               </View>
@@ -89,7 +96,7 @@ export default function DashboardScreen() {
               {insights.length > 3 && (
                 <Link href="/(tabs)/more" asChild>
                   <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
-                    <Text className="text-sm text-origo-primary font-semibold text-center mt-2">
+                    <Text className="text-sm text-origo-primary font-bold text-center mt-2">
                       Ver todos os {insights.length} insights →
                     </Text>
                   </Pressable>

@@ -12,14 +12,18 @@ const tailwindColors = Object.fromEntries(
   ]),
 );
 
-// Origo brand colors
+// OrigoERP brand colors - Corporativo & Confiável (Azul Escuro + Cinza + Branco)
 const origoColors = {
-  'origo-primary': '#1F2937', // Grafite Escuro
-  'origo-success': '#10B981', // Verde Vibrante
-  'origo-warning': '#F59E0B', // Âmbar Vibrante
-  'origo-error': '#EF4444',   // Vermelho Vibrante
-  'origo-info': '#3B82F6',    // Azul Vibrante
-  'origo-accent': '#8B5CF6',  // Roxo Vibrante
+  'origo-primary': '#003D82', // Azul Escuro (Profissional)
+  'origo-secondary': '#6B7280', // Cinza (Neutro)
+  'origo-success': '#059669', // Verde Profissional
+  'origo-warning': '#D97706', // Âmbar Profissional
+  'origo-error': '#DC2626', // Vermelho Profissional
+  'origo-info': '#2563EB', // Azul Info
+  'origo-accent': '#0369A1', // Azul Claro (Acentos)
+  'origo-light': '#F3F4F6', // Cinza Claro
+  'origo-dark': '#1F2937', // Cinza Escuro
+  'origo-white': '#FFFFFF', // Branco
 };
 
 // ReLuiz brand colors (legacy)
