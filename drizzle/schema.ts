@@ -267,3 +267,139 @@ export const checkoutSessions = mysqlTable("checkout_sessions", {
 
 export type CheckoutSession = typeof checkoutSessions.$inferSelect;
 export type InsertCheckoutSession = typeof checkoutSessions.$inferInsert;
+
+// ============================================
+// UNIDADES DE MEDIDA
+// ============================================
+
+export const measurementUnits = mysqlTable("measurement_units", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  name: varchar("name", { length: 50 }).notNull(), // kg, g, L, ml, caixa, unidade, etc
+  abbreviation: varchar("abbreviation", { length: 10 }).notNull(), // kg, g, L, ml, cx, un, etc
+  type: mysqlEnum("type", ["weight", "volume", "length", "quantity", "other"]).notNull(),
+  isActive: int("isActive").default(1),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type MeasurementUnit = typeof measurementUnits.$inferSelect;
+export type InsertMeasurementUnit = typeof measurementUnits.$inferInsert;
+
+// ============================================
+// PRODUTOS
+// ============================================
+
+export const products = mysqlTable("products", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  sku: varchar("sku", { length: 100 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  cost: decimal("cost", { precision: 10, scale: 2 }),
+  quantity: decimal("quantity", { precision: 15, scale: 3 }).notNull().default("0"), // Suporta decimais para unidades como kg, L
+  unitId: varchar("unitId", { length: 36 }).notNull(), // FK para measurement_units
+  minStock: decimal("minStock", { precision: 15, scale: 3 }).default("0"),
+  maxStock: decimal("maxStock", { precision: 15, scale: 3 }),
+  supplier: varchar("supplier", { length: 255 }),
+  barcode: varchar("barcode", { length: 100 }),
+  isActive: int("isActive").default(1),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+
+// ============================================
+// CLIENTES
+// ============================================
+
+export const customers = mysqlTable("customers", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }),
+  phone: varchar("phone", { length: 20 }),
+  cpfCnpj: varchar("cpfCnpj", { length: 18 }),
+  address: text("address"),
+  city: varchar("city", { length: 100 }),
+  state: varchar("state", { length: 2 }),
+  zipCode: varchar("zipCode", { length: 10 }),
+  isActive: int("isActive").default(1),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = typeof customers.$inferInsert;
+
+// ============================================
+// VENDAS
+// ============================================
+
+export const sales = mysqlTable("sales", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  customerId: varchar("customerId", { length: 36 }).notNull(),
+  totalAmount: decimal("totalAmount", { precision: 10, scale: 2 }).notNull(),
+  status: mysqlEnum("status", ["pending", "completed", "cancelled"]).default("pending"),
+  paymentMethod: varchar("paymentMethod", { length: 50 }),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Sale = typeof sales.$inferSelect;
+export type InsertSale = typeof sales.$inferInsert;
+
+export const saleItems = mysqlTable("sale_items", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  saleId: varchar("saleId", { length: 36 }).notNull(),
+  productId: varchar("productId", { length: 36 }).notNull(),
+  quantity: decimal("quantity", { precision: 15, scale: 3 }).notNull(), // Quantidade com decimais
+  unitId: varchar("unitId", { length: 36 }).notNull(), // Unidade de medida do item
+  unitPrice: decimal("unitPrice", { precision: 10, scale: 2 }).notNull(),
+  totalPrice: decimal("totalPrice", { precision: 10, scale: 2 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type SaleItem = typeof saleItems.$inferSelect;
+export type InsertSaleItem = typeof saleItems.$inferInsert;
+
+// ============================================
+// INSUMOS
+// ============================================
+
+export const ingredients = mysqlTable("ingredients", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  businessId: varchar("businessId", { length: 36 }).notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  quantity: decimal("quantity", { precision: 15, scale: 3 }).notNull().default("0"),
+  unitId: varchar("unitId", { length: 36 }).notNull(), // Unidade de medida do insumo
+  cost: decimal("cost", { precision: 10, scale: 2 }),
+  supplier: varchar("supplier", { length: 255 }),
+  minStock: decimal("minStock", { precision: 15, scale: 3 }).default("0"),
+  isActive: int("isActive").default(1),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Ingredient = typeof ingredients.$inferSelect;
+export type InsertIngredient = typeof ingredients.$inferInsert;
+
+export const ingredientUsage = mysqlTable("ingredient_usage", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  productId: varchar("productId", { length: 36 }).notNull(),
+  ingredientId: varchar("ingredientId", { length: 36 }).notNull(),
+  quantity: decimal("quantity", { precision: 15, scale: 3 }).notNull(),
+  unitId: varchar("unitId", { length: 36 }).notNull(), // Unidade de medida do insumo usado
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type IngredientUsage = typeof ingredientUsage.$inferSelect;
+export type InsertIngredientUsage = typeof ingredientUsage.$inferInsert;
