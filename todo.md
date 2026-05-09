@@ -486,3 +486,36 @@
 - [x] 3 guias completos criados
 - [x] 3 funcionalidades implementadas
 - [x] Pronto para lançamento comercial
+
+
+## Fase 10: Testes, Builds e Submissão (09/05/2026)
+
+### QR Code e Testes no Expo Go
+- [x] Gerar QR code para Expo Go
+- [x] Instruções de teste no dispositivo
+- [x] Validação de splash screen
+- [x] Validação de logo
+
+### Guia de Builds Finais
+- [x] Documentar processo de build com EAS
+- [x] Instruções para iOS (App Store)
+- [x] Instruções para Android (Google Play)
+- [x] Troubleshooting de builds
+- [x] Checklist pré-build
+
+### Preparação para Submissão nas Lojas
+- [x] Pré-requisitos (contas de desenvolvedor)
+- [x] Documentos necessários (Política, Termos)
+- [x] Guia passo a passo App Store
+- [x] Guia passo a passo Google Play
+- [x] Screenshots e descrição do app
+- [x] Checklist de submissão
+
+### Status Final
+- [x] QR code gerado (expo-qr-code.png)
+- [x] Guia de builds criado (GUIA_GERAR_BUILDS.md)
+- [x] Guia de submissão completo (GUIA_SUBMISSAO_PASSO_A_PASSO.md)
+- [x] App pronto para lançamento
+- [x] Logo PNG em todos os lugares (85KB otimizado)
+- [x] 472+ testes passando
+- [x] 0 erros TypeScript
