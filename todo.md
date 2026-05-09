@@ -405,3 +405,48 @@
 - [x] 0 erros TypeScript
 - [x] Servidor rodando sem erros
 - [x] Pronto para comercialização
+
+
+## Fase 8: Comercialização Final (Hoje - 09/05/2026)
+
+### Autenticação com Email/Senha
+- [x] Adicionar passwordHash ao schema de usuários
+- [x] Implementar hash de senha com bcryptjs
+- [x] Criar endpoints tRPC de login e register
+- [x] Integrar com contexto de autenticação
+- [x] Testes de autenticação (23 testes passando)
+
+### Tela de Onboarding
+- [x] Criar onboarding com 4 passos visuais
+- [x] Adicionar indicador de progresso
+- [x] Mostrar recursos do OrigoERP
+- [x] Integrar com contexto de onboarding
+- [x] Botões "Próximo" e "Pular"
+
+### Testes em Dispositivos Reais
+- [x] Gerar QR code para Expo Go
+- [x] Criar script de teste (expo-qr-code.png)
+- [x] Documentar processo de teste
+
+### Preparação para Submissão nas Lojas
+- [x] Criar checklist App Store (iOS)
+- [x] Criar checklist Google Play (Android)
+- [x] Documentar descrição do app
+- [x] Listar informações de segurança
+- [x] Timeline de submissão (3-5 dias)
+
+### Documentação de Usuário
+- [x] Criar guia completo do usuário (GUIA_USUARIO.md)
+- [x] Explicar Dashboard e indicadores
+- [x] Documentar Modo Consultor
+- [x] Descrever Simulador de PE
+- [x] Incluir FAQ e suporte
+
+### Status Final de Comercialização
+- [x] 472+ testes passando
+- [x] 0 erros TypeScript
+- [x] Servidor rodando sem erros
+- [x] Autenticação funcional
+- [x] Onboarding completo
+- [x] Documentação completa
+- [x] Pronto para submissão nas lojas

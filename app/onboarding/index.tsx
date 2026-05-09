@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
+import { useOnboarding } from '@/lib/onboarding-context';
 
 interface OnboardingStep {
   id: number;
@@ -15,31 +16,31 @@ interface OnboardingStep {
 const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 1,
-    title: '📊 Gestão Completa',
-    description: 'Controle produtos, vendas e estoque em um único lugar',
+    title: '📊 Dashboard Inteligente',
+    description: 'Visualize faturamento, lucro e ponto de equilíbrio em tempo real',
     icon: '📊',
-    color: '#3B82F6',
+    color: '#1E40AF',
   },
   {
     id: 2,
-    title: '🧠 Modo Consultor',
-    description: 'Receba insights automáticos para otimizar seu negócio',
+    title: '🧠 Modo Consultor IA',
+    description: 'Receba recomendações automáticas para aumentar suas vendas',
     icon: '🧠',
-    color: '#8B5CF6',
+    color: '#7C3AED',
   },
   {
     id: 3,
-    title: '💾 Backup Automático',
-    description: 'Seus dados sincronizados e seguros na nuvem',
-    icon: '💾',
-    color: '#10B981',
+    title: '🎯 Ponto de Equilíbrio',
+    description: 'Simule cenários e veja exatamente quanto precisa vender',
+    icon: '🎯',
+    color: '#059669',
   },
   {
     id: 4,
-    title: '📱 Acesso em Qualquer Lugar',
-    description: 'Gerencie seu negócio do celular, tablet ou computador',
+    title: '📱 Sincronização Total',
+    description: 'Seus dados sincronizados entre celular, tablet e computador',
     icon: '📱',
-    color: '#F59E0B',
+    color: '#D97706',
   },
 ];
 
@@ -47,25 +48,34 @@ export default function OnboardingScreen() {
   const [currentStep, setCurrentStep] = useState(0);
   const router = useRouter();
   const colors = useColors();
+  const { completeOnboarding } = useOnboarding();
   const step = ONBOARDING_STEPS[currentStep];
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep < ONBOARDING_STEPS.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
       // Complete onboarding
+      await completeOnboarding();
       router.replace('/(tabs)');
     }
   };
 
-  const handleSkip = () => {
+  const handleSkip = async () => {
+    await completeOnboarding();
     router.replace('/(tabs)');
   };
 
   return (
-    <ScreenContainer className="bg-white">
+    <ScreenContainer className="bg-background">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         <View className="flex-1 px-6 py-12 gap-8">
+          {/* Logo */}
+          <View className="items-center gap-2">
+            <Text className="text-4xl">🎯</Text>
+            <Text className="text-2xl font-bold text-foreground">OrigoERP</Text>
+          </View>
+
           {/* Progress Indicator */}
           <View className="gap-2">
             <View className="flex-row gap-2">
@@ -73,7 +83,7 @@ export default function OnboardingScreen() {
                 <View
                   key={index}
                   className={`flex-1 h-1 rounded-full ${
-                    index <= currentStep ? 'bg-origo-primary' : 'bg-gray-200'
+                    index <= currentStep ? 'bg-origo-primary' : 'bg-border'
                   }`}
                 />
               ))}
@@ -87,10 +97,10 @@ export default function OnboardingScreen() {
           <View className="flex-1 gap-6 items-center justify-center">
             {/* Icon */}
             <View
-              className="w-20 h-20 rounded-full items-center justify-center"
+              className="w-24 h-24 rounded-full items-center justify-center"
               style={{ backgroundColor: step.color + '20' }}
             >
-              <Text className="text-5xl">{step.icon}</Text>
+              <Text className="text-6xl">{step.icon}</Text>
             </View>
 
             {/* Title & Description */}
@@ -103,13 +113,17 @@ export default function OnboardingScreen() {
 
             {/* Feature List (on last step) */}
             {currentStep === ONBOARDING_STEPS.length - 1 && (
-              <View className="gap-3 w-full mt-6">
-                <Text className="text-sm font-semibold text-foreground">Recursos Inclusos:</Text>
+              <View className="gap-3 w-full mt-6 bg-surface rounded-lg p-4">
+                <Text className="text-sm font-semibold text-foreground">Tudo Incluído no OrigoERP:</Text>
                 {[
-                  '✓ Dashboard com indicadores em tempo real',
-                  '✓ CRUD completo de produtos e vendas',
-                  '✓ Sincronização automática com Supabase',
-                  '✓ Backup em DigitalOcean Spaces',
+                  '✓ Gestão de Produtos e Estoque',
+                  '✓ Registro de Vendas com Múltiplos Itens',
+                  '✓ Indicadores Financeiros Avançados',
+                  '✓ Modo Consultor com IA',
+                  '✓ Simulador de Cenários (E se...)',
+                  '✓ Exportação de Relatórios em PDF',
+                  '✓ Sincronização em Nuvem',
+                  '✓ Suporte Prioritário',
                 ].map((feature, index) => (
                   <Text key={index} className="text-sm text-muted">
                     {feature}

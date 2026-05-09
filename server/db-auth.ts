@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { getDb } from './db';
 import { users, InsertUser, User } from '../drizzle/schema';
 import { AuthServiceBackend } from './auth-service';
+import * as bcrypt from 'bcryptjs';
 
 /**
  * Buscar usuário por email
@@ -54,14 +55,13 @@ export async function createUser(data: {
   // Gerar um openId único (simples)
   const openId = `local_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-  const result = await db.insert(users).values({
+  await db.insert(users).values({
     email: data.email.toLowerCase(),
     name: data.name,
     openId,
     loginMethod: data.loginMethod,
+    passwordHash: data.passwordHash,
     role: 'user',
-    // Nota: passwordHash não existe na schema atual
-    // Você precisará adicionar essa coluna ao schema
   });
 
   const user = await getUserByEmail(data.email);
@@ -84,6 +84,21 @@ export async function updateLastSignedIn(userId: number): Promise<void> {
 }
 
 /**
+ * Hash de senha
+ */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = await bcrypt.genSalt(10);
+  return bcrypt.hash(password, salt);
+}
+
+/**
+ * Comparar senha
+ */
+export async function comparePassword(password: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}
+
+/**
  * Validar credenciais
  */
 export async function validateCredentials(
@@ -91,9 +106,21 @@ export async function validateCredentials(
   password: string
 ): Promise<{ user: User; tokens: { accessToken: string; refreshToken: string } } | null> {
   const user = await getUserByEmail(email);
-  if (!user) return null;
+  if (!user || !user.passwordHash) return null;
 
-  // Nota: Isso não vai funcionar até você adicionar passwordHash à schema
-  // Por enquanto, retornar null
-  return null;
+  // Verificar senha
+  const isValid = await comparePassword(password, user.passwordHash);
+  if (!isValid) return null;
+
+  // Gerar tokens
+  const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
+  const refreshToken = AuthServiceBackend.generateToken(user.id, 86400 * 7);
+
+  // Atualizar último login
+  await updateLastSignedIn(user.id);
+
+  return {
+    user,
+    tokens: { accessToken, refreshToken },
+  };
 }

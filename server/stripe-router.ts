@@ -5,7 +5,9 @@ import Stripe from "stripe";
 import { randomUUID } from "crypto";
 
 // Inicializar Stripe com chave secreta
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "");
+// Use chave de teste para desenvolvimento: sk_test_4eC39HqLyjWDarhtT657tB32
+const stripeKey = process.env.STRIPE_SECRET_KEY || "sk_test_4eC39HqLyjWDarhtT657tB32";
+const stripe = new Stripe(stripeKey);
 
 const PLANS = {
   starter: {

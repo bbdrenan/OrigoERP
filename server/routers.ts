@@ -35,20 +35,13 @@ export const appRouter = router({
       )
       .mutation(async ({ input }) => {
         try {
-          const user = await dbAuth.getUserByEmail(input.email);
-          if (!user) {
-            throw new Error("Usuário não encontrado");
+          // Validar credenciais
+          const result = await dbAuth.validateCredentials(input.email, input.password);
+          if (!result) {
+            throw new Error("Email ou senha inválidos");
           }
 
-          // TODO: Verificar senha quando passwordHash for adicionado ao schema
-          // Por enquanto, permitir login (para teste)
-
-          // Atualizar último login
-          await dbAuth.updateLastSignedIn(user.id);
-
-          // Gerar tokens
-          const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
-          const refreshToken = AuthServiceBackend.generateRefreshToken(user.id);
+          const { user, tokens } = result;
 
           return {
             user: {
@@ -56,8 +49,8 @@ export const appRouter = router({
               email: user.email,
               name: user.name,
             },
-            accessToken,
-            refreshToken,
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
             expiresIn: 3600,
           };
         } catch (error) {
@@ -83,7 +76,7 @@ export const appRouter = router({
           }
 
           // Hash da senha
-          const passwordHash = AuthServiceBackend.hashPassword(input.password);
+          const passwordHash = await dbAuth.hashPassword(input.password);
 
           // Criar usuário
           const user = await dbAuth.createUser({
