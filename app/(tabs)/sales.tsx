@@ -5,11 +5,13 @@ import { useBusiness } from '@/lib/business-context';
 import { useColors } from '@/hooks/use-colors';
 import { formatCurrency } from '@/lib/validation';
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Sale, SaleItem } from '@/shared/types';
 
 const PAYMENT_METHODS = ['Dinheiro', 'Cartão Débito', 'Cartão Crédito', 'PIX', 'Boleto', 'Cheque'];
 
 export default function SalesScreen() {
+  const router = useRouter();
   const colors = useColors();
   const { state, dispatch } = useBusiness();
   const [searchText, setSearchText] = useState('');
@@ -184,6 +186,14 @@ export default function SalesScreen() {
           <View className="flex-1">
             <Text className="text-white text-2xl font-bold">Venda Rápida</Text>
           </View>
+          <Pressable
+            onPress={() => router.push('/sales/history')}
+            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+          >
+            <View className="bg-white rounded-lg px-3 py-2">
+              <Text className="text-origo-primary font-bold text-sm">Histórico</Text>
+            </View>
+          </Pressable>
         </View>
 
         <View className="flex-1 px-4 py-4 gap-4">

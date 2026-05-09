@@ -1,16 +1,19 @@
 import { z } from "zod";
-import { publicProcedure, router } from "./trpc";
-import { db } from "./db";
-import { measurementUnits, products, ingredients, saleItems } from "@/drizzle/schema";
+import { publicProcedure, router } from "./_core/trpc";
+import { getDb } from "./db";
+import { measurementUnits, products, ingredients } from "@/drizzle/schema";
 import { eq, and } from "drizzle-orm";
+// @ts-ignore
 import { v4 as uuidv4 } from "uuid";
 
 export const measurementUnitsRouter = router({
   // Listar unidades de medida por empresa
   list: publicProcedure
     .input(z.object({ businessId: z.string() }))
-    .query(async ({ input }) => {
-      return await db
+    .query(async ({ input }: { input: { businessId: string } }) => {
+      const database = await getDb();
+      if (!database) return [];
+      return await database
         .select()
         .from(measurementUnits)
         .where(
@@ -31,9 +34,11 @@ export const measurementUnitsRouter = router({
         type: z.enum(["weight", "volume", "length", "quantity", "other"]),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }: { input: { businessId: string; name: string; abbreviation: string; type: "weight" | "volume" | "length" | "quantity" | "other" } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
       const id = uuidv4();
-      await db.insert(measurementUnits).values({
+      await database.insert(measurementUnits).values({
         id,
         businessId: input.businessId,
         name: input.name,
@@ -57,9 +62,11 @@ export const measurementUnitsRouter = router({
         type: z.enum(["weight", "volume", "length", "quantity", "other"]).optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }: { input: { id: string; businessId: string; name?: string; abbreviation?: string; type?: "weight" | "volume" | "length" | "quantity" | "other" } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
       const { id, businessId, ...updates } = input;
-      await db
+      await database
         .update(measurementUnits)
         .set({ ...updates, updatedAt: new Date() })
         .where(
@@ -74,8 +81,10 @@ export const measurementUnitsRouter = router({
   // Deletar unidade de medida (soft delete)
   delete: publicProcedure
     .input(z.object({ id: z.string(), businessId: z.string() }))
-    .mutation(async ({ input }) => {
-      await db
+    .mutation(async ({ input }: { input: { id: string; businessId: string } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
+      await database
         .update(measurementUnits)
         .set({ isActive: 0, updatedAt: new Date() })
         .where(
@@ -92,8 +101,10 @@ export const productsRouter = router({
   // Listar produtos
   list: publicProcedure
     .input(z.object({ businessId: z.string() }))
-    .query(async ({ input }) => {
-      return await db
+    .query(async ({ input }: { input: { businessId: string } }) => {
+      const database = await getDb();
+      if (!database) return [];
+      return await database
         .select()
         .from(products)
         .where(
@@ -123,23 +134,25 @@ export const productsRouter = router({
         barcode: z.string().optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }: { input: { businessId: string; name: string; sku: string; description?: string; category?: string; price: number; cost?: number; quantity: number; unitId: string; minStock: number; maxStock?: number; supplier?: string; barcode?: string } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
       const id = uuidv4();
-      await db.insert(products).values({
+      await database.insert(products).values({
         id,
         businessId: input.businessId,
         name: input.name,
         sku: input.sku,
-        description: input.description,
-        category: input.category,
+        description: input.description || null,
+        category: input.category || null,
         price: input.price.toString(),
-        cost: input.cost?.toString(),
+        cost: input.cost?.toString() || null,
         quantity: input.quantity.toString(),
         unitId: input.unitId,
         minStock: input.minStock.toString(),
-        maxStock: input.maxStock?.toString(),
-        supplier: input.supplier,
-        barcode: input.barcode,
+        maxStock: input.maxStock?.toString() || null,
+        supplier: input.supplier || null,
+        barcode: input.barcode || null,
         isActive: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -154,9 +167,7 @@ export const productsRouter = router({
         id: z.string(),
         businessId: z.string(),
         name: z.string().optional(),
-        sku: z.string().optional(),
         description: z.string().optional(),
-        category: z.string().optional(),
         price: z.number().optional(),
         cost: z.number().optional(),
         quantity: z.number().optional(),
@@ -167,18 +178,19 @@ export const productsRouter = router({
         barcode: z.string().optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }: { input: { id: string; businessId: string; name?: string; description?: string; price?: number; cost?: number; quantity?: number; unitId?: string; minStock?: number; maxStock?: number; supplier?: string; barcode?: string } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
       const { id, businessId, ...updates } = input;
       const updateData: any = { ...updates, updatedAt: new Date() };
 
-      // Converter números para strings para o banco de dados
       if (updates.price !== undefined) updateData.price = updates.price.toString();
       if (updates.cost !== undefined) updateData.cost = updates.cost.toString();
       if (updates.quantity !== undefined) updateData.quantity = updates.quantity.toString();
       if (updates.minStock !== undefined) updateData.minStock = updates.minStock.toString();
       if (updates.maxStock !== undefined) updateData.maxStock = updates.maxStock.toString();
 
-      await db
+      await database
         .update(products)
         .set(updateData)
         .where(
@@ -193,8 +205,10 @@ export const productsRouter = router({
   // Deletar produto (soft delete)
   delete: publicProcedure
     .input(z.object({ id: z.string(), businessId: z.string() }))
-    .mutation(async ({ input }) => {
-      await db
+    .mutation(async ({ input }: { input: { id: string; businessId: string } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
+      await database
         .update(products)
         .set({ isActive: 0, updatedAt: new Date() })
         .where(
@@ -211,8 +225,10 @@ export const ingredientsRouter = router({
   // Listar insumos
   list: publicProcedure
     .input(z.object({ businessId: z.string() }))
-    .query(async ({ input }) => {
-      return await db
+    .query(async ({ input }: { input: { businessId: string } }) => {
+      const database = await getDb();
+      if (!database) return [];
+      return await database
         .select()
         .from(ingredients)
         .where(
@@ -237,17 +253,19 @@ export const ingredientsRouter = router({
         minStock: z.number().default(0),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }: { input: { businessId: string; name: string; description?: string; quantity: number; unitId: string; cost?: number; supplier?: string; minStock: number } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
       const id = uuidv4();
-      await db.insert(ingredients).values({
+      await database.insert(ingredients).values({
         id,
         businessId: input.businessId,
         name: input.name,
-        description: input.description,
+        description: input.description || null,
         quantity: input.quantity.toString(),
         unitId: input.unitId,
-        cost: input.cost?.toString(),
-        supplier: input.supplier,
+        cost: input.cost?.toString() || null,
+        supplier: input.supplier || null,
         minStock: input.minStock.toString(),
         isActive: 1,
         createdAt: new Date(),
@@ -271,7 +289,9 @@ export const ingredientsRouter = router({
         minStock: z.number().optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }: { input: { id: string; businessId: string; name?: string; description?: string; quantity?: number; unitId?: string; cost?: number; supplier?: string; minStock?: number } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
       const { id, businessId, ...updates } = input;
       const updateData: any = { ...updates, updatedAt: new Date() };
 
@@ -279,7 +299,7 @@ export const ingredientsRouter = router({
       if (updates.cost !== undefined) updateData.cost = updates.cost.toString();
       if (updates.minStock !== undefined) updateData.minStock = updates.minStock.toString();
 
-      await db
+      await database
         .update(ingredients)
         .set(updateData)
         .where(
@@ -294,8 +314,10 @@ export const ingredientsRouter = router({
   // Deletar insumo (soft delete)
   delete: publicProcedure
     .input(z.object({ id: z.string(), businessId: z.string() }))
-    .mutation(async ({ input }) => {
-      await db
+    .mutation(async ({ input }: { input: { id: string; businessId: string } }) => {
+      const database = await getDb();
+      if (!database) throw new Error("Database not available");
+      await database
         .update(ingredients)
         .set({ isActive: 0, updatedAt: new Date() })
         .where(

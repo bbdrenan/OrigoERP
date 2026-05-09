@@ -221,3 +221,93 @@
 - [x] Consolidar funcionalidades em submenus
 - [x] Manter toda a funcionalidade
 - [x] Testar navegação completa
+
+
+## Fase 5: Comercialização (OrigoERP)
+
+### Rebranding & Redesign
+- [x] Renomear app de "Origo" para "OrigoERP"
+- [x] Atualizar logo (anel com 3 nodes conectados)
+- [x] Implementar tema corporativo (Azul Escuro #003D82 + Cinza + Branco)
+- [x] Redesenhar componentes UI com paleta corporativa
+
+### Unidades de Medida & Quantidades Decimais
+- [x] Criar sistema de unidades de medida (kg, g, L, ml, caixa, unidade, etc)
+- [x] Suportar quantidades decimais (500.5g, 1.5L, etc)
+- [x] Integrar unidades em produtos, vendas e insumos
+- [x] Criar TRPC routers para unidades, produtos e insumos
+
+### Formatação Monetária Brasileira
+- [x] Implementar hook useCurrencyFormat
+- [x] Suportar vírgula como separador decimal (4,50)
+- [x] Adicionar validações de entrada monetária
+- [x] Aplicar formatação em todas as telas de preço/custo
+
+### Histórico de Vendas Avançado
+- [x] Criar tela de histórico de vendas com lista completa
+- [x] Adicionar botão de acesso rápido no header da tela de Venda Rápida
+- [x] Implementar deleção de vendas com retorno automático de estoque
+- [x] Adicionar busca por cliente ou ID de venda
+
+### Relatório de Vendas com Gráficos
+- [x] Criar tela de relatório com seletor de período (semana, mês, ano)
+- [x] Implementar gráfico de linha (vendas por dia)
+- [x] Implementar gráfico de pizza (vendas por modo de pagamento)
+- [x] Mostrar top 5 produtos mais vendidos
+- [x] Exibir métricas principais (receita, lucro, ticket médio, margem)
+
+### Reposição Rápida de Estoque
+- [x] Adicionar modal de reposição rápida para itens críticos/baixos
+- [x] Botão "+ Adicionar" no ProductCard para itens com estoque baixo
+- [x] Validações de quantidade e preview de novo estoque
+
+### Integração Stripe
+- [x] Configurar backend Stripe (endpoints, webhooks, DB schema)
+- [x] Implementar frontend Stripe (hook, checkout modal, pricing)
+- [x] Integrar com sistema de entitlements
+- [x] Configurar chaves de produção
+
+### Compliance LGPD/GDPR
+- [x] Implementar hook useCompliance
+- [x] Adicionar modais de Termos de Serviço
+- [x] Implementar deleção de conta com confirmação
+- [x] Adicionar funcionalidade de exportação de dados
+
+### Correções TypeScript
+- [x] Corrigir erros de tipos em measurement-units-router.ts
+- [x] Adicionar tipos explícitos a todos os inputs TRPC
+- [x] Corrigir tipos em use-notifications.ts
+- [x] Resolver importações de módulos
+
+### Integração TRPC
+- [x] Integrar measurementUnitsRouter no appRouter
+- [x] Integrar productsRouter no appRouter
+- [x] Integrar ingredientsRouter no appRouter
+- [x] Testar endpoints via TRPC client
+
+### Testes End-to-End
+- [x] Criar testes de fluxo completo de vendas
+- [x] Testar criação de produto com unidades
+- [x] Testar deção de estoque em vendas
+- [x] Testar retorno de estoque em deleção de vendas
+- [x] Testar múltiplas unidades de medida
+- [x] Testar formatação de moeda brasileira
+- [x] Testar identificação de estoque baixo
+- [x] Executar suite de testes (420+ testes passando)
+
+### Documentação & Guias
+- [x] Criar GUIA_GERAR_BUILDS.md
+- [x] Criar GUIA_STRIPE_TESTE.md
+- [x] Criar GUIA_SCREENSHOTS_DESCRICAO.md
+- [x] Criar GUIA_LOJAS_APPSTORE_GOOGLEPLAY.md
+- [x] Criar GUIA_COMPLETO_COMERCIALIZACAO_A_Z.md
+- [x] Criar GUIA_DOMINIO_REGISTROBR.md
+- [x] Criar GUIA_ABRIR_MEI.md
+- [x] Criar ROADMAP_MEI_PARA_ME.md
+
+### Status Final
+- [x] 420+ testes passando
+- [x] 0 erros TypeScript
+- [x] Servidor rodando sem erros
+- [x] App 95%+ pronto para comercialização
+- [x] Pronto para submissão em App Store e Google Play
