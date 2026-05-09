@@ -459,14 +459,23 @@ export default function ExpensesScreen() {
                 <Text className="text-sm font-bold text-foreground">Dia de Vencimento</Text>
                 <TextInput
                   className="bg-surface border border-border rounded-lg px-4 py-3 text-foreground"
-                  placeholder="1-31"
+                  placeholder="Ex: 21"
                   placeholderTextColor={colors.muted}
                   keyboardType="number-pad"
-                  value={formData.dueDay?.toString()}
-                  onChangeText={(text) =>
-                    setFormData({ ...formData, dueDay: parseInt(text) || 1 })
-                  }
+                  value={formData.dueDay && formData.dueDay > 0 ? formData.dueDay.toString() : ''}
+                  onChangeText={(text) => {
+                    if (text === '') {
+                      setFormData({ ...formData, dueDay: 0 });
+                    } else {
+                      const day = parseInt(text);
+                      if (day >= 1 && day <= 31) {
+                        setFormData({ ...formData, dueDay: day });
+                      }
+                    }
+                  }}
+                  maxLength={2}
                 />
+                <Text className="text-xs text-muted">Digite um dia entre 1 e 31 (deixe vazio se nao aplicavel)</Text>
               </View>
 
               {/* Descrição */}
