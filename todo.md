@@ -311,3 +311,44 @@
 - [x] Servidor rodando sem erros
 - [x] App 95%+ pronto para comercialização
 - [x] Pronto para submissão em App Store e Google Play
+
+
+## Fase 6: Correção de Ponto de Equilíbrio e Modo Consultor
+
+### Correção do Cálculo de Ponto de Equilíbrio
+- [x] Corrigir fórmula: PE = Custos Fixos ÷ Margem de Contribuição %
+- [x] Integrar custos fixos (despesas mensais do negócio)
+- [x] Calcular Margem de Contribuição % corretamente
+- [x] Implementar exemplo prático (Google reference)
+
+### Modo Consultor - Recomendação de Rateio
+- [x] Criar hook useBreakEvenRecommendation
+- [x] Calcular % de vendas históricas por produto
+- [x] Recomendar quantidade de cada produto para atingir PE
+- [x] Ordenar produtos por % de vendas (maior para menor)
+- [x] Identificar produtos que "saem mais" vs "saem menos"
+
+### Interface Visual
+- [x] Criar componente BreakEvenRecommendationCard
+- [x] Exibir PE em valor (R$)
+- [x] Mostrar distribuição recomendada de produtos
+- [x] Incluir dica do Modo Consultor
+- [x] Adicionar ao dashboard principal
+
+### Testes
+- [x] Criar suite de testes para Ponto de Equilíbrio
+- [x] Testar cálculo de PE com fórmula correta
+- [x] Testar exemplo prático do Google
+- [x] Testar recomendação de rateio
+- [x] Testar cenários realistas (restaurante)
+- [x] Testar formatação de moeda brasileira
+- [x] 11 testes passando (100%)
+- [x] 431+ testes totais passando
+
+### Status Final
+- [x] Cálculo de Ponto de Equilíbrio corrigido
+- [x] Modo Consultor com recomendação inteligente
+- [x] Exemplo visual no dashboard
+- [x] Testes validando toda a lógica
+- [x] 0 erros TypeScript
+- [x] Servidor rodando sem erros

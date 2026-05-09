@@ -25,14 +25,23 @@ export function useFinancialIndicators(): FinancialIndicators & { status: Record
     // Calcular ticket médio (evitar divisão por zero)
     const averageTicket = sales.length > 0 ? Math.max(0, totalRevenue / sales.length) : 0;
 
-    // Calcular custos fixos (estimado como 30% dos custos totais)
-    const fixedCosts = totalCost * 0.3;
-    const variableCosts = totalCost * 0.7;
+    // Calcular custos fixos (despesas fixas do negócio)
+    const fixedCosts = state.expenses?.reduce((sum: number, exp: any) => {
+      if (exp.frequency === 'monthly') return sum + exp.amount;
+      if (exp.frequency === 'weekly') return sum + (exp.amount * 4.33);
+      if (exp.frequency === 'daily') return sum + (exp.amount * 30);
+      return sum;
+    }, 0) || 0;
     
-    // Calcular ponto de equilíbrio (custos fixos / margem de contribuição unitária)
-    // Margem de contribuição = (Receita - Custos Variáveis) / Receita
-    const contributionMargin = totalRevenue > 0 ? (totalRevenue - variableCosts) / totalRevenue : 0;
-    const breakEvenPoint = contributionMargin > 0 ? Math.max(0, fixedCosts / contributionMargin) : 0;
+    const variableCosts = totalCost > 0 ? totalCost : 0;
+    
+    // Calcular Margem de Contribuição %
+    // MC% = (Receita - Custos Variáveis) / Receita
+    const contributionMarginPercent = totalRevenue > 0 ? (totalRevenue - variableCosts) / totalRevenue : 0;
+    
+    // Calcular Ponto de Equilíbrio em Valor (R$)
+    // PE = Custos Fixos / Margem de Contribuição %
+    const breakEvenPoint = contributionMarginPercent > 0 ? Math.max(0, fixedCosts / contributionMarginPercent) : 0;
 
     // Calcular giro de estoque (dias)
     let totalStockValue = 0;

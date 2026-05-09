@@ -3,8 +3,10 @@ import { ScreenContainer } from '@/components/screen-container';
 import { KPICard } from '@/components/kpi-card';
 import { ConsultantCard } from '@/components/consultant-card';
 import { StockAlertCard } from '@/components/stock-alert-card';
+import { BreakEvenRecommendationCard } from '@/components/breakeven-recommendation-card';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useConsultantInsights } from '@/hooks/use-consultant-insights';
+import { useBreakEvenRecommendation } from '@/hooks/use-breakeven-recommendation';
 import { useBusiness } from '@/lib/business-context';
 import { formatCurrency } from '@/lib/validation';
 import { Link } from 'expo-router';
@@ -128,7 +130,7 @@ export default function DashboardScreen() {
               title="Ponto de Equilíbrio"
               value={formatCurrency(indicators.breakEvenPoint)}
               status={indicators.status.breakEvenPoint}
-              description="Valor mínimo por venda para cobrir custos"
+              description="Valor mínimo em vendas para cobrir custos fixos"
             />
             
             <KPICard
@@ -168,10 +170,14 @@ export default function DashboardScreen() {
             </View>
           </View>
 
-          {/* Atalhos Rápidos */}
+          {/* Recomendação de Ponto de Equilíbrio - Modo Consultor */}
+          {indicators.saleCount > 0 && indicators.breakEvenPoint > 0 && (
+            <BreakEvenRecommendationCard />
+          )}
+
+          {/* Átalhos Rápidos */}
           <View className="gap-3">
-            <Text className="text-xl font-bold text-foreground">Ações Rápidas</Text>
-            
+            <Text className="text-xl font-bold text-foreground">Ações Rápidas</Text>            
             <Link href="/(tabs)/sales" asChild>
               <Pressable
                 style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
