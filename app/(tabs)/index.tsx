@@ -12,6 +12,7 @@ import { useBusiness } from '@/lib/business-context';
 import { formatCurrency } from '@/lib/validation';
 import { Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
+import { Image } from 'react-native';
 
 export default function DashboardScreen() {
   const colors = useColors();
@@ -38,11 +39,17 @@ export default function DashboardScreen() {
         {/* Header - Azul Escuro Corporativo */}
         <View className="bg-gradient-to-r from-origo-primary to-blue-900 px-6 py-8 shadow-lg">
           <View className="flex-row items-center justify-between">
-            <View className="flex-1">
-              <Text className="text-white text-4xl font-bold">OrigoERP</Text>
-              <Text className="text-blue-100 text-sm mt-2">
-                {state.config?.name || 'Seu Negócio'}
-              </Text>
+            <View className="flex-row items-center flex-1 gap-3">
+              <Image
+                source={require('@/assets/images/icon.png')}
+                style={{ width: 48, height: 48 }}
+              />
+              <View className="flex-1">
+                <Text className="text-white text-4xl font-bold">OrigoERP</Text>
+                <Text className="text-blue-100 text-sm mt-2">
+                  {state.config?.name || 'Seu Negócio'}
+                </Text>
+              </View>
             </View>
             <View className="bg-white bg-opacity-20 rounded-full p-3">
               <Text className="text-white text-2xl">📊</Text>
