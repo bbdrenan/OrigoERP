@@ -4,6 +4,7 @@ import { KPICard } from '@/components/kpi-card';
 import { ConsultantCard } from '@/components/consultant-card';
 import { StockAlertCard } from '@/components/stock-alert-card';
 import { BreakEvenRecommendationCard } from '@/components/breakeven-recommendation-card';
+import { BreakEvenAlertCard } from '@/components/breakeven-alert-card';
 import { useFinancialIndicators } from '@/hooks/use-financial-indicators';
 import { useConsultantInsights } from '@/hooks/use-consultant-insights';
 import { useBreakEvenRecommendation } from '@/hooks/use-breakeven-recommendation';
@@ -169,6 +170,11 @@ export default function DashboardScreen() {
               </View>
             </View>
           </View>
+
+          {/* Alerta de Proximidade ao PE */}
+          {indicators.saleCount > 0 && indicators.breakEvenPoint > 0 && (
+            <BreakEvenAlertCard />
+          )}
 
           {/* Recomendação de Ponto de Equilíbrio - Modo Consultor */}
           {indicators.saleCount > 0 && indicators.breakEvenPoint > 0 && (

@@ -1,11 +1,15 @@
-import { View, Text, FlatList } from 'react-native';
+import { View, Text, FlatList, Pressable } from 'react-native';
+import { useState } from 'react';
 import { useBreakEvenRecommendation } from '@/hooks/use-breakeven-recommendation';
 import { useColors } from '@/hooks/use-colors';
 import { formatCurrency } from '@/lib/validation';
+import { BreakEvenSimulatorModal } from './breakeven-simulator-modal';
+import { BreakEvenExportPdfButton } from './breakeven-export-pdf-button';
 
 export function BreakEvenRecommendationCard() {
   const colors = useColors();
   const recommendation = useBreakEvenRecommendation();
+  const [simulatorVisible, setSimulatorVisible] = useState(false);
 
   if (recommendation.products.length === 0) {
     return null;
@@ -82,6 +86,25 @@ export function BreakEvenRecommendationCard() {
           💡 <Text className="font-semibold">Dica:</Text> Essa distribuição é baseada no seu histórico de vendas. Produtos que "saem mais" têm maior % recomendado.
         </Text>
       </View>
+
+      {/* Botão Simulador */}
+      <Pressable
+        onPress={() => setSimulatorVisible(true)}
+        style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+      >
+        <View className="bg-origo-primary rounded-lg p-4 items-center">
+          <Text className="text-white font-semibold">🎯 Simular \"E se...\" para PE</Text>
+        </View>
+      </Pressable>
+
+      {/* Modal Simulador */}
+      <BreakEvenSimulatorModal
+        visible={simulatorVisible}
+        onClose={() => setSimulatorVisible(false)}
+      />
+
+      {/* Botão Exportar PDF */}
+      <BreakEvenExportPdfButton />
     </View>
   );
 }
