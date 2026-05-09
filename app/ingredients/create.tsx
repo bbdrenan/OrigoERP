@@ -162,13 +162,14 @@ export default function CreateIngredientScreen() {
           <View className="gap-2">
             <Text className="text-sm font-semibold text-foreground">Custo (R$)</Text>
             <TextInput
-              placeholder="0.00"
+              placeholder="Ex: 2,75"
               value={formData.cost}
               onChangeText={(value) => handleInputChange("cost", value)}
               className="border border-border rounded-lg p-3 text-foreground"
               placeholderTextColor={colors.muted}
               keyboardType="decimal-pad"
             />
+            <Text className="text-xs text-muted">Use vírgula (,) para decimais. Ex: 2,75</Text>
           </View>
 
           {/* Fornecedor */}

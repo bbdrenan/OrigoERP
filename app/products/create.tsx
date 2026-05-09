@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ScrollView, Text, View, TextInput, TouchableOpacity, Alert } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
+import { useCurrencyFormat } from "@/hooks/use-currency-format";
 import { cn } from "@/lib/utils";
 
 interface ProductFormData {
@@ -32,6 +33,7 @@ const MEASUREMENT_UNITS = [
 
 export default function CreateProductScreen() {
   const colors = useColors();
+  const { sanitizeMoneyInput, parseMoneyBR, normalizeMoneyForAPI } = useCurrencyFormat();
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
     sku: "",
@@ -52,9 +54,16 @@ export default function CreateProductScreen() {
   const selectedUnit = MEASUREMENT_UNITS.find((u) => u.id === formData.unitId);
 
   const handleInputChange = (field: keyof ProductFormData, value: string) => {
+    let finalValue = value;
+    
+    // Aplicar sanitização para campos de moeda
+    if (field === "price" || field === "cost") {
+      finalValue = sanitizeMoneyInput(value);
+    }
+    
     setFormData((prev) => ({
       ...prev,
-      [field]: value,
+      [field]: finalValue,
     }));
   };
 
@@ -72,13 +81,24 @@ export default function CreateProductScreen() {
       Alert.alert("Erro", "Preço é obrigatório");
       return;
     }
+    if (!parseMoneyBR(formData.price)) {
+      Alert.alert("Erro", "Preço inválido. Use formato: 4,50");
+      return;
+    }
     if (!formData.quantity) {
       Alert.alert("Erro", "Quantidade é obrigatória");
       return;
     }
 
+    // Converter valores para API
+    const productData = {
+      ...formData,
+      price: normalizeMoneyForAPI(formData.price),
+      cost: formData.cost ? normalizeMoneyForAPI(formData.cost) : undefined,
+    };
+
     // TODO: Integrar com API TRPC
-    console.log("Salvando produto:", formData);
+    console.log("Salvando produto:", productData);
     Alert.alert("Sucesso", "Produto salvo com sucesso!");
   };
 
@@ -146,26 +166,28 @@ export default function CreateProductScreen() {
           <View className="gap-2">
             <Text className="text-sm font-semibold text-foreground">Preço (R$) *</Text>
             <TextInput
-              placeholder="0.00"
+              placeholder="Ex: 4,50"
               value={formData.price}
               onChangeText={(value) => handleInputChange("price", value)}
               className="border border-border rounded-lg p-3 text-foreground"
               placeholderTextColor={colors.muted}
               keyboardType="decimal-pad"
             />
+            <Text className="text-xs text-muted">Use vírgula (,) para decimais. Ex: 4,50</Text>
           </View>
 
           {/* Custo */}
           <View className="gap-2">
             <Text className="text-sm font-semibold text-foreground">Custo (R$)</Text>
             <TextInput
-              placeholder="0.00"
+              placeholder="Ex: 2,75"
               value={formData.cost}
               onChangeText={(value) => handleInputChange("cost", value)}
               className="border border-border rounded-lg p-3 text-foreground"
               placeholderTextColor={colors.muted}
               keyboardType="decimal-pad"
             />
+            <Text className="text-xs text-muted">Use vírgula (,) para decimais. Ex: 2,75</Text>
           </View>
 
           {/* Quantidade + Unidade */}
