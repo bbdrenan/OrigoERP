@@ -42,11 +42,11 @@ export default function DashboardScreen() {
             <View className="flex-row items-center flex-1 gap-3">
               <Image
                 source={require('@/assets/images/icon.png')}
-                style={{ width: 48, height: 48 }}
+                style={{ width: 56, height: 56 }}
               />
-              <View className="flex-1">
-                <Text className="text-white text-4xl font-bold">OrigoERP</Text>
-                <Text className="text-blue-100 text-sm mt-2">
+              <View className="flex-1 justify-center">
+                <Text className="text-white text-4xl font-bold leading-tight">OrigoERP</Text>
+                <Text className="text-blue-100 text-sm mt-1">
                   {state.config?.name || 'Seu Negócio'}
                 </Text>
               </View>
