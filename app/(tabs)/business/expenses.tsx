@@ -352,11 +352,11 @@ export default function ExpensesScreen() {
       <Modal
         visible={showModal}
         animationType="slide"
-        transparent={true}
+        transparent={false}
         onRequestClose={() => setShowModal(false)}
       >
-        <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-background rounded-t-2xl p-6 gap-4">
+        <View className="flex-1 bg-background justify-end">
+          <View className="bg-background rounded-t-2xl p-6 gap-4 flex-1">
             <View className="flex-row justify-between items-center mb-4">
               <Text className="text-xl font-bold text-foreground">
                 {editingId ? 'Editar Custo Fixo' : 'Adicionar Custo Fixo'}
