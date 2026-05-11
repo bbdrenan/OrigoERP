@@ -40,8 +40,13 @@ const env = {
 
 const config: ExpoConfig = {
   name: env.appName,
-  slug: env.appSlug,
+  slug: "origoerp",
   version: "1.0.0",
+  extra: {
+    eas: {
+      projectId: "3e276f58-08f2-4148-92c7-0d7a5b34f8d3"
+    }
+  },
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme: env.scheme,
