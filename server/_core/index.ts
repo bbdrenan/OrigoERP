@@ -16,6 +16,12 @@ import { startSessionCleanupJob } from "../session-service";
 import twoFactorRouter from "../two-factor-routes";
 import oauthRouter from "../oauth-routes";
 import sessionRouter from "../session-routes";
+import { startNotificationCleanupJob } from "../notification-service";
+import { startAuditCleanupJob } from "../audit-service";
+import { startRecoveryCleanupJob } from "../account-recovery-service";
+import notificationRouter from "../notification-routes";
+import auditRouter from "../audit-routes";
+import recoveryRouter from "../account-recovery-routes";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -75,6 +81,9 @@ async function startServer() {
   startTokenCleanupJob();
   start2FACleanupJob();
   startSessionCleanupJob();
+  startNotificationCleanupJob();
+  startAuditCleanupJob();
+  startRecoveryCleanupJob();
 
   // Rate limiting middleware for auth endpoints
   const authRateLimiter = createRateLimiter({
@@ -97,6 +106,15 @@ async function startServer() {
   // User Session routes
   app.use("/api/sessions", sessionRouter);
 
+  // Notification routes
+  app.use("/api/notifications", notificationRouter);
+
+  // Audit routes
+  app.use("/api/audit", auditRouter);
+
+  // Account Recovery routes
+  app.use("/api/recovery", recoveryRouter);
+
   app.get("/api/health", (_req: any, res: any) => {
     res.json({ ok: true, timestamp: Date.now() });
   });
@@ -118,7 +136,7 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`[api] server listening on port ${port}`);
-    console.log(`[api] Rate limiting, token cleanup, 2FA, and session management initialized`);
+    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, and recovery`);
   });
 }
 
