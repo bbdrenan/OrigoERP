@@ -22,6 +22,8 @@ import { startRecoveryCleanupJob } from "../account-recovery-service";
 import notificationRouter from "../notification-routes";
 import auditRouter from "../audit-routes";
 import recoveryRouter from "../account-recovery-routes";
+import adminRouter from "../admin-routes";
+import { verifyToken } from "../auth-middleware";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -115,19 +117,14 @@ async function startServer() {
   // Account Recovery routes
   app.use("/api/recovery", recoveryRouter);
 
+  // Admin routes (protected)
+  app.use("/api/admin", verifyToken, adminRouter);
+
   app.get("/api/health", (_req: any, res: any) => {
     res.json({ ok: true, timestamp: Date.now() });
   });
 
-  app.use(
-    "/api/trpc",
-    createExpressMiddleware({
-      router: appRouter,
-      createContext,
-    }),
-  );
-
-  const preferredPort = parseInt(process.env.PORT || "3000");
+  const preferredPort = 3000;
   const port = await findAvailablePort(preferredPort);
 
   if (port !== preferredPort) {
@@ -136,9 +133,10 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`[api] server listening on port ${port}`);
-    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, and recovery`);
+    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, recovery, and admin`);
   });
 }
+
 
 startServer().catch((error) => {
   console.error("[api] Server startup error:", error);
