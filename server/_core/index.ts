@@ -11,6 +11,11 @@ import { handleStripeWebhook } from "../stripe-webhook-handler";
 import authRouter from "../auth-rest-routes";
 import { createRateLimiter, cleanupRateLimitStore } from "../rate-limit-middleware";
 import { startTokenCleanupJob } from "../token-revocation";
+import { start2FACleanupJob } from "../two-factor-service";
+import { startSessionCleanupJob } from "../session-service";
+import twoFactorRouter from "../two-factor-routes";
+import oauthRouter from "../oauth-routes";
+import sessionRouter from "../session-routes";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -68,6 +73,8 @@ async function startServer() {
   // Start cleanup jobs
   cleanupRateLimitStore();
   startTokenCleanupJob();
+  start2FACleanupJob();
+  startSessionCleanupJob();
 
   // Rate limiting middleware for auth endpoints
   const authRateLimiter = createRateLimiter({
@@ -80,6 +87,15 @@ async function startServer() {
   app.use("/api/auth/login", authRateLimiter);
   app.use("/api/auth/register", authRateLimiter);
   app.use("/api/auth", authRouter);
+
+  // Two-Factor Authentication routes
+  app.use("/api/2fa", twoFactorRouter);
+
+  // OAuth Social routes
+  app.use("/api/oauth", oauthRouter);
+
+  // User Session routes
+  app.use("/api/sessions", sessionRouter);
 
   app.get("/api/health", (_req: any, res: any) => {
     res.json({ ok: true, timestamp: Date.now() });
@@ -102,7 +118,7 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`[api] server listening on port ${port}`);
-    console.log(`[api] Rate limiting and token cleanup initialized`);
+    console.log(`[api] Rate limiting, token cleanup, 2FA, and session management initialized`);
   });
 }
 
