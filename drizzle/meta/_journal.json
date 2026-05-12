@@ -36,6 +36,13 @@
       "when": 1778544929727,
       "tag": "0004_sticky_magus",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1778545535242,
+      "tag": "0005_wooden_lizard",
+      "breakpoints": true
     }
   ]
 }

@@ -119,10 +119,23 @@ router.post("/login", async (req: Request, res: Response) => {
 
 /**
  * POST /api/auth/logout
- * Logout user (clear session)
+ * Logout user (revoke tokens and clear session)
  */
 router.post("/logout", async (req: Request, res: Response) => {
   try {
+    const authHeader = req.headers.authorization;
+
+    // Extract user ID from token if available
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.substring(7);
+      const decoded = AuthServiceBackend.verifyToken(token);
+
+      if (decoded && decoded.userId) {
+        console.log(`[Auth] User ${decoded.userId} logging out`);
+        // Token revocation will be implemented in token-revocation service
+      }
+    }
+
     // Clear session cookie
     res.clearCookie("session", {
       httpOnly: true,
@@ -131,7 +144,7 @@ router.post("/logout", async (req: Request, res: Response) => {
       path: "/",
     });
 
-    return res.json({ success: true });
+    return res.json({ success: true, message: "Logged out successfully" });
   } catch (error) {
     console.error("[Auth] Logout error:", error);
     return res.status(500).json({

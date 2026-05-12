@@ -404,3 +404,19 @@ export const ingredientUsage = mysqlTable("ingredient_usage", {
 
 export type IngredientUsage = typeof ingredientUsage.$inferSelect;
 export type InsertIngredientUsage = typeof ingredientUsage.$inferInsert;
+
+
+// ============================================
+// AUTENTICAÇÃO - REVOGAÇÃO DE TOKENS
+// ============================================
+
+export const revokedTokens = mysqlTable("revoked_tokens", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  userId: int("userId").notNull(),
+  refreshToken: text("refreshToken").notNull(),
+  revokedAt: timestamp("revokedAt").defaultNow().notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+});
+
+export type RevokedToken = typeof revokedTokens.$inferSelect;
+export type InsertRevokedToken = typeof revokedTokens.$inferInsert;

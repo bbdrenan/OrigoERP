@@ -9,6 +9,8 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { handleStripeWebhook } from "../stripe-webhook-handler";
 import authRouter from "../auth-rest-routes";
+import { createRateLimiter, cleanupRateLimitStore } from "../rate-limit-middleware";
+import { startTokenCleanupJob } from "../token-revocation";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -63,7 +65,20 @@ async function startServer() {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
 
+  // Start cleanup jobs
+  cleanupRateLimitStore();
+  startTokenCleanupJob();
+
+  // Rate limiting middleware for auth endpoints
+  const authRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    maxRequests: 5, // Max 5 attempts per 15 minutes
+    message: "Too many authentication attempts, please try again later",
+  });
+
   // REST API routes for authentication (for website integration)
+  app.use("/api/auth/login", authRateLimiter);
+  app.use("/api/auth/register", authRateLimiter);
   app.use("/api/auth", authRouter);
 
   app.get("/api/health", (_req: any, res: any) => {
@@ -87,7 +102,11 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`[api] server listening on port ${port}`);
+    console.log(`[api] Rate limiting and token cleanup initialized`);
   });
 }
 
-startServer().catch(console.error);
+startServer().catch((error) => {
+  console.error("[api] Server startup error:", error);
+  process.exit(1);
+});
