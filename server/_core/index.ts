@@ -23,6 +23,8 @@ import notificationRouter from "../notification-routes";
 import auditRouter from "../audit-routes";
 import recoveryRouter from "../account-recovery-routes";
 import adminRouter from "../admin-routes";
+import productRouter from "../product-routes";
+import salesRouter from "../sales-routes";
 import { verifyToken } from "../auth-middleware";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -119,6 +121,12 @@ async function startServer() {
 
   // Admin routes (protected)
   app.use("/api/admin", verifyToken, adminRouter);
+
+  // Product routes (protected)
+  app.use("/api/products", productRouter);
+
+  // Sales routes (protected)
+  app.use("/api/sales", salesRouter);
 
   app.get("/api/health", (_req: any, res: any) => {
     res.json({ ok: true, timestamp: Date.now() });
