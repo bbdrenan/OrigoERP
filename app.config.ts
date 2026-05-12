@@ -32,7 +32,7 @@ const env = {
   appSlug: "origo-erp",
   // S3 URL of the app logo - set this to the URL returned by generate_image when creating custom logo
   // Leave empty to use the default icon from assets/images/icon.png
-  logoUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663598926595/mZbFesffKqSSo39iKhqzzq/icon-hEQimtRkPNFqAhcx33Hrdn.webp",
+  logoUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663598926595/mZbFesffKqSSo39iKhqzzq/icon-jTUESxuMx9GVLPWcnfWcFm.webp",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
   androidPackage: bundleId,
@@ -61,7 +61,7 @@ const config: ExpoConfig = {
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: "#E6F4FE",
+      backgroundColor: "#0a7ea4",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
