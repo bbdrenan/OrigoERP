@@ -141,6 +141,58 @@ router.post("/logout", async (req: Request, res: Response) => {
 });
 
 /**
+ * POST /api/auth/refresh
+ * Refresh access token using refresh token
+ */
+router.post("/refresh", async (req: Request, res: Response) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(400).json({
+        error: "Missing refresh token",
+      });
+    }
+
+    // Verify refresh token
+    const decoded = AuthServiceBackend.verifyToken(refreshToken);
+    if (!decoded || !decoded.userId) {
+      return res.status(401).json({
+        error: "Invalid or expired refresh token",
+      });
+    }
+
+    // Get user from database
+    const user = await dbAuth.getUserById(decoded.userId);
+    if (!user) {
+      return res.status(401).json({
+        error: "User not found",
+      });
+    }
+
+    // Generate new tokens
+    const accessToken = AuthServiceBackend.generateToken(user.id, 3600);
+    const newRefreshToken = AuthServiceBackend.generateRefreshToken(user.id);
+
+    return res.json({
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+      },
+      accessToken,
+      refreshToken: newRefreshToken,
+      expiresIn: 3600,
+    });
+  } catch (error) {
+    console.error("[Auth] Refresh error:", error);
+    return res.status(500).json({
+      error: error instanceof Error ? error.message : "Token refresh failed",
+    });
+  }
+});
+
+/**
  * GET /api/auth/me
  * Get current user info (requires authentication)
  */
