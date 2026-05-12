@@ -8,6 +8,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { handleStripeWebhook } from "../stripe-webhook-handler";
+import authRouter from "../auth-rest-routes";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -61,6 +62,9 @@ async function startServer() {
 
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+
+  // REST API routes for authentication (for website integration)
+  app.use("/api/auth", authRouter);
 
   app.get("/api/health", (_req: any, res: any) => {
     res.json({ ok: true, timestamp: Date.now() });

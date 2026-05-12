@@ -1,0 +1,9 @@
+{
+  "query": "SELECT * FROM users LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway06.us-east-1.prod.aws.tidbcloud.com --port 4000 --user d4k2v4fzQYbjP1a.e267476ce2a5 --database mZbFesffKqSSo39iKhqzzq --execute SELECT * FROM users LIMIT 1;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 305
+}
