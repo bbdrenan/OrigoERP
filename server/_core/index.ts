@@ -26,6 +26,7 @@ import adminRouter from "../admin-routes";
 import productRouter from "../product-routes";
 import salesRouter from "../sales-routes";
 import { verifyToken } from "../auth-middleware";
+import { initWebSocket } from "../websocket-server";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -139,9 +140,13 @@ async function startServer() {
     console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
   }
 
+  // Initialize WebSocket
+  initWebSocket(server);
+
   server.listen(port, () => {
     console.log(`[api] server listening on port ${port}`);
-    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, recovery, and admin`);
+    console.log(`[api] WebSocket server initialized at ws://localhost:${port}/ws`);
+    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, recovery, admin, and websocket`);
   });
 }
 
