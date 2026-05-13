@@ -7,6 +7,7 @@ import * as dbAuth from "./db-auth";
 import { AuthServiceBackend } from "./auth-service";
 import { stripeRouter } from "./stripe-router";
 import { measurementUnitsRouter, productsRouter, ingredientsRouter } from "./measurement-units-router";
+import { syncRouter } from "./sync-router";
 
 const COOKIE_NAME = "session";
 
@@ -404,17 +405,17 @@ export const appRouter = router({
       }),
   }),
 
+
   // ============================================
   // STRIPE - PAGAMENTOS E ASSINATURAS
   // ============================================
   stripe: stripeRouter,
-
   // ============================================
   // UNIDADES DE MEDIDA, PRODUTOS E INSUMOS
   // ============================================
   measurementUnits: measurementUnitsRouter,
   products: productsRouter,
   ingredients: ingredientsRouter,
-});
+});;
 
 export type AppRouter = typeof appRouter;

@@ -26,6 +26,7 @@ import { SalesProvider } from "@/lib/sales-context";
 import { CustomersProvider } from "@/lib/customers-context";
 import { OfflineSyncProvider } from "@/lib/offline-sync-context";
 import { AlertsProvider } from "@/lib/alerts-context";
+import { PushNotificationsProvider } from "@/lib/push-notifications-context";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -96,23 +97,25 @@ function RootLayoutContent() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <OnboardingProvider>
-              <BusinessProvider>
-                <OfflineSyncProvider>
-                  <AlertsProvider>
-                    <ProductsProvider>
-                      <SalesProvider>
-                        <CustomersProvider>
-                          <RootLayoutInner />
-                        </CustomersProvider>
-                      </SalesProvider>
-                    </ProductsProvider>
-                  </AlertsProvider>
-                </OfflineSyncProvider>
-              </BusinessProvider>
-            </OnboardingProvider>
-          </AuthProvider>
+          <PushNotificationsProvider>
+            <AuthProvider>
+              <OnboardingProvider>
+                <BusinessProvider>
+                  <OfflineSyncProvider>
+                    <AlertsProvider>
+                      <ProductsProvider>
+                        <SalesProvider>
+                          <CustomersProvider>
+                            <RootLayoutInner />
+                          </CustomersProvider>
+                        </SalesProvider>
+                      </ProductsProvider>
+                    </AlertsProvider>
+                  </OfflineSyncProvider>
+                </BusinessProvider>
+              </OnboardingProvider>
+            </AuthProvider>
+          </PushNotificationsProvider>
         </QueryClientProvider>
       </trpc.Provider>
     </GestureHandlerRootView>
@@ -231,23 +234,25 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <OnboardingProvider>
-              <BusinessProvider>
-                <OfflineSyncProvider>
-                  <AlertsProvider>
-                    <ProductsProvider>
-                      <SalesProvider>
-                        <CustomersProvider>
-                          <RootLayoutInner />
-                        </CustomersProvider>
-                      </SalesProvider>
-                    </ProductsProvider>
-                  </AlertsProvider>
-                </OfflineSyncProvider>
-              </BusinessProvider>
-            </OnboardingProvider>
-          </AuthProvider>
+          <PushNotificationsProvider>
+            <AuthProvider>
+              <OnboardingProvider>
+                <BusinessProvider>
+                  <OfflineSyncProvider>
+                    <AlertsProvider>
+                      <ProductsProvider>
+                        <SalesProvider>
+                          <CustomersProvider>
+                            <RootLayoutInner />
+                          </CustomersProvider>
+                        </SalesProvider>
+                      </ProductsProvider>
+                    </AlertsProvider>
+                  </OfflineSyncProvider>
+                </BusinessProvider>
+              </OnboardingProvider>
+            </AuthProvider>
+          </PushNotificationsProvider>
         </QueryClientProvider>
       </trpc.Provider>
     </GestureHandlerRootView>

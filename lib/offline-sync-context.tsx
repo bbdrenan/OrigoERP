@@ -17,6 +17,7 @@ export interface PendingSync {
 interface OfflineSyncContextType {
   isOnline: boolean;
   pendingSyncs: PendingSync[];
+  syncStatus: 'idle' | 'syncing' | 'error';
   addPendingSync: (sync: Omit<PendingSync, 'id' | 'timestamp' | 'retries'>) => Promise<void>;
   removePendingSync: (id: string) => Promise<void>;
   clearPendingSyncs: () => Promise<void>;
@@ -28,6 +29,7 @@ const OfflineSyncContext = createContext<OfflineSyncContextType | undefined>(und
 export function OfflineSyncProvider({ children }: { children: React.ReactNode }) {
   const [isOnline, setIsOnline] = useState(true);
   const [pendingSyncs, setPendingSyncs] = useState<PendingSync[]>([]);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'error'>('idle');
 
   // Monitor network status
   useEffect(() => {
@@ -99,14 +101,52 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
   const syncPendingOperations = async (): Promise<void> => {
     if (!isOnline || pendingSyncs.length === 0) return;
 
+    setSyncStatus('syncing');
     try {
-      // Aqui você faria as chamadas à API para sincronizar
-      // Por enquanto, apenas limpamos os pendentes após 3 segundos (simulando sync)
-      setTimeout(async () => {
-        await clearPendingSyncs();
-      }, 3000);
+      // Agrupar operações por tipo de entidade
+      const productOps = pendingSyncs.filter((s) => s.entity === 'product');
+      const saleOps = pendingSyncs.filter((s) => s.entity === 'sale');
+      const customerOps = pendingSyncs.filter((s) => s.entity === 'customer');
+
+      // Sincronizar cada tipo de entidade
+      if (productOps.length > 0) {
+        try {
+          // TODO: Chamar API de sincronização
+          for (const op of productOps) {
+            await removePendingSync(op.id);
+          }
+        } catch (error) {
+          console.error('Erro ao sincronizar produtos:', error);
+        }
+      }
+
+      if (saleOps.length > 0) {
+        try {
+          // TODO: Chamar API de sincronização
+          for (const op of saleOps) {
+            await removePendingSync(op.id);
+          }
+        } catch (error) {
+          console.error('Erro ao sincronizar vendas:', error);
+        }
+      }
+
+      if (customerOps.length > 0) {
+        try {
+          // TODO: Chamar API de sincronização
+          for (const op of customerOps) {
+            await removePendingSync(op.id);
+          }
+        } catch (error) {
+          console.error('Erro ao sincronizar clientes:', error);
+        }
+      }
+
+      setSyncStatus('idle');
     } catch (error) {
       console.error('Erro ao sincronizar operações:', error);
+      setSyncStatus('error');
+      setTimeout(() => setSyncStatus('idle'), 5000);
     }
   };
 
@@ -115,6 +155,7 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
       value={{
         isOnline,
         pendingSyncs,
+        syncStatus,
         addPendingSync,
         removePendingSync,
         clearPendingSyncs,
