@@ -21,6 +21,9 @@ import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-run
 import { BusinessProvider } from "@/lib/business-context";
 import { OnboardingProvider, useOnboarding } from "@/lib/onboarding-context";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { ProductsProvider } from "@/lib/products-context";
+import { SalesProvider } from "@/lib/sales-context";
+import { CustomersProvider } from "@/lib/customers-context";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -94,7 +97,13 @@ function RootLayoutContent() {
           <AuthProvider>
             <OnboardingProvider>
               <BusinessProvider>
-                <RootLayoutInner />
+                <ProductsProvider>
+                  <SalesProvider>
+                    <CustomersProvider>
+                      <RootLayoutInner />
+                    </CustomersProvider>
+                  </SalesProvider>
+                </ProductsProvider>
               </BusinessProvider>
             </OnboardingProvider>
           </AuthProvider>
@@ -147,7 +156,7 @@ function RootLayoutInner() {
         {!isAuthenticated ? (
           <Stack.Screen name="auth/login" />
         ) : !hasCompletedOnboarding ? (
-          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="onboarding/welcome" />
         ) : (
           <>
             <Stack.Screen name="(tabs)" />
@@ -219,7 +228,13 @@ export default function RootLayout() {
           <AuthProvider>
             <OnboardingProvider>
               <BusinessProvider>
-                <RootLayoutInner />
+                <ProductsProvider>
+                  <SalesProvider>
+                    <CustomersProvider>
+                      <RootLayoutInner />
+                    </CustomersProvider>
+                  </SalesProvider>
+                </ProductsProvider>
               </BusinessProvider>
             </OnboardingProvider>
           </AuthProvider>
