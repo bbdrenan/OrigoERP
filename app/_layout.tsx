@@ -27,6 +27,7 @@ import { CustomersProvider } from "@/lib/customers-context";
 import { OfflineSyncProvider } from "@/lib/offline-sync-context";
 import { AlertsProvider } from "@/lib/alerts-context";
 import { PushNotificationsProvider } from "@/lib/push-notifications-context";
+import { AnalyticsProvider } from "@/lib/analytics-context";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -39,111 +40,6 @@ export const unstable_settings = {
 if (__DEV__ === false) {
   console.log = () => {};
   console.warn = () => {};
-}
-
-function RootLayoutContent() {
-  const initialInsets = initialWindowMetrics?.insets ?? DEFAULT_WEB_INSETS;
-  const initialFrame = initialWindowMetrics?.frame ?? DEFAULT_WEB_FRAME;
-
-  const [insets, setInsets] = useState<EdgeInsets>(initialInsets);
-  const [frame, setFrame] = useState<Rect>(initialFrame);
-
-  // Initialize Manus runtime for cookie injection from parent container
-  useEffect(() => {
-    initManusRuntime();
-  }, []);
-
-  const handleSafeAreaUpdate = useCallback((metrics: Metrics) => {
-    setInsets(metrics.insets);
-    setFrame(metrics.frame);
-  }, []);
-
-  useEffect(() => {
-    if (Platform.OS !== "web") return;
-    const unsubscribe = subscribeSafeAreaInsets(handleSafeAreaUpdate);
-    return () => unsubscribe();
-  }, [handleSafeAreaUpdate]);
-
-  // Create clients once and reuse them
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            // Disable automatic refetching on window focus for mobile
-            refetchOnWindowFocus: false,
-            // Retry failed requests once
-            retry: 1,
-          },
-        },
-      }),
-  );
-  const [trpcClient] = useState(() => createTRPCClient());
-
-  // Ensure minimum 8px padding for top and bottom on mobile
-  const providerInitialMetrics = useMemo(() => {
-    const metrics = initialWindowMetrics ?? { insets: initialInsets, frame: initialFrame };
-    return {
-      ...metrics,
-      insets: {
-        ...metrics.insets,
-        top: Math.max(metrics.insets.top, 16),
-        bottom: Math.max(metrics.insets.bottom, 12),
-      },
-    };
-  }, [initialInsets, initialFrame]);
-
-  const content = (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <QueryClientProvider client={queryClient}>
-          <PushNotificationsProvider>
-            <AuthProvider>
-              <OnboardingProvider>
-                <BusinessProvider>
-                  <OfflineSyncProvider>
-                    <AlertsProvider>
-                      <ProductsProvider>
-                        <SalesProvider>
-                          <CustomersProvider>
-                            <RootLayoutInner />
-                          </CustomersProvider>
-                        </SalesProvider>
-                      </ProductsProvider>
-                    </AlertsProvider>
-                  </OfflineSyncProvider>
-                </BusinessProvider>
-              </OnboardingProvider>
-            </AuthProvider>
-          </PushNotificationsProvider>
-        </QueryClientProvider>
-      </trpc.Provider>
-    </GestureHandlerRootView>
-  );
-
-  const shouldOverrideSafeArea = Platform.OS === "web";
-
-  if (shouldOverrideSafeArea) {
-    return (
-      <ThemeProvider>
-        <SafeAreaProvider initialMetrics={providerInitialMetrics}>
-          <SafeAreaFrameContext.Provider value={frame}>
-            <SafeAreaInsetsContext.Provider value={insets}>
-              {content}
-            </SafeAreaInsetsContext.Provider>
-          </SafeAreaFrameContext.Provider>
-        </SafeAreaProvider>
-      </ThemeProvider>
-    );
-  }
-
-  return (
-    <ThemeProvider>
-      <SafeAreaProvider initialMetrics={providerInitialMetrics}>
-        {content}
-      </SafeAreaProvider>
-    </ThemeProvider>
-  );
 }
 
 function RootLayoutInner() {
@@ -234,25 +130,27 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>
-          <PushNotificationsProvider>
-            <AuthProvider>
-              <OnboardingProvider>
-                <BusinessProvider>
-                  <OfflineSyncProvider>
-                    <AlertsProvider>
-                      <ProductsProvider>
-                        <SalesProvider>
-                          <CustomersProvider>
-                            <RootLayoutInner />
-                          </CustomersProvider>
-                        </SalesProvider>
-                      </ProductsProvider>
-                    </AlertsProvider>
-                  </OfflineSyncProvider>
-                </BusinessProvider>
-              </OnboardingProvider>
-            </AuthProvider>
-          </PushNotificationsProvider>
+          <AnalyticsProvider>
+            <PushNotificationsProvider>
+              <AuthProvider>
+                <OnboardingProvider>
+                  <BusinessProvider>
+                    <OfflineSyncProvider>
+                      <AlertsProvider>
+                        <ProductsProvider>
+                          <SalesProvider>
+                            <CustomersProvider>
+                              <RootLayoutInner />
+                            </CustomersProvider>
+                          </SalesProvider>
+                        </ProductsProvider>
+                      </AlertsProvider>
+                    </OfflineSyncProvider>
+                  </BusinessProvider>
+                </OnboardingProvider>
+              </AuthProvider>
+            </PushNotificationsProvider>
+          </AnalyticsProvider>
         </QueryClientProvider>
       </trpc.Provider>
     </GestureHandlerRootView>
