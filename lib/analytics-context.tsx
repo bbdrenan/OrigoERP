@@ -1,4 +1,5 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Mixpanel } from 'mixpanel-react-native';
 
 export interface AnalyticsEvent {
   name: string;
@@ -13,13 +14,39 @@ interface AnalyticsContextType {
   trackProductCreated: (productData: any) => void;
   trackAlertTriggered: (alertType: string) => void;
   trackOfflineSyncCompleted: (itemsCount: number) => void;
+  setUserIdentity: (userId: string) => void;
 }
 
 const AnalyticsContext = createContext<AnalyticsContextType | undefined>(undefined);
 
+// Inicializar Mixpanel (você precisa adicionar seu token)
+const MIXPANEL_TOKEN = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN || 'YOUR_MIXPANEL_TOKEN';
+
+let mixpanelInstance: Mixpanel | null = null;
+
+async function initMixpanel() {
+  if (!mixpanelInstance) {
+    try {
+      mixpanelInstance = new Mixpanel(MIXPANEL_TOKEN, true);
+      await mixpanelInstance.init();
+    } catch (error) {
+      console.error('Erro ao inicializar Mixpanel:', error);
+    }
+  }
+  return mixpanelInstance;
+}
+
 export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  useEffect(() => {
+    initMixpanel().then(() => {
+      setIsInitialized(true);
+    });
+  }, []);
+
   // Função genérica para rastrear eventos
-  const trackEvent = (event: AnalyticsEvent) => {
+  const trackEvent = async (event: AnalyticsEvent) => {
     const eventData = {
       ...event,
       timestamp: event.timestamp || new Date().toISOString(),
@@ -30,19 +57,17 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       console.log('📊 Analytics Event:', eventData);
     }
 
-    // TODO: Integrar com Mixpanel ou Firebase Analytics
-    // Exemplo para Mixpanel:
-    // mixpanel.track(event.name, event.properties);
-
-    // Exemplo para Firebase:
-    // analytics().logEvent(event.name, event.properties);
-
-    // Por enquanto, apenas armazenar em AsyncStorage para análise local
-    try {
-      // Aqui você pode adicionar lógica para persistir eventos
-    } catch (error) {
-      console.error('Erro ao rastrear evento:', error);
+    // Rastrear com Mixpanel
+    if (isInitialized && mixpanelInstance) {
+      try {
+        await mixpanelInstance.track(event.name, event.properties || {});
+      } catch (error) {
+        console.error('Erro ao rastrear evento com Mixpanel:', error);
+      }
     }
+
+    // Fallback: Firebase Analytics (opcional)
+    // analytics().logEvent(event.name, event.properties);
   };
 
   // Rastrear visualizações de página
@@ -102,6 +127,22 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  // Definir identidade do usuário
+  const setUserIdentity = async (userId: string) => {
+    if (isInitialized && mixpanelInstance) {
+      try {
+        await mixpanelInstance.identify(userId);
+        // Rastrear identificação do usuário
+        await trackEvent({
+          name: 'user_identified',
+          properties: { user_id: userId },
+        });
+      } catch (error) {
+        console.error('Erro ao definir identidade do usuário:', error);
+      }
+    }
+  };
+
   return (
     <AnalyticsContext.Provider
       value={{
@@ -111,6 +152,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
         trackProductCreated,
         trackAlertTriggered,
         trackOfflineSyncCompleted,
+        setUserIdentity,
       }}
     >
       {children}
