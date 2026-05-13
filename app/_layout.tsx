@@ -24,6 +24,8 @@ import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { ProductsProvider } from "@/lib/products-context";
 import { SalesProvider } from "@/lib/sales-context";
 import { CustomersProvider } from "@/lib/customers-context";
+import { OfflineSyncProvider } from "@/lib/offline-sync-context";
+import { AlertsProvider } from "@/lib/alerts-context";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -97,13 +99,17 @@ function RootLayoutContent() {
           <AuthProvider>
             <OnboardingProvider>
               <BusinessProvider>
-                <ProductsProvider>
-                  <SalesProvider>
-                    <CustomersProvider>
-                      <RootLayoutInner />
-                    </CustomersProvider>
-                  </SalesProvider>
-                </ProductsProvider>
+                <OfflineSyncProvider>
+                  <AlertsProvider>
+                    <ProductsProvider>
+                      <SalesProvider>
+                        <CustomersProvider>
+                          <RootLayoutInner />
+                        </CustomersProvider>
+                      </SalesProvider>
+                    </ProductsProvider>
+                  </AlertsProvider>
+                </OfflineSyncProvider>
               </BusinessProvider>
             </OnboardingProvider>
           </AuthProvider>
@@ -228,13 +234,17 @@ export default function RootLayout() {
           <AuthProvider>
             <OnboardingProvider>
               <BusinessProvider>
-                <ProductsProvider>
-                  <SalesProvider>
-                    <CustomersProvider>
-                      <RootLayoutInner />
-                    </CustomersProvider>
-                  </SalesProvider>
-                </ProductsProvider>
+                <OfflineSyncProvider>
+                  <AlertsProvider>
+                    <ProductsProvider>
+                      <SalesProvider>
+                        <CustomersProvider>
+                          <RootLayoutInner />
+                        </CustomersProvider>
+                      </SalesProvider>
+                    </ProductsProvider>
+                  </AlertsProvider>
+                </OfflineSyncProvider>
               </BusinessProvider>
             </OnboardingProvider>
           </AuthProvider>

@@ -5,7 +5,7 @@ import { SymbolWeight, SymbolViewProps } from "expo-symbols";
 import { ComponentProps } from "react";
 import { OpaqueColorValue, type StyleProp, type TextStyle } from "react-native";
 
-type IconMapping = Record<string, ComponentProps<typeof MaterialIcons>["name"]>;
+type IconMapping = Record<string, any>;
 export type IconSymbolName = keyof typeof MAPPING;
 
 /**
@@ -28,11 +28,15 @@ const MAPPING = {
   "briefcase.fill": "business",
   "tag.fill": "local-offer",
   "ellipsis": "more-horiz",
+  "ellipsis.circle.fill": "more-horiz",
   "plus": "add",
   "pencil": "edit",
   "trash": "delete",
   "magnifyingglass": "search",
   "xmark": "close",
+  "bell.fill": "notifications",
+  "cube.fill": "inventory-2",
+  "chart.pie.fill": "pie-chart",
 } as IconMapping;
 
 /**
