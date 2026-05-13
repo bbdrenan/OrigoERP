@@ -27,6 +27,9 @@ import productRouter from "../product-routes";
 import salesRouter from "../sales-routes";
 import { verifyToken } from "../auth-middleware";
 import { initWebSocket } from "../websocket-server";
+import adminDashboardRouter from "../routes/admin.routes";
+import companyDashboardRouter from "../routes/company-dashboard.routes";
+import { requireAdminMaster, requireCompanyAdmin, logActivity } from "../middleware/auth-dashboard";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -123,6 +126,12 @@ async function startServer() {
   // Admin routes (protected)
   app.use("/api/admin", verifyToken, adminRouter);
 
+  // Admin Dashboard routes (protected - Admin Master only)
+  app.use("/api/admin/dashboard", verifyToken, logActivity, requireAdminMaster, adminDashboardRouter);
+
+  // Company Dashboard routes (protected - Company Admin)
+  app.use("/api/company", verifyToken, logActivity, requireCompanyAdmin, companyDashboardRouter);
+
   // Product routes (protected)
   app.use("/api/products", productRouter);
 
@@ -144,9 +153,12 @@ async function startServer() {
   initWebSocket(server);
 
   server.listen(port, () => {
-    console.log(`[api] server listening on port ${port}`);
+    console.log(`[api] Server listening on port ${port}`);
     console.log(`[api] WebSocket server initialized at ws://localhost:${port}/ws`);
-    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, recovery, admin, and websocket`);
+    console.log(`[api] All services initialized: auth, rate limiting, 2FA, sessions, notifications, audit, recovery, admin, dashboards, and websocket`);
+    console.log(`[api] Dashboard routes registered:`);
+    console.log(`[api]   - Admin Master: /api/admin/dashboard/*`);
+    console.log(`[api]   - Company Dashboard: /api/company/:companyId/*`);
   });
 }
 
