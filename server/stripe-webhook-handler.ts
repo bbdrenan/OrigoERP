@@ -2,7 +2,8 @@ import { Request, Response } from "express";
 import Stripe from "stripe";
 import * as dbSub from "./db-subscriptions";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "");
+// Initialize Stripe only if key is provided
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
 
 /**
@@ -10,6 +11,11 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
  * Deve ser chamado em: POST /api/webhooks/stripe
  */
 export async function handleStripeWebhook(req: Request, res: Response) {
+  if (!stripe || !webhookSecret) {
+    console.warn("[Stripe Webhook] Stripe not configured, skipping webhook");
+    return res.status(200).json({ ok: true });
+  }
+
   const sig = req.headers["stripe-signature"] as string;
 
   if (!sig) {
