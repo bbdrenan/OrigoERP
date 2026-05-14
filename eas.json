@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 18.0.0"
+    "version": ">= 18.0.0",
+    "promptToConfigurePushNotifications": false
   },
   "build": {
     "development": {
@@ -10,9 +11,33 @@
     "preview": {
       "distribution": "internal"
     },
-    "production": {}
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_MIXPANEL_TOKEN": "@mixpanel_token",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "@stripe_publishable_key"
+      },
+      "ios": {
+        "resourceClass": "m1",
+        "buildType": "archive",
+        "simulator": false
+      },
+      "android": {
+        "resourceClass": "medium",
+        "buildType": "apk"
+      }
+    }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appleId": "YOUR_APPLE_ID@example.com",
+        "ascAppPassword": "@apple_app_password"
+      },
+      "android": {
+        "serviceAccount": "@android_service_account",
+        "track": "internal"
+      }
+    }
   }
 }

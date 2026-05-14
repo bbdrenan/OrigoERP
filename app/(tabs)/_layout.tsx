@@ -82,16 +82,7 @@ export default function TabLayout() {
         }}
       />
 
-      {/* Aba 7: Alertas */}
-      <Tabs.Screen
-        name="alerts"
-        options={{
-          title: "Alertas",
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="bell.fill" color={color} />,
-        }}
-      />
-
-      {/* Aba 8: Mais */}
+      {/* Aba 7: Mais */}
       <Tabs.Screen
         name="more"
         options={{
