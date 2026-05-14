@@ -107,7 +107,7 @@ export default function MoreScreen() {
       description: 'Escolha o plano ideal para seu negócio',
       icon: 'creditcard.fill',
       color: '#EC4899',
-      route: '/(tabs)/pricing',
+      route: '/(tabs)/more/pricing',
     },
   ];
 
