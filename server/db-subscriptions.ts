@@ -1,5 +1,5 @@
 import { eq, and } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle } from "drizzle-orm/postgres-js";
 import { subscriptions, checkoutSessions, Subscription, CheckoutSession, InsertSubscription, InsertCheckoutSession } from "../drizzle/schema";
 import { randomUUID } from "crypto";
 

@@ -1,5 +1,5 @@
-import { drizzle } from 'drizzle-orm/mysql2';
-import mysql from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
 
 let _db: any = null;
 let _connection: any = null;
@@ -14,7 +14,7 @@ async function initDb() {
     }
 
     try {
-      _connection = await mysql.createConnection(process.env.DATABASE_URL);
+      _connection = postgres(process.env.DATABASE_URL);
       _db = drizzle(_connection);
     } catch (error) {
       console.error('[Database] Failed to connect:', error);
