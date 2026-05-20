@@ -2,7 +2,7 @@ import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator } from 
 import { useState, useEffect } from 'react';
 import { useRouter, Link } from 'expo-router';
 import { useColors } from '@/hooks/use-colors';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/hooks/use-auth';
 import { useGoogleAuth, useAppleAuth } from '@/hooks/use-oauth';
 
 export default function LoginScreen() {
@@ -157,7 +157,7 @@ export default function LoginScreen() {
         </Pressable>
 
         {/* Forgot Password Link */}
-        <Link href="/auth/forgot-password" asChild>
+        <Link href="/(auth)/forgot-password" asChild>
           <Pressable
             disabled={isLoading_}
             style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
@@ -222,7 +222,7 @@ export default function LoginScreen() {
         {/* Register Link */}
         <View className="flex-row items-center justify-center">
           <Text className="text-muted text-sm">Não tem conta? </Text>
-          <Link href="/auth/register" asChild>
+          <Link href="/(auth)/register" asChild>
             <Pressable disabled={isLoading_} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
               <Text className="text-primary font-bold text-sm">Criar agora</Text>
             </Pressable>
